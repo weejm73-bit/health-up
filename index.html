@@ -1,0 +1,2589 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08090B">
+<meta name="color-scheme" content="dark light">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="건강UP">
+<meta name="description" content="스쿼트 자동 카운트, 계단 오르기 고도 측정, Wall Sit·아령 세트 체크를 한 화면에서 관리하는 오프라인 운동 트래커">
+<title>건강UP · 스쿼트·계단 세트 체크</title>
+<style>
+  :root{
+    --bg:#08090B;
+    --card:#12151B;
+    --card-2:#171B23;
+    --card-3:#1F242D;
+    --line:rgba(255,255,255,.075);
+    --line-2:rgba(255,255,255,.13);
+    --ink:#F4F6FA;
+    --ink-2:#C6CEDA;
+    --muted:#8A94A3;
+    --faint:#5B6371;
+    --volt:#CDFF45;
+    --volt-2:#A9E522;
+    --volt-soft:rgba(205,255,69,.11);
+    --on-volt:#0B1002;
+    --blue:#63A6FF;
+    --danger:#FF6B6B;
+    --danger-soft:rgba(255,107,107,.12);
+    --shadow:0 14px 34px rgba(0,0,0,.45);
+    --r:22px;
+    --r-sm:14px;
+    --safe-t:env(safe-area-inset-top, 0px);
+    --safe-b:env(safe-area-inset-bottom, 0px);
+  }
+  html[data-theme="light"]{
+    --bg:#F1F4EC;
+    --card:#FFFFFF;
+    --card-2:#F7F9F3;
+    --card-3:#E9EEE0;
+    --line:rgba(16,26,10,.08);
+    --line-2:rgba(16,26,10,.15);
+    --ink:#101610;
+    --ink-2:#39432F;
+    --muted:#69745F;
+    --faint:#9AA38D;
+    --volt:#7BC400;
+    --volt-2:#659F00;
+    --volt-soft:rgba(123,196,0,.14);
+    --on-volt:#0A1000;
+    --blue:#2D74D9;
+    --danger:#D6342B;
+    --danger-soft:rgba(214,52,43,.09);
+    --shadow:0 12px 30px rgba(24,36,12,.09);
+  }
+  *, *::before, *::after{ box-sizing:border-box; }
+  html{ background:var(--bg); -webkit-text-size-adjust:100%; scroll-behavior:smooth; }
+  body{
+    margin:0;
+    font-family:-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard",
+      "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size:15px;
+    color:var(--ink);
+    background:var(--bg);
+    line-height:1.42;
+    -webkit-font-smoothing:antialiased;
+    -webkit-tap-highlight-color:transparent;
+    word-break:keep-all;
+    overflow-wrap:break-word;
+    overflow-x:hidden;
+    min-height:100vh;
+    min-height:100dvh;
+    padding-bottom:calc(96px + var(--safe-b));
+  }
+  body::before{
+    content:"";
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(120% 55% at 88% -10%, rgba(205,255,69,.10), rgba(205,255,69,0) 60%),
+      radial-gradient(90% 45% at -10% 0%, rgba(99,166,255,.07), rgba(99,166,255,0) 60%);
+  }
+  html[data-theme="light"] body::before{
+    background:
+      radial-gradient(120% 55% at 88% -10%, rgba(123,196,0,.14), rgba(123,196,0,0) 62%),
+      radial-gradient(90% 45% at -10% 0%, rgba(45,116,217,.06), rgba(45,116,217,0) 60%);
+  }
+  body.lock{ overflow:hidden; }
+  [hidden]{ display:none !important; }
+  button{ font-family:inherit; color:inherit; cursor:pointer; }
+  button:disabled{ cursor:default; }
+  button:focus-visible, input:focus-visible, summary:focus-visible{
+    outline:2px solid var(--blue); outline-offset:2px;
+  }
+  h1,h2,h3,h4,p{ margin:0; }
+  .app{ position:relative; z-index:1; max-width:480px; margin:0 auto; padding:calc(14px + var(--safe-t)) 16px 8px; }
+
+  /* ---------------- header ---------------- */
+  .top{ display:flex; align-items:center; gap:10px; margin:0 2px 16px; }
+  .brand{ display:flex; align-items:center; gap:10px; min-width:0; flex:1; }
+  .mark{
+    width:42px; height:42px; border-radius:14px; flex:0 0 auto;
+    display:grid; place-items:center; color:var(--on-volt);
+    background:linear-gradient(145deg,#E2FF7A 0%, var(--volt) 45%, #9BD61F 100%);
+    box-shadow:0 8px 20px rgba(205,255,69,.22);
+  }
+  .mark svg{ width:22px; height:22px; }
+  .brand h1{ font-size:18px; font-weight:800; letter-spacing:-.03em; line-height:1.15; }
+  .brand p{ font-size:11.5px; color:var(--muted); font-weight:600; margin-top:3px; white-space:nowrap; }
+  .top-actions{ display:flex; align-items:center; gap:6px; }
+  .streak-chip{
+    display:inline-flex; align-items:center; gap:4px; height:34px; padding:0 11px 0 9px;
+    border-radius:999px; background:var(--card-2); border:1px solid var(--line);
+    font-size:12.5px; font-weight:800; color:var(--ink-2); white-space:nowrap;
+  }
+  .streak-chip .flame{ font-size:13px; line-height:1; filter:saturate(1.2); }
+  .streak-chip.hot{ border-color:rgba(205,255,69,.35); color:var(--volt-2); }
+  html[data-theme="light"] .streak-chip.hot{ color:#4E8000; }
+  .icon-btn{
+    width:38px; height:38px; border-radius:12px; border:1px solid var(--line);
+    background:var(--card-2); color:var(--ink-2); display:grid; place-items:center; flex:0 0 auto;
+  }
+  .icon-btn:active{ background:var(--card-3); }
+  .icon-btn svg{ width:19px; height:19px; }
+
+  /* ---------------- hero ---------------- */
+  .card{
+    border-radius:var(--r);
+    background:linear-gradient(180deg, var(--card-2), var(--card));
+    border:1px solid var(--line);
+    box-shadow:var(--shadow);
+  }
+  .hero{
+    position:relative; overflow:hidden;
+    display:grid; grid-template-columns:1fr auto; gap:4px 10px;
+    padding:15px 15px 12px;
+    background:linear-gradient(158deg,#1B2129 0%, #12161C 52%, #0E1116 100%);
+    border-color:var(--line-2);
+  }
+  html[data-theme="light"] .hero{
+    background:linear-gradient(158deg,#FFFFFF 0%, #F6F9EF 55%, #F1F5E9 100%);
+  }
+  .hero::after{
+    content:""; position:absolute; right:-54px; top:-70px; width:200px; height:200px; border-radius:50%;
+    background:radial-gradient(circle, rgba(205,255,69,.20), rgba(205,255,69,0) 70%);
+    pointer-events:none;
+  }
+  .eyebrow{
+    font-size:10.5px; font-weight:800; letter-spacing:.16em; color:var(--muted);
+    text-transform:uppercase; display:flex; align-items:center; gap:6px;
+  }
+  .eyebrow i{ width:5px; height:5px; border-radius:50%; background:var(--volt); display:inline-block; }
+  .prog-line{ display:flex; align-items:baseline; gap:4px; margin-top:6px; letter-spacing:-.04em; }
+  .prog-line b{ font-size:30px; font-weight:800; font-variant-numeric:tabular-nums; line-height:1; }
+  .prog-line .slash{ font-size:19px; color:var(--faint); font-weight:700; margin:0 1px; }
+  .prog-line .dim{ font-size:20px; color:var(--muted); font-weight:800; }
+  .prog-line .unit{ font-size:13px; font-weight:800; color:var(--ink-2); margin-left:4px; }
+  .prog-sub{ font-size:12px; color:var(--muted); font-weight:700; margin-top:5px; font-variant-numeric:tabular-nums; }
+  .prog-sub b{ color:var(--volt-2); }
+  html[data-theme="light"] .prog-sub b{ color:#4E8000; }
+  .ring-wrap{ position:relative; width:96px; height:96px; align-self:center; flex:0 0 auto; }
+  .ring{ width:96px; height:96px; transform:rotate(-90deg); display:block; }
+  .ring-track{ fill:none; stroke:rgba(255,255,255,.08); stroke-width:9; }
+  html[data-theme="light"] .ring-track{ stroke:rgba(16,26,10,.08); }
+  .ring-val{
+    fill:none; stroke:var(--volt); stroke-width:9; stroke-linecap:round;
+    transition:stroke-dashoffset .45s cubic-bezier(.3,.9,.3,1);
+    filter:drop-shadow(0 0 6px rgba(205,255,69,.25));
+  }
+  .ring-label{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; }
+  .ring-label b{ font-size:21px; font-weight:800; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+  .ring-label span{ font-size:9.5px; font-weight:800; color:var(--muted); letter-spacing:.12em; }
+
+  /* ---------------- squat counter / stair altimeter ---------------- */
+  #sqCard, #stairCard{ padding:15px 15px 13px; }
+  .sq-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+  .sq-prog{ display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center; margin-top:8px; }
+  .sq-ring-wrap{ position:relative; width:86px; height:86px; flex:0 0 auto; }
+  .sq-ring{ width:86px; height:86px; transform:rotate(-90deg); display:block; }
+  .sq-ring .ring-track{ stroke-width:8; }
+  .sq-ring .ring-val{ stroke-width:8; stroke-dasharray:257.6; transition:stroke-dashoffset .3s cubic-bezier(.3,.9,.3,1); }
+  .sq-ring .ring-label b{ font-size:17px; }
+  .sq-ring .ring-label span{ font-size:8px; }
+  .sq-mode{ display:grid; grid-template-columns:repeat(3,1fr); width:100%; margin-top:12px; }
+  .sq-mode button{ height:42px; font-size:12px; padding:0 4px; }
+  .sq-panel{ margin-top:12px; }
+  .hittab{
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    width:184px; height:184px; margin:2px auto 0; border:0; border-radius:50%;
+    background:linear-gradient(145deg,#E2FF7A 0%, var(--volt) 48%, #9BD61F 100%);
+    color:var(--on-volt); box-shadow:0 16px 34px rgba(205,255,69,.2), inset 0 -8px 18px rgba(0,0,0,.1);
+    transition:transform .09s;
+  }
+  html[data-theme="light"] .hittab{ box-shadow:0 14px 30px rgba(123,196,0,.24), inset 0 -8px 18px rgba(0,0,0,.06); }
+  .hittab:active{ transform:scale(.955); }
+  .hittab .plus{ font-size:48px; font-weight:800; line-height:1; letter-spacing:-.03em; }
+  .hittab .sub{ font-size:11px; font-weight:800; opacity:.72; margin-top:6px; }
+  @media (max-width:370px){ .hittab{ width:164px; height:164px; } .hittab .plus{ font-size:42px; } }
+  .meter-track{ position:relative; height:11px; border-radius:99px; background:var(--card-3); border:1px solid var(--line); overflow:hidden; }
+  .meter-track i{ display:block; height:100%; width:0%; background:linear-gradient(90deg,var(--volt-2),var(--volt)); transition:width .08s linear; }
+  .meter-mark{ position:absolute; top:-3px; bottom:-3px; left:56%; width:2px; background:var(--volt); opacity:.45; }
+  .meter-row{ display:flex; justify-content:space-between; font-size:10.5px; font-weight:800; color:var(--muted); margin-top:6px; font-variant-numeric:tabular-nums; }
+  .meter-row b{ color:var(--volt-2); font-size:11.5px; }
+  html[data-theme="light"] .meter-row b{ color:#4E8000; }
+  .beats{ display:flex; gap:9px; align-items:center; justify-content:center; height:22px; }
+  .beats i{ width:9px; height:9px; border-radius:50%; background:var(--card-3); transition:background .12s, transform .12s; }
+  .beats i.hit{ background:var(--volt); transform:scale(1.55); box-shadow:0 0 10px rgba(205,255,69,.5); }
+  .sq-quick{ display:grid; grid-template-columns:repeat(4,1fr); gap:7px; margin-top:12px; }
+  .sq-quick button{ height:44px; border-radius:12px; border:1px solid var(--line-2); background:var(--card-2); color:var(--ink-2); font-size:13.5px; font-weight:800; font-variant-numeric:tabular-nums; }
+  .sq-quick button:active{ background:var(--card-3); }
+  .sq-rest{ margin-top:11px; padding:11px 12px; border-radius:14px; background:var(--volt-soft); border:1px solid rgba(205,255,69,.28); }
+  html[data-theme="light"] .sq-rest{ border-color:rgba(123,196,0,.35); }
+  .sq-rest-top{ display:flex; align-items:baseline; justify-content:space-between; font-size:12px; font-weight:800; color:var(--ink-2); }
+  .sq-rest-top b{ font-size:16px; color:var(--volt-2); font-variant-numeric:tabular-nums; }
+  html[data-theme="light"] .sq-rest-top b{ color:#4E8000; }
+  .sq-rest-bar{ height:6px; border-radius:99px; background:var(--card-3); margin:8px 0 9px; overflow:hidden; }
+  .sq-rest-bar i{ display:block; height:100%; width:100%; background:var(--volt); }
+  .sq-rest-actions{ display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+  .sq-rest-actions .btn{ height:40px; font-size:12.5px; }
+  .field-label{ font-size:10.5px; font-weight:800; color:var(--faint); letter-spacing:.08em; margin:11px 0 0; }
+  .linkbtn{ background:none; border:0; padding:0; color:var(--volt-2); font-size:11px; font-weight:800; text-decoration:underline; }
+  html[data-theme="light"] .linkbtn{ color:#4E8000; }
+  .stair-stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-top:12px; }
+  .stair-stats div{ background:var(--card-2); border:1px solid var(--line); border-radius:12px; padding:9px 6px; text-align:center; }
+  .stair-stats span{ display:block; font-size:9.5px; color:var(--muted); font-weight:800; }
+  .stair-stats b{ display:block; font-size:13.5px; font-weight:800; margin-top:3px; font-variant-numeric:tabular-nums; }
+  .stair-input-row{ display:grid; grid-template-columns:1fr auto; gap:7px; margin-top:9px; }
+  .stair-input-row input{
+    height:44px; border-radius:12px; border:1px solid var(--line-2); background:var(--card-3);
+    color:var(--ink); padding:0 12px; font-size:13px; font-weight:700; font-family:inherit;
+    -webkit-appearance:none; appearance:none;
+  }
+  html[data-theme="light"] .stair-input-row input{ background:var(--card-2); }
+  .stair-input-row .btn{ height:44px; font-size:13px; padding:0 14px; }
+  .stair-target-row{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:12px; padding-top:11px; border-top:1px solid var(--line); font-size:11.5px; font-weight:800; color:var(--muted); }
+  .stair-target-row .stepper button{ width:40px; height:36px; }
+  .stair-target-row .stepper output{ min-width:46px; }
+  .stair-target-row .unit{ font-weight:700; color:var(--faint); font-size:10.5px; }
+  .chips .chip small{ font-size:9.5px; font-weight:800; opacity:.7; margin-left:2px; }
+
+  /* ---------------- section head ---------------- */
+  .sec-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin:20px 4px 10px; }
+  .sec-head h2{ font-size:15px; font-weight:800; letter-spacing:-.02em; display:flex; align-items:center; gap:7px; }
+  .sec-head h2 em{ font-style:normal; font-size:11px; font-weight:800; color:var(--muted); background:var(--card-2); border:1px solid var(--line); padding:2px 7px; border-radius:999px; }
+  .sec-head .muted{ font-size:11.5px; color:var(--muted); font-weight:700; }
+  .add-btn{
+    height:32px; padding:0 12px; border-radius:10px; display:inline-flex; align-items:center; gap:4px;
+    border:1px solid var(--line-2); background:var(--card-2); color:var(--ink-2);
+    font-size:12.5px; font-weight:800;
+  }
+  .add-btn:active{ background:var(--card-3); }
+
+  /* ---------------- timer ---------------- */
+  .tcard{ margin-top:12px; padding:14px 14px 12px; }
+  .tcard.flash{ animation:flash .9s ease; }
+  @keyframes flash{
+    0%{ box-shadow:0 0 0 0 rgba(205,255,69,.55); }
+    100%{ box-shadow:0 0 0 22px rgba(205,255,69,0); }
+  }
+  .tcard-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+  .tcard-title{ font-size:14.5px; font-weight:800; letter-spacing:-.02em; display:flex; align-items:center; gap:7px; }
+  .tcard-title .dot{ width:6px; height:6px; border-radius:50%; background:var(--volt); }
+  .tcard-sub{ font-size:11.5px; color:var(--muted); font-weight:600; margin-top:3px; }
+  .tbadge{
+    flex:0 0 auto; font-size:10.5px; font-weight:800; color:var(--muted);
+    border:1px solid var(--line); border-radius:999px; padding:5px 9px; background:var(--card-2);
+    font-variant-numeric:tabular-nums;
+  }
+  .tbadge b{ color:var(--ink-2); }
+  .tmain{ display:grid; grid-template-columns:128px 1fr; gap:14px; align-items:center; margin-top:6px; }
+  .tring-wrap{ position:relative; width:128px; height:128px; }
+  .tring{ width:128px; height:128px; transform:rotate(-90deg); display:block; }
+  .tring-track{ fill:none; stroke:rgba(255,255,255,.07); stroke-width:10; }
+  html[data-theme="light"] .tring-track{ stroke:rgba(16,26,10,.07); }
+  .tring-val{
+    fill:none; stroke:var(--volt); stroke-width:10; stroke-linecap:round;
+    transition:stroke-dashoffset .12s linear;
+    filter:drop-shadow(0 0 4px rgba(205,255,69,.18));
+  }
+  .tring-label{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .tring-label b{
+    font-size:29px; font-weight:800; letter-spacing:-.045em; font-variant-numeric:tabular-nums;
+    font-feature-settings:"tnum"; line-height:1;
+  }
+  .tring-label span{ font-size:10px; font-weight:800; color:var(--muted); letter-spacing:.14em; margin-top:5px; }
+  .tside{ display:flex; flex-direction:column; gap:8px; min-width:0; }
+  .tside .btn{ height:50px; border-radius:15px; font-size:15px; }
+  .t-reset{ display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:0; font-size:13px; color:var(--muted); }
+  .t-reset svg{ width:17px; height:17px; }
+  .presets{ display:flex; gap:6px; margin-top:9px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px; }
+  .presets::-webkit-scrollbar{ display:none; }
+  .preset{
+    flex:0 0 auto; height:32px; padding:0 12px; border-radius:999px; border:1px solid var(--line);
+    background:var(--card-2); color:var(--muted); font-size:11.5px; font-weight:800;
+    font-variant-numeric:tabular-nums;
+  }
+  .preset.on{ color:var(--on-volt); background:var(--volt); border-color:var(--volt); }
+
+  /* ---------------- exercise list ---------------- */
+  .ex{
+    position:relative; border-radius:20px; padding:14px 14px 12px; margin-bottom:10px;
+    background:linear-gradient(180deg, var(--card-2), var(--card));
+    border:1px solid var(--line); transition:border-color .2s, background .2s, box-shadow .2s;
+  }
+  .ex.done{
+    border-color:rgba(205,255,69,.34);
+    background:linear-gradient(180deg, rgba(205,255,69,.07), var(--card) 70%);
+  }
+  html[data-theme="light"] .ex.done{ border-color:rgba(123,196,0,.45); }
+  .ex-head{ display:flex; align-items:flex-start; gap:10px; }
+  .badge-num{
+    width:30px; height:30px; border-radius:10px; flex:0 0 auto; display:grid; place-items:center;
+    background:var(--card-3); color:var(--muted); font-size:11.5px; font-weight:800;
+    letter-spacing:.02em; font-variant-numeric:tabular-nums; margin-top:1px;
+  }
+  .ex.done .badge-num{ background:var(--volt); color:var(--on-volt); }
+  .ex-title{ min-width:0; flex:1; }
+  .ex-name{ font-size:16px; font-weight:800; letter-spacing:-.025em; line-height:1.25; }
+  .ex-meta{ font-size:11.5px; color:var(--muted); font-weight:700; margin-top:3px; }
+  .ex-acts{ display:flex; gap:0; margin:-4px -6px 0 0; flex:0 0 auto; }
+  .mini{
+    width:34px; height:34px; border-radius:10px; border:0; background:transparent;
+    color:var(--faint); display:grid; place-items:center;
+  }
+  .mini:active{ background:var(--card-3); color:var(--ink-2); }
+  .mini[disabled]{ opacity:.22; }
+  .mini svg{ width:16px; height:16px; }
+  .chips{ display:grid; grid-template-columns:repeat(auto-fit, minmax(56px,1fr)); gap:7px; margin-top:12px; }
+  .chip{
+    min-height:46px; border-radius:13px; border:1px solid var(--line-2);
+    background:var(--card-2); color:var(--ink-2);
+    font-size:12.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:4px;
+    transition:background .15s, color .15s, border-color .15s, transform .08s;
+    padding:0 4px;
+  }
+  .chip:active{ transform:scale(.96); }
+  .chip svg{ width:14px; height:14px; }
+  .chip.on{
+    background:var(--volt); border-color:var(--volt); color:var(--on-volt);
+    box-shadow:0 5px 14px rgba(205,255,69,.16);
+  }
+  .ex-foot{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:10px; }
+  .ex-count{ font-size:11px; color:var(--muted); font-weight:800; font-variant-numeric:tabular-nums; }
+  .btn-all{
+    height:36px; padding:0 13px; border-radius:11px; display:inline-flex; align-items:center; gap:5px;
+    border:1px solid rgba(205,255,69,.28); background:var(--volt-soft); color:var(--volt-2);
+    font-size:12px; font-weight:800;
+  }
+  html[data-theme="light"] .btn-all{ color:#4E8000; border-color:rgba(123,196,0,.4); }
+  .btn-all svg{ width:14px; height:14px; }
+  .btn-all.on{ background:var(--volt); border-color:var(--volt); color:var(--on-volt); }
+  .empty{
+    border:1px dashed var(--line-2); border-radius:18px; padding:26px 16px; text-align:center;
+    color:var(--muted); font-size:13px; font-weight:700; margin-bottom:10px;
+  }
+  .add-row{
+    width:100%; height:48px; border-radius:16px; border:1px dashed var(--line-2);
+    background:transparent; color:var(--ink-2); font-size:13.5px; font-weight:800;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+  }
+  .add-row:active{ background:var(--card-2); }
+
+  /* ---------------- history ---------------- */
+  .stats-card{ padding:16px; display:grid; grid-template-columns:auto 1fr; gap:14px; align-items:center; }
+  .streak-big{ display:flex; align-items:center; gap:10px; }
+  .streak-big .flame{ font-size:26px; line-height:1; }
+  .streak-big b{ font-size:34px; font-weight:800; letter-spacing:-.04em; line-height:1; font-variant-numeric:tabular-nums; }
+  .streak-big span{ font-size:11.5px; color:var(--muted); font-weight:800; display:block; margin-top:2px; }
+  .stat-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; text-align:right; }
+  .stat-grid div{ min-width:0; }
+  .stat-grid b{ font-size:16px; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
+  .stat-grid span{ display:block; font-size:9.5px; color:var(--muted); font-weight:800; margin-top:2px; letter-spacing:.01em; }
+  .week{ grid-column:1 / -1; display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-top:2px; }
+  .wtile{
+    border-radius:10px; background:var(--card-2); border:1px solid var(--line);
+    padding:6px 0 5px; text-align:center;
+  }
+  .wtile .wday{ display:block; font-size:9.5px; color:var(--muted); font-weight:800; }
+  .wtile b{ display:block; font-size:11px; font-weight:800; margin-top:1px; font-variant-numeric:tabular-nums; color:var(--ink-2); }
+  .wtile.low{ background:rgba(205,255,69,.16); border-color:rgba(205,255,69,.2); }
+  .wtile.mid{ background:rgba(205,255,69,.38); border-color:rgba(205,255,69,.42); }
+  .wtile.full{ background:var(--volt); border-color:var(--volt); }
+  .wtile.full b, .wtile.full .wday{ color:var(--on-volt); }
+  .wtile.today{ outline:2px solid var(--blue); outline-offset:1px; }
+  .wtile.future{ opacity:.4; }
+
+  .cal-card{ margin-top:10px; padding:14px 12px 12px; }
+  .cal-head{ display:flex; align-items:center; justify-content:space-between; margin:0 4px 10px; }
+  .cal-head strong{ font-size:13px; font-weight:800; letter-spacing:-.01em; }
+  .cal-nav{
+    width:32px; height:32px; border-radius:10px; border:1px solid var(--line);
+    background:var(--card-2); color:var(--ink-2); display:grid; place-items:center; font-size:15px; font-weight:800;
+  }
+  .cal-nav:active{ background:var(--card-3); }
+  .cal-dow{ display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin:0 2px 5px; }
+  .cal-dow span{ text-align:center; font-size:9.5px; font-weight:800; color:var(--faint); letter-spacing:.02em; }
+  .cal-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
+  .cal-cell{
+    height:42px; border-radius:10px; border:1px solid transparent; background:transparent;
+    display:flex; align-items:center; justify-content:center;
+    font-size:12px; font-weight:700; color:var(--ink-2); font-variant-numeric:tabular-nums;
+    position:relative; padding:0;
+  }
+  .cal-cell.blank{ pointer-events:none; }
+  .cal-cell.none{ background:transparent; border-color:transparent; color:var(--muted); }
+  .cal-cell.low{ background:rgba(205,255,69,.16); border-color:rgba(205,255,69,.18); color:var(--ink); }
+  .cal-cell.mid{ background:rgba(205,255,69,.40); border-color:rgba(205,255,69,.40); color:var(--ink); }
+  html[data-theme="light"] .cal-cell.mid{ color:var(--on-volt); }
+  .cal-cell.full{ background:var(--volt); border-color:var(--volt); color:var(--on-volt); font-weight:800; }
+  .cal-cell.future{ background:transparent; color:var(--faint); opacity:.5; }
+  .cal-cell.today{ box-shadow:inset 0 0 0 2px var(--blue); }
+  .cal-cell.sel:not(.today){ box-shadow:inset 0 0 0 2px var(--ink); }
+  .cal-cell.today.sel{ box-shadow:inset 0 0 0 2px var(--blue); }
+  .cal-legend{ display:flex; align-items:center; gap:5px; justify-content:flex-end; margin:10px 4px 0; font-size:9.5px; color:var(--faint); font-weight:700; }
+  .cal-legend i{ width:10px; height:10px; border-radius:3px; display:inline-block; }
+  .cal-legend i.l1{ background:rgba(205,255,69,.16); }
+  .cal-legend i.l2{ background:rgba(205,255,69,.40); }
+  .cal-legend i.l3{ background:var(--volt); }
+  .day-detail{
+    margin-top:10px; padding:11px 12px; border-radius:14px; background:var(--card-2);
+    border:1px solid var(--line); font-size:11.5px; color:var(--muted); font-weight:600; min-height:44px;
+  }
+  .dd-head{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
+  .dd-head b{ font-size:12.5px; color:var(--ink); font-weight:800; }
+  .dd-head span{ font-size:11px; color:var(--muted); font-weight:700; font-variant-numeric:tabular-nums; }
+  .dd-tags{ display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
+  .tag{
+    font-size:10.5px; font-weight:800; padding:3px 8px; border-radius:999px;
+    background:var(--card-3); color:var(--muted);
+  }
+  .tag.on{ background:var(--volt-soft); color:var(--volt-2); }
+  html[data-theme="light"] .tag.on{ color:#4E8000; }
+
+  /* ---------------- tab bar ---------------- */
+  .tabbar{
+    position:fixed; left:0; right:0; bottom:0; z-index:40;
+    display:flex; gap:4px; justify-content:center;
+    padding:7px 16px calc(7px + var(--safe-b));
+    background:rgba(10,12,15,.90);
+    border-top:1px solid var(--line);
+    backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+  }
+  html[data-theme="light"] .tabbar{ background:rgba(255,255,255,.93); }
+  .tab{
+    flex:1; max-width:160px; height:52px; border:0; border-radius:14px; background:transparent;
+    color:var(--muted); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+    font-size:10.5px; font-weight:800;
+  }
+  .tab svg{ width:20px; height:20px; }
+  .tab.active{ color:var(--ink); background:var(--card-2); }
+  .tab.active svg{ color:var(--volt-2); }
+  html[data-theme="light"] .tab.active svg{ color:#4E8000; }
+
+  /* ---------------- sheet ---------------- */
+  .backdrop{
+    position:fixed; inset:0; z-index:60; background:rgba(0,0,0,.55);
+    opacity:0; pointer-events:none; transition:opacity .25s ease;
+    backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px);
+  }
+  .backdrop.show{ opacity:1; pointer-events:auto; }
+  .sheet{
+    position:fixed; left:0; right:0; bottom:0; z-index:70; width:100%; max-width:480px; margin:0 auto;
+    background:linear-gradient(180deg, var(--card-2), var(--card) 22%);
+    border:1px solid var(--line-2); border-bottom:0; border-radius:26px 26px 0 0;
+    transform:translateY(103%); transition:transform .3s cubic-bezier(.22,.85,.25,1);
+    max-height:88vh; max-height:88dvh; display:flex; flex-direction:column;
+    padding-bottom:var(--safe-b); overflow:hidden;
+    box-shadow:0 -18px 50px rgba(0,0,0,.5);
+  }
+  .sheet.show{ transform:translateY(0); }
+  .grab{ width:40px; height:4px; border-radius:99px; background:var(--line-2); margin:9px auto 0; flex:0 0 auto; }
+  .sheet-head{ display:flex; align-items:center; justify-content:space-between; padding:10px 18px 6px; flex:0 0 auto; }
+  .sheet-head h3{ font-size:17px; font-weight:800; letter-spacing:-.03em; }
+  .sheet-body{ flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:4px 16px calc(20px + var(--safe-b)); -webkit-overflow-scrolling:touch; }
+  .group{ padding:14px 0; border-top:1px solid var(--line); }
+  .group:first-child{ border-top:0; }
+  .group-title{ font-size:11px; font-weight:800; color:var(--muted); letter-spacing:.08em; margin:0 2px 10px; text-transform:uppercase; }
+  .row{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .row b{ font-size:13.5px; font-weight:800; display:block; }
+  .row .sub{ font-size:11px; color:var(--muted); font-weight:600; margin-top:2px; display:block; }
+  .row + .row{ margin-top:12px; }
+
+  .field{ display:block; margin-bottom:10px; }
+  .field span{ display:block; font-size:11.5px; font-weight:800; color:var(--muted); margin:0 2px 6px; }
+  .input{
+    width:100%; height:46px; border-radius:13px; border:1px solid var(--line-2);
+    background:var(--card-3); color:var(--ink); padding:0 13px; font-size:14px; font-weight:700;
+    font-family:inherit; -webkit-appearance:none; appearance:none;
+  }
+  html[data-theme="light"] .input{ background:var(--card-2); }
+  .input::placeholder{ color:var(--faint); font-weight:600; }
+  .timer-inputs{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .timer-inputs .input{ text-align:center; font-variant-numeric:tabular-nums; padding:0 6px; }
+  .hint{ font-size:11px; line-height:1.5; color:var(--muted); font-weight:600; margin-top:8px; }
+  .hint.warn{ color:var(--danger); background:var(--danger-soft); border:1px solid rgba(255,107,107,.25); border-radius:11px; padding:9px 11px; }
+  .seg{ display:inline-flex; padding:3px; border-radius:12px; background:var(--card-3); border:1px solid var(--line); gap:2px; }
+  html[data-theme="light"] .seg{ background:var(--card-2); }
+  .seg button{
+    height:34px; padding:0 13px; border:0; border-radius:9px; background:transparent;
+    color:var(--muted); font-size:12px; font-weight:800;
+  }
+  .seg button.on{ background:var(--volt); color:var(--on-volt); }
+  .toggle{
+    width:50px; height:29px; border-radius:999px; border:1px solid var(--line-2);
+    background:var(--card-3); position:relative; flex:0 0 auto; padding:0;
+    transition:background .18s, border-color .18s;
+  }
+  .toggle span{
+    position:absolute; top:3px; left:3px; width:21px; height:21px; border-radius:50%;
+    background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.35); transition:transform .18s ease;
+  }
+  .toggle.on{ background:var(--volt); border-color:var(--volt); }
+  .toggle.on span{ transform:translateX(21px); }
+  .btn{
+    height:46px; padding:0 16px; border-radius:14px; border:1px solid var(--line-2);
+    background:var(--card-2); color:var(--ink); font-size:14px; font-weight:800;
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  }
+  .btn.primary{ background:var(--volt); border-color:var(--volt); color:var(--on-volt); }
+  .btn.wide{ width:100%; margin-top:10px; }
+  .btn.ghost{ background:transparent; color:var(--ink-2); }
+  .btn.danger{ background:var(--danger); border-color:var(--danger); color:#fff; }
+  .btn.danger-ghost{ background:var(--danger-soft); border-color:rgba(255,107,107,.32); color:var(--danger); }
+  .list-btn{
+    width:100%; height:47px; display:flex; align-items:center; gap:10px; padding:0 13px;
+    background:var(--card-2); border:1px solid var(--line); border-radius:13px;
+    font-size:13.5px; font-weight:800; color:var(--ink); margin-bottom:8px; text-align:left;
+  }
+  .list-btn:active{ background:var(--card-3); }
+  .list-btn svg{ width:18px; height:18px; color:var(--muted); flex:0 0 auto; }
+  .list-btn.danger{ color:var(--danger); }
+  .list-btn.danger svg{ color:var(--danger); }
+  .list-btn small{ margin-left:auto; font-size:11px; font-weight:700; color:var(--faint); }
+  .sheet-actions{ display:grid; grid-template-columns:auto 1fr 1fr; gap:8px; margin-top:16px; }
+  .sheet-actions .btn{ width:100%; }
+  .stepper{ display:inline-flex; align-items:center; gap:2px; background:var(--card-3); border:1px solid var(--line); border-radius:12px; padding:3px; }
+  .stepper button{ width:38px; height:36px; border:0; border-radius:9px; background:transparent; color:var(--ink); font-size:19px; font-weight:800; }
+  .stepper button:active{ background:var(--card-2); }
+  .stepper output{ min-width:32px; text-align:center; font-size:15px; font-weight:800; font-variant-numeric:tabular-nums; }
+  .storage-warn{
+    margin:12px 0 0; padding:11px 13px; border-radius:13px; background:var(--danger-soft);
+    border:1px solid rgba(255,107,107,.3); color:var(--danger); font-size:11.5px; font-weight:700;
+  }
+
+  /* ---------------- toast / confirm ---------------- */
+  .toast{
+    position:fixed; left:50%; bottom:calc(88px + var(--safe-b)); transform:translate(-50%, 14px);
+    z-index:90; max-width:min(360px, calc(100vw - 40px));
+    background:#1E2411; color:#EDFFC0; border:1px solid rgba(205,255,69,.35);
+    padding:11px 16px; border-radius:999px; font-size:12.5px; font-weight:800;
+    box-shadow:0 10px 30px rgba(0,0,0,.55);
+    opacity:0; pointer-events:none; transition:opacity .2s, transform .2s;
+    text-align:center;
+  }
+  html[data-theme="light"] .toast{ background:#26340B; color:#F2FFD0; }
+  .toast.show{ opacity:1; transform:translate(-50%,0); }
+  .confirm-wrap{
+    position:fixed; inset:0; z-index:80; display:flex; align-items:center; justify-content:center;
+    padding:24px; background:rgba(0,0,0,.6); opacity:0; transition:opacity .2s;
+  }
+  .confirm-wrap.show{ opacity:1; }
+  .confirm{
+    width:100%; max-width:330px; background:var(--card); border:1px solid var(--line-2);
+    border-radius:22px; padding:20px 18px 16px; box-shadow:0 24px 60px rgba(0,0,0,.6);
+  }
+  .confirm h4{ font-size:16px; font-weight:800; letter-spacing:-.02em; }
+  .confirm p{ font-size:12.5px; color:var(--muted); font-weight:600; margin-top:8px; line-height:1.5; }
+  .confirm-actions{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:18px; }
+  .confirm-actions .btn{ height:44px; }
+
+  @media (max-width:360px){
+    .app{ padding-left:12px; padding-right:12px; }
+    .prog-line b{ font-size:28px; }
+    .ring-wrap, .ring{ width:92px; height:92px; }
+    .ex-name{ font-size:15px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{ animation-duration:.001ms !important; transition-duration:.001ms !important; scroll-behavior:auto !important; }
+  }
+</style>
+</head>
+<body>
+<noscript><div style="padding:20px;font-family:sans-serif;line-height:1.6">이 앱을 쓰려면 브라우저에서 JavaScript를 켜 주세요.</div></noscript>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.2H11l-1 8.8 8.5-11.2H12l1-8.8Z" fill="currentColor" stroke="none"/></svg>
+      </div>
+      <div>
+        <h1>건강UP</h1>
+        <p id="todayLabel">오늘</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="streak-chip" id="streakChip" title="연속 달성일"><span class="flame">🔥</span><span id="streakChipText">0일</span></div>
+      <button class="icon-btn" id="btnSettings" aria-label="설정 열기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.7 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.7 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.7h.09A1.7 1.7 0 0 0 10.1 3.14V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.7a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.3 9v.09a1.7 1.7 0 0 0 1.56 1.01H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15Z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero card" id="today" aria-label="오늘 진행률">
+      <div class="hero-main">
+        <div class="eyebrow"><i></i><span id="heroEyebrowText">TODAY · 오늘</span></div>
+        <div class="prog-line">
+          <b id="progDone">0</b><span class="slash">/</span><b class="dim" id="progTotal">3</b><span class="unit">완료</span>
+        </div>
+        <div class="prog-sub"><b id="progSetsDone">0</b> / <span id="progSetsTotal">9</span> 세트 완료</div>
+        <div class="prog-sub" style="margin-top:3px;">스쿼트 <b id="heroSqReps">0</b>회 · 계단 <b id="heroStairM">0</b>m</div>
+      </div>
+      <div class="ring-wrap">
+        <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="ring-track" cx="60" cy="60" r="52"></circle>
+          <circle class="ring-val" id="progRing" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="326.73"></circle>
+        </svg>
+        <div class="ring-label"><b id="progPct">0%</b><span>SET</span></div>
+      </div>
+    </section>
+
+    <section class="card" id="sqCard" aria-label="스쿼트 카운터">
+      <div class="sq-head">
+        <div>
+          <div class="tcard-title"><span class="dot" aria-hidden="true"></span>스쿼트 카운터</div>
+          <div class="tcard-sub" id="sqSub">목표 30회를 채우면 세트가 자동 체크돼요</div>
+        </div>
+        <div class="tbadge"><b id="sqSetsDone">0</b> / <span id="sqSetsTotal">3</span> 세트</div>
+      </div>
+
+      <div class="sq-prog">
+        <div>
+          <div class="eyebrow"><i></i><b id="sqSetNo">1세트</b> · 진행 중</div>
+          <div class="prog-line"><b id="sqRep">0</b><span class="slash">/</span><span class="dim" id="sqTarget">30</span><span class="unit">회</span></div>
+          <div class="prog-sub">오늘 <b id="sqTodayReps">0</b>회 · 남은 <b id="sqRemain">3</b>세트</div>
+        </div>
+        <div class="sq-ring-wrap">
+          <svg class="sq-ring" viewBox="0 0 92 92" aria-hidden="true">
+            <circle class="ring-track" cx="46" cy="46" r="41"></circle>
+            <circle class="ring-val" id="sqRing" cx="46" cy="46" r="41"></circle>
+          </svg>
+          <div class="ring-label"><b id="sqPct">0%</b><span>SET</span></div>
+        </div>
+      </div>
+
+      <div class="seg sq-mode" id="sqModeSeg" role="tablist" aria-label="스쿼트 카운트 모드">
+        <button type="button" role="tab" data-sqmode="sensor" aria-selected="true">센서 자동</button>
+        <button type="button" role="tab" data-sqmode="tempo" aria-selected="false">박자 자동</button>
+        <button type="button" role="tab" data-sqmode="manual" aria-selected="false">수동 탭</button>
+      </div>
+
+      <div class="sq-panel" id="sqManual">
+        <button type="button" class="hittab" id="sqPlus" aria-label="스쿼트 1회 추가">
+          <span class="plus">+1</span><span class="sub">탭해서 카운트</span>
+        </button>
+      </div>
+
+      <div class="sq-panel" id="sqSensor">
+        <div class="meter-track"><i id="sqGaugeFill"></i><b class="meter-mark"></b></div>
+        <div class="meter-row"><span>움직임 세기</span><b id="sqGaugeVal">0.0</b></div>
+        <button type="button" class="btn primary wide" id="sqSensorBtn">센서 시작</button>
+        <p class="hint" id="sqSensorMsg">폰을 주머니에 넣거나 손에 들고 시작하세요. 2초 안에 움직임이 감지되면 준비 완료예요.</p>
+        <div class="field-label">민감도</div>
+        <div class="chips" id="sqSensChips">
+          <button type="button" class="chip" data-sqsens="weak">약하게</button>
+          <button type="button" class="chip" data-sqsens="normal">보통</button>
+          <button type="button" class="chip" data-sqsens="strong">강하게</button>
+        </div>
+      </div>
+
+      <div class="sq-panel" id="sqTempo">
+        <div class="beats" id="sqBeats"><i></i><i></i><i></i><i></i></div>
+        <button type="button" class="btn primary wide" id="sqTempoBtn">박자 시작</button>
+        <div class="field-label">박자 간격</div>
+        <div class="chips" id="sqTempoChips">
+          <button type="button" class="chip" data-sqsec="2">2초</button>
+          <button type="button" class="chip" data-sqsec="2.5">2.5초</button>
+          <button type="button" class="chip" data-sqsec="3">3초</button>
+          <button type="button" class="chip" data-sqsec="4">4초</button>
+        </div>
+        <p class="hint">비프음에 맞춰 스쿼트하면 1회씩 자동으로 올라갑니다.</p>
+      </div>
+
+      <div class="sq-quick">
+        <button type="button" id="sqMinus">−1</button>
+        <button type="button" data-sqadd="5">+5</button>
+        <button type="button" data-sqadd="10">+10</button>
+        <button type="button" id="sqReset">세트 리셋</button>
+      </div>
+      <button type="button" class="btn ghost wide" id="sqFinish">세트 완료</button>
+
+      <div class="sq-rest" id="sqRest" hidden>
+        <div class="sq-rest-top"><span>휴식 중</span><b><span id="sqRestLeft">60</span>초</b></div>
+        <div class="sq-rest-bar"><i id="sqRestBar"></i></div>
+        <div class="sq-rest-actions">
+          <button type="button" class="btn ghost" id="sqRestSkip">건너뛰기</button>
+          <button type="button" class="btn ghost" id="sqRestAdd">+30초</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="stairCard" aria-label="계단 오르기 고도계">
+      <div class="sq-head">
+        <div>
+          <div class="tcard-title"><span class="dot" aria-hidden="true"></span>계단 오르기</div>
+          <div class="tcard-sub" id="stairSub">목표 30m · 약 10층</div>
+        </div>
+        <div class="tbadge">오늘 <b id="stairTodayM">0</b> m</div>
+      </div>
+
+      <div class="sq-prog">
+        <div>
+          <div class="eyebrow"><i></i><b>누적 상승</b></div>
+          <div class="prog-line"><b id="stairAscent">0.0</b><span class="unit">m</span></div>
+          <div class="prog-sub"><b id="stairFloors">0</b>층 환산 · 목표까지 <b id="stairLeft">30</b>m</div>
+        </div>
+        <div class="sq-ring-wrap">
+          <svg class="sq-ring" viewBox="0 0 92 92" aria-hidden="true">
+            <circle class="ring-track" cx="46" cy="46" r="41"></circle>
+            <circle class="ring-val" id="stairRing" cx="46" cy="46" r="41"></circle>
+          </svg>
+          <div class="ring-label"><b id="stairPct">0%</b><span>GOAL</span></div>
+        </div>
+      </div>
+
+      <div class="stair-stats">
+        <div><span>현재 고도</span><b id="stairAlt">–</b></div>
+        <div><span>고도 정확도</span><b id="stairAcc">–</b></div>
+        <div><span>기준 고도</span><b id="stairBase">–</b></div>
+      </div>
+
+      <button type="button" class="btn primary wide" id="stairStart">측정 시작</button>
+      <p class="hint" id="stairMsg">실내에서는 GPS 고도가 잡히지 않을 수 있어요. 그때는 아래 층수·미터 버튼으로 기록하세요.</p>
+
+      <div class="field-label">실내 기록</div>
+      <div class="chips" id="stairChips">
+        <button type="button" class="chip" data-stair="3">+1층 <small>3m</small></button>
+        <button type="button" class="chip" data-stair="9">+3층 <small>9m</small></button>
+        <button type="button" class="chip" data-stair="15">+5층 <small>15m</small></button>
+        <button type="button" class="chip" data-stair="10">+10m</button>
+        <button type="button" class="chip" data-stair="-3">−1층</button>
+      </div>
+      <div class="stair-input-row">
+        <input id="stairInput" type="number" inputmode="decimal" min="0" max="9999" step="1" placeholder="미터 직접 입력 (예: 12)" aria-label="추가할 미터">
+        <button type="button" class="btn" id="stairAddBtn">추가</button>
+      </div>
+      <div class="stair-target-row">
+        <span>목표</span>
+        <div class="stepper"><button type="button" id="stairMinus" aria-label="목표 미터 줄이기">−</button><output id="stairTargetM">30</output><button type="button" id="stairPlus" aria-label="목표 미터 늘리기">+</button></div>
+        <span class="unit">m</span>
+      </div>
+    </section>
+
+    <section class="tcard card" id="timerCard" aria-label="Wall Sit 타이머">
+      <div class="tcard-head">
+        <div>
+          <div class="tcard-title"><span class="dot" aria-hidden="true"></span>Wall Sit 타이머</div>
+          <div class="tcard-sub" id="timerSub">완료되면 진동·알림음, 다음 세트 자동 체크</div>
+        </div>
+        <div class="tbadge">1세트 <b id="timerTotalBadge">60</b>초</div>
+      </div>
+      <div class="tmain">
+        <div class="tring-wrap">
+          <svg class="tring" viewBox="0 0 160 160" aria-hidden="true">
+            <circle class="tring-track" cx="80" cy="80" r="70"></circle>
+            <circle class="tring-val" id="timerRing" cx="80" cy="80" r="70" stroke-dasharray="439.82" stroke-dashoffset="0"></circle>
+          </svg>
+          <div class="tring-label">
+            <b id="timerText" role="timer" aria-live="off">01:00</b>
+            <span id="timerState">준비</span>
+          </div>
+        </div>
+        <div class="tside">
+          <button class="btn primary" id="btnTimerStart">시작</button>
+          <button class="btn ghost t-reset" id="btnTimerReset" aria-label="타이머 리셋">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+            <span>리셋</span>
+          </button>
+        </div>
+      </div>
+      <div class="presets" id="presetRow" aria-label="타이머 시간 선택"></div>
+    </section>
+
+    <div class="sec-head">
+      <h2>오늘의 운동 <em id="exCount">3개</em></h2>
+      <button class="add-btn" id="btnAddTop">+ 추가</button>
+    </div>
+    <section id="exList" aria-label="운동 목록"></section>
+    <button class="add-row" id="btnAdd">+ 운동 추가</button>
+
+    <div class="sec-head" id="history">
+      <h2>기록</h2>
+      <span class="muted">이 기기에 저장</span>
+    </div>
+    <section class="stats-card card" aria-label="연속 달성과 최근 7일">
+      <div class="streak-big">
+        <span class="flame" aria-hidden="true">🔥</span>
+        <div><b id="statStreak">0</b><span>일 연속 달성</span></div>
+      </div>
+      <div class="stat-grid">
+        <div><b id="statMonth">0</b><span>이번 달</span></div>
+        <div><b id="statTotal">0</b><span>총 달성일</span></div>
+        <div><b id="statBest">0</b><span>최고 기록</span></div>
+      </div>
+      <div class="week" id="weekStrip" aria-label="최근 7일"></div>
+    </section>
+
+    <section class="cal-card card" aria-label="월간 달성 달력">
+      <div class="cal-head">
+        <button class="cal-nav" id="calPrev" aria-label="이전 달">‹</button>
+        <strong id="calTitle">달력</strong>
+        <button class="cal-nav" id="calNext" aria-label="다음 달">›</button>
+      </div>
+      <div class="cal-dow" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-legend" aria-hidden="true"><span>적음</span><i class="l1"></i><i class="l2"></i><i class="l3"></i><span>완료</span></div>
+      <div class="day-detail" id="dayDetail"></div>
+    </section>
+    <div id="storageWarn"></div>
+  </main>
+</div>
+
+<nav class="tabbar" aria-label="주요 메뉴">
+  <button class="tab active" data-tab="today" aria-label="오늘">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9h12v-9"/></svg>
+    <span>오늘</span>
+  </button>
+  <button class="tab" data-tab="history" aria-label="기록">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/><path d="M9 15h2M13 15h2"/></svg>
+    <span>기록</span>
+  </button>
+  <button class="tab" data-tab="settings" aria-label="설정">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
+    <span>설정</span>
+  </button>
+</nav>
+
+<div class="backdrop" id="backdrop"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="설정 및 편집" hidden>
+  <div class="grab"></div>
+  <div id="sheetInner"></div>
+</section>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="fileInput" accept="application/json,.json" hidden>
+
+<script>
+(function(){
+  "use strict";
+
+  var KEY = "workoutTracker.v1";
+  var C_PROG = 2 * Math.PI * 52;
+  var C_TIMER = 2 * Math.PI * 70;
+  var PRESETS = [30, 45, 60, 90, 120];
+
+  var $ = function(id){ return document.getElementById(id); };
+  var pad = function(n){ return String(n).padStart(2, "0"); };
+  var clamp = function(n, a, b){ return Math.min(b, Math.max(a, n)); };
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  var ICON = {
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg>',
+    up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+    down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+    edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19.5 8.5a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m14 6 4 4"/></svg>',
+    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg>',
+    upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 20h16"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 13h10l1-13"/></svg>',
+    reset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>'
+  };
+
+  function defaults(){
+    return {
+      v: 1,
+      ex: [
+        { id: "ex-wall", name: "Wall Sit", target: "1분", sets: 3 },
+        { id: "ex-squat", name: "스쿼트", target: "30회", sets: 3 },
+        { id: "ex-dumbbell", name: "아령", target: "40회", sets: 3 },
+        { id: "ex-stairs", name: "계단 오르기", target: "30m", sets: 1 }
+      ],
+      days: {},
+      set: {
+        timer: 60,
+        sound: true,
+        vibrate: true,
+        autoCheck: true,
+        theme: "dark"
+      },
+      sq: {
+        targetReps: 30,
+        restSec: 60,
+        tempoSec: 2.5,
+        sens: "normal",
+        mode: "sensor",
+        curDate: "",
+        curRep: 0
+      },
+      st: {
+        targetM: 30,
+        date: "",
+        m: 0,
+        baseAlt: null,
+        lastAlt: null,
+        alt: null,
+        acc: null,
+        measuring: false,
+        altWarned: false
+      }
+    };
+  }
+
+  var storageOk = true;
+
+  function normEx(e){
+    return {
+      id: String(e.id || ("ex-" + Math.random().toString(36).slice(2, 8))),
+      name: String(e.name || "운동").slice(0, 40),
+      target: String(e.target || "").slice(0, 24),
+      sets: clamp(parseInt(e.sets, 10) || 3, 1, 12)
+    };
+  }
+
+  function normSq(sq, today){
+    var base = defaults().sq;
+    var s = Object.assign({}, base, (sq && typeof sq === "object") ? sq : {});
+    s.targetReps = clamp(parseInt(s.targetReps, 10) || 30, 10, 100);
+    var rs = parseInt(s.restSec, 10);
+    s.restSec = [0, 30, 60, 90].indexOf(rs) >= 0 ? rs : 60;
+    var tp = parseFloat(s.tempoSec);
+    s.tempoSec = [2, 2.5, 3, 4].indexOf(tp) >= 0 ? tp : 2.5;
+    s.sens = ["weak", "normal", "strong"].indexOf(s.sens) >= 0 ? s.sens : "normal";
+    s.mode = ["sensor", "tempo", "manual"].indexOf(s.mode) >= 0 ? s.mode : "sensor";
+    if (s.curDate !== today){ s.curDate = today; s.curRep = 0; }
+    s.curRep = clamp(parseInt(s.curRep, 10) || 0, 0, 10000);
+    return s;
+  }
+
+  function normStairs(st, today){
+    var base = defaults().st;
+    var s = Object.assign({}, base, (st && typeof st === "object") ? st : {});
+    s.targetM = clamp(parseInt(s.targetM, 10) || 30, 5, 300);
+    s.m = clamp(parseFloat(s.m) || 0, 0, 100000);
+    if (s.date !== today){ s.date = today; s.m = 0; }
+    s.measuring = false;
+    s.baseAlt = null;
+    s.lastAlt = null;
+    s.alt = null;
+    s.acc = null;
+    s.altWarned = !!s.altWarned;
+    return s;
+  }
+
+  function load(){
+    var base = defaults();
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(!raw) return base;
+      var p = JSON.parse(raw);
+      if(!p || typeof p !== "object") return base;
+      var s = Object.assign({}, base, p);
+      s.ex = (Array.isArray(p.ex) && p.ex.length) ? p.ex.map(normEx) : base.ex;
+      s.days = (p.days && typeof p.days === "object") ? p.days : {};
+      s.set = Object.assign({}, base.set, p.set || {});
+      delete s.set.times;
+      delete s.set.notif;
+      s.set.timer = clamp(parseInt(s.set.timer, 10) || 60, 5, 600);
+      s.set.theme = (s.set.theme === "light") ? "light" : "dark";
+      s.sq = normSq(p.sq, ymd(new Date()));
+      s.st = normStairs(p.st, ymd(new Date()));
+      /* 예전 버전(시간대 체크) 데이터에서 한 번만 계단 운동을 추가 */
+      if(p.sq === undefined && p.st === undefined){
+        var hasStairs = s.ex.some(function(e){ return e.id === "ex-stairs" || /계단|stair/i.test(e.name); });
+        if(!hasStairs) s.ex.push({ id: "ex-stairs", name: "계단 오르기", target: "30m", sets: 1 });
+      }
+      return s;
+    }catch(err){
+      storageOk = false;
+      return base;
+    }
+  }
+
+  var state = load();
+  var currentDay = ymd(new Date());
+  var selectedDay = currentDay;
+  var calCursor = new Date();
+  var sheetMode = null;
+
+  function ymd(d){ return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function parseYmd(k){
+    var p = k.split("-").map(Number);
+    return new Date(p[0], p[1] - 1, p[2]);
+  }
+  function todayKey(){ return ymd(new Date()); }
+
+  function save(){
+    if(!storageOk) return;
+    try{
+      localStorage.setItem(KEY, JSON.stringify(state));
+    }catch(err){
+      storageOk = false;
+      renderStorageWarn();
+    }
+  }
+
+  function ensureDay(key){
+    var d = state.days[key];
+    if(!d || typeof d !== "object"){ d = state.days[key] = { c:{}, s:{}, u:0 }; }
+    if(!d.c || typeof d.c !== "object") d.c = {};
+    if(!d.s || typeof d.s !== "object") d.s = {};
+    if(!d.rp || typeof d.rp !== "object") d.rp = {};
+    if(!d.st || typeof d.st !== "object") d.st = { m: 0 };
+    if(key === currentDay){
+      var ids = {};
+      state.ex.forEach(function(e){
+        ids[e.id] = true;
+        var arr = d.c[e.id];
+        if(!Array.isArray(arr)) arr = d.c[e.id] = [];
+        while(arr.length < e.sets) arr.push(false);
+        if(arr.length > e.sets) arr.length = e.sets;
+        for(var i = 0; i < e.sets; i++) if(arr[i] !== true) arr[i] = false;
+        d.s[e.id] = { n: e.name, sets: e.sets };
+      });
+      Object.keys(d.c).forEach(function(id){ if(!ids[id]) delete d.c[id]; });
+      Object.keys(d.s).forEach(function(id){ if(!ids[id]) delete d.s[id]; });
+    }
+    return d;
+  }
+
+  function dayStat(key){
+    var d = state.days[key];
+    var empty = { done:0, total:0, doneSets:0, totalSets:0, complete:false, exists:false, items:[] };
+    if(!d) return empty;
+    var isToday = (key === currentDay);
+    var list = [];
+    if(isToday){
+      list = state.ex.map(function(e){ return { id:e.id, name:e.name, sets:e.sets }; });
+    }else{
+      list = Object.keys(d.s || {}).map(function(id){
+        return { id:id, name:(d.s[id] && d.s[id].n) || "운동", sets:(d.s[id] && d.s[id].sets) || 0 };
+      });
+    }
+    var done = 0, total = 0, doneSets = 0, totalSets = 0, items = [];
+    list.forEach(function(e){
+      var arr = (d.c && d.c[e.id]) || [];
+      var dn = 0;
+      for(var i = 0; i < e.sets; i++) if(arr[i] === true) dn++;
+      var isDone = e.sets > 0 && dn === e.sets;
+      total++; if(isDone) done++;
+      doneSets += dn; totalSets += e.sets;
+      items.push({ name: e.name, done: dn, sets: e.sets, complete: isDone });
+    });
+    return {
+      done: done, total: total, doneSets: doneSets, totalSets: totalSets,
+      complete: total > 0 && done === total && totalSets > 0,
+      exists: totalSets > 0, items: items
+    };
+  }
+
+  function streakCount(){
+    var d = new Date();
+    if(!dayStat(ymd(d)).complete) d.setDate(d.getDate() - 1);
+    var n = 0;
+    for(var i = 0; i < 3650; i++){
+      if(dayStat(ymd(d)).complete){ n++; d.setDate(d.getDate() - 1); }
+      else break;
+    }
+    return n;
+  }
+
+  function allStats(){
+    var keys = Object.keys(state.days).filter(function(k){ return dayStat(k).complete; }).sort();
+    var best = 0, cur = 0, prev = null;
+    keys.forEach(function(k){
+      var t = parseYmd(k).getTime();
+      if(prev !== null && (t - prev) === 86400000) cur++; else cur = 1;
+      if(cur > best) best = cur;
+      prev = t;
+    });
+    var ym = ymd(new Date()).slice(0, 7);
+    return {
+      best: best,
+      totalDays: keys.length,
+      monthCount: keys.filter(function(k){ return k.slice(0, 7) === ym; }).length
+    };
+  }
+
+  /* ---------------- rendering ---------------- */
+  function applyTheme(){
+    document.documentElement.setAttribute("data-theme", state.set.theme);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if(meta) meta.setAttribute("content", state.set.theme === "light" ? "#F1F4EC" : "#08090B");
+  }
+
+  function renderHeader(){
+    var d = new Date();
+    var wd = ["일","월","화","수","목","금","토"][d.getDay()];
+    $("todayLabel").textContent = d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + wd + "요일";
+    var s = streakCount();
+    $("streakChipText").textContent = s + "일";
+    $("streakChip").classList.toggle("hot", s > 0);
+  }
+
+  function renderHero(){
+    var st = dayStat(currentDay);
+    var eyebrow = $("heroEyebrowText");
+    if(eyebrow) eyebrow.textContent = (st.complete && st.total) ? "TODAY · 오늘 목표 달성 🎉" : "TODAY · 오늘";
+    $("progDone").textContent = st.done;
+    $("progTotal").textContent = st.total;
+    $("progSetsDone").textContent = st.doneSets;
+    $("progSetsTotal").textContent = st.totalSets;
+    var p = st.totalSets ? (st.doneSets / st.totalSets) : 0;
+    $("progRing").setAttribute("stroke-dashoffset", (C_PROG * (1 - p)).toFixed(1));
+    $("progRing").style.opacity = p > 0 ? "1" : "0";
+    $("progPct").textContent = Math.round(p * 100) + "%";
+    $("heroSqReps").textContent = sqTotalReps();
+    $("heroStairM").textContent = (Math.round(state.st.m * 10) / 10);
+  }
+
+  function exToolLink(e){
+    var id = String(e.id || "");
+    var nm = String(e.name || "");
+    if(id === "ex-squat" || /스쿼트|squat/i.test(nm)) return ' · <button class="linkbtn" data-act="counter">카운터</button>';
+    if(id === "ex-stairs" || /계단|stair/i.test(nm)) return ' · <button class="linkbtn" data-act="stairs">고도계</button>';
+    return "";
+  }
+
+  function renderList(){
+    var d = ensureDay(currentDay);
+    var html = state.ex.map(function(e, idx){
+      var arr = d.c[e.id] || [];
+      var doneN = 0;
+      for(var i = 0; i < e.sets; i++) if(arr[i] === true) doneN++;
+      var all = e.sets > 0 && doneN === e.sets;
+      var chips = "";
+      for(var j = 0; j < e.sets; j++){
+        var on = arr[j] === true;
+        chips += '<button class="chip' + (on ? " on" : "") + '" data-act="set" data-i="' + j + '" aria-pressed="' + (on ? "true" : "false") + '" aria-label="' + esc(e.name) + " " + (j + 1) + '세트 ' + (on ? "완료 취소" : "완료") + '">' +
+          (on ? ICON.check : "") + "<span>" + (j + 1) + "세트</span></button>";
+      }
+      return '<article class="ex' + (all ? " done" : "") + '" data-id="' + esc(e.id) + '">' +
+        '<div class="ex-head">' +
+          '<div class="badge-num" aria-hidden="true">' + (all ? "✓" : pad(idx + 1)) + '</div>' +
+          '<div class="ex-title"><div class="ex-name">' + esc(e.name) + '</div><div class="ex-meta">' + esc(e.target || "목표 자유") + " · " + e.sets + '세트</div></div>' +
+          '<div class="ex-acts">' +
+            '<button class="mini" data-act="up" aria-label="' + esc(e.name) + ' 위로 이동" ' + (idx === 0 ? "disabled" : "") + '>' + ICON.up + '</button>' +
+            '<button class="mini" data-act="down" aria-label="' + esc(e.name) + ' 아래로 이동" ' + (idx === state.ex.length - 1 ? "disabled" : "") + '>' + ICON.down + '</button>' +
+            '<button class="mini" data-act="edit" aria-label="' + esc(e.name) + ' 수정">' + ICON.edit + '</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="chips">' + chips + '</div>' +
+        '<div class="ex-foot"><span class="ex-count">' + doneN + " / " + e.sets + " 세트" + exToolLink(e) + '</span>' +
+          '<button class="btn-all' + (all ? " on" : "") + '" data-act="all" aria-pressed="' + (all ? "true" : "false") + '">' + (all ? ICON.check + "전체 취소" : "전체 완료") + '</button>' +
+        '</div>' +
+      '</article>';
+    }).join("");
+    if(!state.ex.length){
+      html = '<div class="empty">운동이 아직 없어요.<br>아래 “+ 운동 추가”로 시작해 보세요.</div>';
+    }
+    $("exList").innerHTML = html;
+    $("exCount").textContent = state.ex.length + "개";
+  }
+
+  function syncCard(id){
+    var e = null;
+    for(var i = 0; i < state.ex.length; i++) if(state.ex[i].id === id) e = state.ex[i];
+    if(!e){ renderList(); return; }
+    var card = $("exList").querySelector('[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+    if(!card){ renderList(); return; }
+    var d = ensureDay(currentDay);
+    var arr = d.c[id] || [];
+    var doneN = 0;
+    for(var j = 0; j < e.sets; j++) if(arr[j] === true) doneN++;
+    var all = e.sets > 0 && doneN === e.sets;
+    var idx = state.ex.indexOf(e);
+    card.classList.toggle("done", all);
+    card.querySelector(".badge-num").textContent = all ? "✓" : pad(idx + 1);
+    var chips = card.querySelectorAll(".chip");
+    for(var k = 0; k < chips.length; k++){
+      var on = arr[k] === true;
+      chips[k].classList.toggle("on", on);
+      chips[k].setAttribute("aria-pressed", on ? "true" : "false");
+      chips[k].setAttribute("aria-label", e.name + " " + (k + 1) + "세트 " + (on ? "완료 취소" : "완료"));
+      chips[k].innerHTML = (on ? ICON.check : "") + "<span>" + (k + 1) + "세트</span>";
+    }
+    card.querySelector(".ex-count").innerHTML = doneN + " / " + e.sets + " 세트" + exToolLink(e);
+    var b = card.querySelector(".btn-all");
+    b.classList.toggle("on", all);
+    b.setAttribute("aria-pressed", all ? "true" : "false");
+    b.innerHTML = all ? ICON.check + "전체 취소" : "전체 완료";
+  }
+
+  function renderHistory(){
+    var s = streakCount();
+    var a = allStats();
+    $("statStreak").textContent = s;
+    $("statMonth").textContent = a.monthCount;
+    $("statTotal").textContent = a.totalDays;
+    $("statBest").textContent = a.best;
+
+    var week = [];
+    var today = new Date();
+    for(var i = 6; i >= 0; i--){
+      var d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+      var key = ymd(d);
+      var st = dayStat(key);
+      var ratio = st.totalSets ? st.doneSets / st.totalSets : 0;
+      var cls = "wtile";
+      if(ratio >= 1) cls += " full";
+      else if(ratio >= 0.5) cls += " mid";
+      else if(ratio > 0) cls += " low";
+      if(key === currentDay) cls += " today";
+      var wd = ["일","월","화","수","목","금","토"][d.getDay()];
+      week.push('<div class="' + cls + '" title="' + key + ' ' + st.done + "/" + st.total + ' 완료"><span class="wday">' + wd + '</span><b>' + d.getDate() + '</b></div>');
+    }
+    $("weekStrip").innerHTML = week.join("");
+
+    renderCalendar();
+  }
+
+  function renderCalendar(){
+    var y = calCursor.getFullYear(), m = calCursor.getMonth();
+    $("calTitle").textContent = y + "년 " + (m + 1) + "월";
+    var first = new Date(y, m, 1).getDay();
+    var days = new Date(y, m + 1, 0).getDate();
+    var html = "";
+    for(var i = 0; i < first; i++) html += '<div class="cal-cell blank"></div>';
+    for(var d = 1; d <= days; d++){
+      var key = y + "-" + pad(m + 1) + "-" + pad(d);
+      var st = dayStat(key);
+      var future = key > currentDay;
+      var cls = "cal-cell";
+      if(future) cls += " future";
+      else if(!st.exists || st.doneSets === 0) cls += " none";
+      else if(st.complete) cls += " full";
+      else if(st.doneSets / st.totalSets >= 0.5) cls += " mid";
+      else cls += " low";
+      if(key === currentDay) cls += " today";
+      if(key === selectedDay) cls += " sel";
+      html += '<button class="' + cls + '" data-day="' + key + '"' + (future ? " disabled" : "") + ' aria-label="' + key + ' ' + st.done + "개 완료 " + (st.complete ? "전체 달성" : st.doneSets + "세트") + '">' + d + '</button>';
+    }
+    $("calGrid").innerHTML = html;
+    renderDayDetail();
+  }
+
+  function renderDayDetail(){
+    var p = selectedDay.split("-").map(Number);
+    var label = p[1] + "월 " + p[2] + "일";
+    var st = dayStat(selectedDay);
+    var dayRec = state.days[selectedDay];
+    var stairM = (dayRec && dayRec.st && typeof dayRec.st.m === "number") ? dayRec.st.m : 0;
+    var stairTag = stairM > 0 ? '<span class="tag on">계단 ' + (Math.round(stairM * 10) / 10) + 'm · ' + (Math.round(stairM / 3 * 10) / 10) + '층</span>' : "";
+    if(!st.exists || st.totalSets === 0){
+      $("dayDetail").innerHTML = "<b>" + label + "</b> · " + (stairM > 0 ? "계단 기록" : "기록이 없습니다") +
+        (stairTag ? '<div class="dd-tags">' + stairTag + "</div>" : "");
+      return;
+    }
+    var tags = st.items.map(function(it){
+      return '<span class="tag' + (it.complete ? " on" : "") + '">' + esc(it.name) + " " + it.done + "/" + it.sets + "</span>";
+    }).join("") + stairTag;
+    $("dayDetail").innerHTML =
+      '<div class="dd-head"><b>' + label + (st.complete ? " · 전체 달성 🎉" : "") + '</b>' +
+      "<span>" + st.done + "/" + st.total + " 운동 · " + st.doneSets + "/" + st.totalSets + " 세트</span></div>" +
+      '<div class="dd-tags">' + tags + "</div>";
+  }
+
+  function renderStorageWarn(){
+    var el = $("storageWarn");
+    if(!el) return;
+    el.innerHTML = storageOk ? "" :
+      '<div class="storage-warn">이 브라우저에서 저장소를 쓸 수 없어 기록이 이번 화면에만 남습니다. 설정에서 JSON 백업을 활용해 주세요.</div>';
+  }
+
+  function renderAll(){
+    applyTheme();
+    renderHeader();
+    renderHero();
+    renderList();
+    renderHistory();
+    renderSq();
+    renderStairs();
+    renderTimerBadge();
+    renderPresets();
+    updateTimer();
+    renderStorageWarn();
+  }
+
+  /* ---------------- actions ---------------- */
+  $("exList").addEventListener("click", function(ev){
+    var btn = ev.target.closest("[data-act]");
+    if(!btn) return;
+    var card = btn.closest("[data-id]");
+    if(!card) return;
+    var id = card.getAttribute("data-id");
+    var e = null;
+    for(var i = 0; i < state.ex.length; i++) if(state.ex[i].id === id) e = state.ex[i];
+    if(!e) return;
+    var act = btn.getAttribute("data-act");
+    if(act === "counter"){ document.getElementById("sqCard").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    if(act === "stairs"){ document.getElementById("stairCard").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    var d = ensureDay(currentDay);
+    var arr = d.c[id] || (d.c[id] = []);
+    var wasAll = e.sets > 0 && arr.filter(function(v){ return v === true; }).length === e.sets;
+
+    if(act === "set"){
+      var i2 = parseInt(btn.getAttribute("data-i"), 10);
+      arr[i2] = !arr[i2];
+    }else if(act === "all"){
+      for(var k = 0; k < e.sets; k++) arr[k] = !wasAll;
+    }else if(act === "up" || act === "down"){
+      var idx = state.ex.indexOf(e);
+      var to = idx + (act === "up" ? -1 : 1);
+      if(to < 0 || to >= state.ex.length) return;
+      state.ex.splice(idx, 1);
+      state.ex.splice(to, 0, e);
+      d.s = {};
+      save();
+      renderAll();
+      return;
+    }else if(act === "edit"){
+      openExSheet(id);
+      return;
+    }else{
+      return;
+    }
+    d.u = Date.now();
+    save();
+    syncCard(id);
+    renderHero();
+    renderSq();
+    renderStairs();
+    renderHistory();
+    var nowAll = arr.filter(function(v){ return v === true; }).length === e.sets;
+    if(!wasAll && nowAll) toast("✅ " + e.name + " 완료!");
+  });
+
+  $("btnAddTop").addEventListener("click", function(){ openExSheet(null); });
+  $("btnAdd").addEventListener("click", function(){ openExSheet(null); });
+  $("btnSettings").addEventListener("click", openSettings);
+
+  var tabs = document.querySelectorAll(".tab");
+  Array.prototype.forEach.call(tabs, function(tab){
+    tab.addEventListener("click", function(){
+      var t = tab.getAttribute("data-tab");
+      if(t === "settings"){ openSettings(); return; }
+      Array.prototype.forEach.call(tabs, function(x){ x.classList.remove("active"); });
+      tab.classList.add("active");
+      var target = $(t);
+      if(target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+
+  $("calPrev").addEventListener("click", function(){
+    calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() - 1, 1);
+    renderCalendar();
+  });
+  $("calNext").addEventListener("click", function(){
+    calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + 1, 1);
+    renderCalendar();
+  });
+  $("calGrid").addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-day]");
+    if(!b || b.disabled) return;
+    selectedDay = b.getAttribute("data-day");
+    renderCalendar();
+  });
+
+  /* ---------------- timer ---------------- */
+  var timer = { total: state.set.timer, remaining: state.set.timer, running: false, endAt: 0, iv: null };
+
+  function timerDisplay(rem){
+    var s = Math.max(0, Math.ceil(rem));
+    return pad(Math.floor(s / 60)) + ":" + pad(s % 60);
+  }
+
+  function updateTimer(){
+    var frac = timer.total ? clamp(timer.remaining / timer.total, 0, 1) : 0;
+    $("timerText").textContent = timerDisplay(timer.remaining);
+    $("timerRing").setAttribute("stroke-dashoffset", (C_TIMER * (1 - frac)).toFixed(1));
+    $("timerState").textContent = timer.running ? "진행 중" : (timer.remaining <= 0 ? "완료" : (timer.remaining < timer.total ? "일시정지" : "준비"));
+    $("btnTimerStart").textContent = timer.running ? "일시정지" : (timer.remaining <= 0 ? "다시 시작" : (timer.remaining < timer.total ? "계속" : "시작"));
+  }
+
+  function renderTimerBadge(){
+    $("timerTotalBadge").textContent = timer.total;
+    $("timerSub").textContent = state.set.autoCheck
+      ? "완료되면 진동·알림음, 다음 세트 자동 체크"
+      : "완료되면 진동·알림음으로 알려드려요";
+  }
+
+  function renderPresets(){
+    $("presetRow").innerHTML = PRESETS.map(function(s){
+      var label = s < 60 ? s + "초" : (s % 60 === 0 ? (s / 60) + "분" : Math.floor(s / 60) + "분 " + (s % 60) + "초");
+      return '<button class="preset' + (timer.total === s ? " on" : "") + '" data-sec="' + s + '">' + label + "</button>";
+    }).join("");
+  }
+
+  $("presetRow").addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-sec]");
+    if(!b) return;
+    setDuration(parseInt(b.getAttribute("data-sec"), 10));
+  });
+
+  function setDuration(sec){
+    sec = clamp(sec, 5, 600);
+    stopTimerInterval();
+    timer.running = false;
+    timer.total = sec;
+    timer.remaining = sec;
+    state.set.timer = sec;
+    save();
+    renderPresets();
+    renderTimerBadge();
+    updateTimer();
+    toast("타이머 " + (sec < 60 ? sec + "초" : (sec / 60) + "분") + "로 설정");
+  }
+
+  function stopTimerInterval(){
+    if(timer.iv){ clearInterval(timer.iv); timer.iv = null; }
+  }
+
+  $("btnTimerStart").addEventListener("click", function(){
+    if(timer.running){ pauseTimer(); return; }
+    if(timer.remaining <= 0.05){ timer.remaining = timer.total; }
+    ensureAudio();
+    timer.running = true;
+    timer.endAt = performance.now() + timer.remaining * 1000;
+    stopTimerInterval();
+    timer.iv = setInterval(timerTick, 100);
+    updateTimer();
+    haptic(12);
+  });
+
+  $("btnTimerReset").addEventListener("click", function(){
+    stopTimerInterval();
+    timer.running = false;
+    timer.remaining = timer.total;
+    updateTimer();
+    haptic(8);
+  });
+
+  /* ---------------- squat counter events ---------------- */
+  $("sqPlus").addEventListener("click", function(){
+    ensureAudio();
+    haptic(25);
+    sqAddRep(1);
+  });
+  $("sqMinus").addEventListener("click", sqMinusRep);
+  $("sqReset").addEventListener("click", sqResetCurSet);
+  $("sqFinish").addEventListener("click", function(){ sqCompleteSet(state.sq.curRep, false); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-sqadd]"), function(b){
+    b.addEventListener("click", function(){
+      ensureAudio();
+      sqAddRep(parseInt(b.getAttribute("data-sqadd"), 10) || 1);
+    });
+  });
+  $("sqModeSeg").addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-sqmode]");
+    if(b) setSqMode(b.getAttribute("data-sqmode"));
+  });
+  $("sqSensorBtn").addEventListener("click", sqToggleSensor);
+  $("sqSensChips").addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-sqsens]");
+    if(!b) return;
+    state.sq.sens = b.getAttribute("data-sqsens");
+    save(); renderSq();
+    if(sqSensor.on) sqPaintGauge(sqSensor.sig);
+  });
+  $("sqTempoBtn").addEventListener("click", function(){
+    ensureAudio();
+    if(sqTempo.on){ sqPauseTempo(); }
+    else if(sqTempo.started){ sqTempo.on = true; sqTempo.next = Date.now() + Math.round(state.sq.tempoSec * 1000); sqTempoButton(); sqScheduleTempo(); }
+    else{ sqStartTempo(); }
+  });
+  $("sqTempoChips").addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-sqsec]");
+    if(!b) return;
+    state.sq.tempoSec = parseFloat(b.getAttribute("data-sqsec"));
+    save(); renderSq();
+    if(sqTempo.on){ sqTempo.next = Date.now() + Math.round(state.sq.tempoSec * 1000); sqScheduleTempo(); }
+  });
+  $("sqRestSkip").addEventListener("click", function(){ endSqRest(false); });
+  $("sqRestAdd").addEventListener("click", function(){
+    if(!sqRest.on) return;
+    sqRest.endAt += 30000;
+    sqRest.total += 30000;
+    updateSqRest();
+    toast("휴식 30초 추가");
+  });
+
+  /* ---------------- stair altimeter events ---------------- */
+  $("stairStart").addEventListener("click", function(){
+    if(state.st.measuring) stopStairWatch();
+    else startStairWatch();
+  });
+  $("stairChips").addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-stair]");
+    if(!b) return;
+    var v = parseFloat(b.getAttribute("data-stair")) || 0;
+    addStairMeters(v);
+  });
+  $("stairAddBtn").addEventListener("click", function(){
+    var inp = $("stairInput");
+    var v = parseFloat(inp.value);
+    if(!isFinite(v) || v === 0){ toast("추가할 미터를 입력해 주세요"); return; }
+    addStairMeters(v);
+    inp.value = "";
+  });
+  $("stairInput").addEventListener("keydown", function(ev){
+    if(ev.key === "Enter"){ ev.preventDefault(); $("stairAddBtn").click(); }
+  });
+  $("stairMinus").addEventListener("click", function(){
+    state.st.targetM = clamp(state.st.targetM - 5, 5, 300);
+    save(); renderStairs(); haptic(6);
+  });
+  $("stairPlus").addEventListener("click", function(){
+    state.st.targetM = clamp(state.st.targetM + 5, 5, 300);
+    save(); renderStairs(); haptic(6);
+  });
+
+  function pauseTimer(){
+    timer.remaining = Math.max(0, (timer.endAt - performance.now()) / 1000);
+    timer.running = false;
+    stopTimerInterval();
+    updateTimer();
+  }
+
+  function timerTick(){
+    timer.remaining = Math.max(0, (timer.endAt - performance.now()) / 1000);
+    if(timer.remaining <= 0){ finishTimer(); return; }
+    updateTimer();
+  }
+
+  function finishTimer(){
+    stopTimerInterval();
+    timer.running = false;
+    timer.remaining = 0;
+    updateTimer();
+    $("timerCard").classList.add("flash");
+    setTimeout(function(){ $("timerCard").classList.remove("flash"); }, 1000);
+    beep();
+    haptic([160, 70, 160, 70, 320]);
+    autoCheckSet();
+  }
+
+  function autoCheckSet(){
+    if(!state.set.autoCheck){ toast("타이머 완료! 수고하셨어요 💪"); return; }
+    var e = null;
+    for(var i = 0; i < state.ex.length; i++){ if(/wall/i.test(state.ex[i].name)){ e = state.ex[i]; break; } }
+    if(!e) e = state.ex[0];
+    if(!e){ toast("타이머 완료! 수고하셨어요 💪"); return; }
+    var d = ensureDay(currentDay);
+    var arr = d.c[e.id] || (d.c[e.id] = []);
+    var idx = -1;
+    for(var j = 0; j < e.sets; j++){ if(arr[j] !== true){ idx = j; break; } }
+    if(idx < 0){ toast("타이머 완료! " + e.name + " 세트를 모두 마쳤어요"); return; }
+    arr[idx] = true;
+    d.u = Date.now();
+    save();
+    syncCard(e.id);
+    renderHero();
+    renderSq();
+    renderStairs();
+    renderHistory();
+    toast("⏱ 타이머 완료 · " + e.name + " " + (idx + 1) + "세트 체크");
+  }
+
+  /* ================= 스쿼트 자동 카운터 ================= */
+  var SQ_RING_C = 2 * Math.PI * 41;
+  var SQ_TH = { weak: 2.6, normal: 1.7, strong: 1.1 };
+  var SQ_SENS_NAME = { weak: "약하게", normal: "보통", strong: "강하게" };
+  var sqSensor = { on:false, smooth:9.81, slow:9.81, sig:0, down:false, downAt:0, lastCount:0, raw:0, valid:0, hits:0, watch:null };
+  var sqTempo = { on:false, started:false, timer:null, next:0, beat:0 };
+  var sqRest = { on:false, endAt:0, total:0, iv:null };
+  var sqResumeMode = null;
+  var sqWakeLock = null;
+
+  function squatExercise(){
+    var i;
+    for(i = 0; i < state.ex.length; i++) if(state.ex[i].id === "ex-squat") return state.ex[i];
+    for(i = 0; i < state.ex.length; i++) if(/스쿼트|squat/i.test(state.ex[i].name)) return state.ex[i];
+    return null;
+  }
+
+  function sqDoneSets(){
+    var e = squatExercise();
+    if(!e) return 0;
+    var d = state.days[currentDay];
+    if(!d || !d.c || !Array.isArray(d.c[e.id])) return 0;
+    var arr = d.c[e.id], n = 0;
+    for(var i = 0; i < e.sets; i++) if(arr[i] === true) n++;
+    return n;
+  }
+
+  function sqBaseReps(key){
+    var e = squatExercise();
+    if(!e) return 0;
+    var d = state.days[key];
+    return (d && d.rp && d.rp[e.id]) ? d.rp[e.id] : 0;
+  }
+
+  function sqTotalReps(){
+    return sqBaseReps(currentDay) + (state.sq.curDate === currentDay ? state.sq.curRep : 0);
+  }
+
+  function sqTickSound(){
+    if(!state.set.sound) return;
+    try{
+      ensureAudio();
+      if(!AC) return;
+      var t0 = AC.currentTime + 0.005;
+      var o = AC.createOscillator(), g = AC.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(880, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.18, t0 + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.08);
+      o.connect(g); g.connect(AC.destination);
+      o.start(t0); o.stop(t0 + 0.1);
+    }catch(err){}
+  }
+
+  function bumpSqRep(){
+    var el = $("sqRep");
+    if(!el) return;
+    el.style.transition = "transform .12s ease-out";
+    el.style.display = "inline-block";
+    el.style.transform = "scale(1.12)";
+    setTimeout(function(){ el.style.transform = "scale(1)"; }, 120);
+  }
+
+  function sqAddRep(n){
+    if(!(n > 0)) return;
+    var t = state.sq.targetReps;
+    if(state.sq.curRep + n >= t){
+      state.sq.curRep = t;
+      save(); renderSq();
+      sqCompleteSet(t, true);
+      return;
+    }
+    state.sq.curRep += n;
+    save(); renderSq();
+    bumpSqRep();
+  }
+
+  function sqMinusRep(){
+    if(state.sq.curRep <= 0){ toast("이번 세트는 0회예요"); return; }
+    state.sq.curRep -= 1;
+    save(); renderSq();
+  }
+
+  function sqResetCurSet(){
+    if(state.sq.curRep === 0){ toast("이미 0회예요"); return; }
+    state.sq.curRep = 0;
+    save(); renderSq();
+    toast("이번 세트를 0회로 되돌렸어요");
+  }
+
+  function sqCompleteSet(rep, auto){
+    if(rep <= 0 && !auto){ toast("아직 0회예요. 먼저 한 회를 세어 주세요"); return; }
+    var e = squatExercise();
+    var t = state.sq.targetReps;
+    rep = clamp(rep, 0, t);
+    if(!e){
+      toast("운동 목록에 스쿼트가 없어요. 추가하면 세트가 자동 체크돼요");
+      state.sq.curRep = 0; save(); renderSq();
+      return;
+    }
+    var d = ensureDay(currentDay);
+    var arr = d.c[e.id] || (d.c[e.id] = []);
+    var idx = -1;
+    for(var i = 0; i < e.sets; i++){ if(arr[i] !== true){ idx = i; break; } }
+    if(idx < 0){
+      /* 세트 목표를 다 채운 뒤에도 횟수는 오늘 기록에 계속 쌓는다 */
+      if(!d.rp) d.rp = {};
+      d.rp[e.id] = (d.rp[e.id] || 0) + rep;
+      d.u = Date.now();
+      state.sq.curRep = 0;
+      save();
+      renderSq(); renderHero(); renderHistory();
+      toast(rep + "회 추가 · 오늘 " + sqTotalReps() + "회 (세트 목표는 모두 채웠어요)");
+      return;
+    }
+    arr[idx] = true;
+    if(!d.rp) d.rp = {};
+    d.rp[e.id] = (d.rp[e.id] || 0) + rep;
+    d.u = Date.now();
+    state.sq.curRep = 0;
+    if(state.sq.mode === "sensor" && sqSensor.on) sqResumeMode = "sensor";
+    if(state.sq.mode === "tempo" && sqTempo.on) sqResumeMode = "tempo";
+    save();
+    stopSqAuto();
+    syncCard(e.id);
+    renderSq(); renderHero(); renderHistory();
+    var done = sqDoneSets();
+    if(done >= e.sets){
+      beep();
+      haptic([60, 70, 60, 70, 140]);
+      toast("🎉 스쿼트 " + e.sets + "세트 완료! 오늘 " + sqTotalReps() + "회");
+    }else{
+      haptic(25);
+      toast((idx + 1) + "세트 체크 · " + rep + "회 (오늘 " + sqTotalReps() + "회)");
+      sqStartRest();
+    }
+  }
+
+  function sqStartRest(){
+    var sec = state.sq.restSec;
+    if(!sec){ sqResumeAuto(); return; }
+    sqRest.on = true;
+    sqRest.total = sec * 1000;
+    sqRest.endAt = Date.now() + sqRest.total;
+    $("sqRest").hidden = false;
+    $("sqRestLeft").textContent = sec;
+    $("sqRestBar").style.width = "100%";
+    updateSqRest();
+    if(sqRest.iv) clearInterval(sqRest.iv);
+    sqRest.iv = setInterval(updateSqRest, 200);
+  }
+
+  function updateSqRest(){
+    if(!sqRest.on) return;
+    var left = Math.max(0, sqRest.endAt - Date.now());
+    $("sqRestLeft").textContent = Math.ceil(left / 1000);
+    $("sqRestBar").style.width = (left / sqRest.total * 100) + "%";
+    if(left <= 0) endSqRest(true);
+  }
+
+  function endSqRest(announce){
+    if(!sqRest.on) return;
+    sqRest.on = false;
+    if(sqRest.iv){ clearInterval(sqRest.iv); sqRest.iv = null; }
+    $("sqRest").hidden = true;
+    if(announce){
+      beep();
+      haptic([80, 60, 120]);
+      toast("휴식 끝! 다음 세트 시작");
+    }
+    sqResumeAuto();
+  }
+
+  function sqTempoButton(){
+    var b = $("sqTempoBtn");
+    if(!b) return;
+    b.textContent = sqTempo.on ? "박자 일시정지" : (sqTempo.started ? "계속하기" : "박자 시작");
+    b.classList.toggle("danger-ghost", sqTempo.on);
+  }
+
+  function sqStartTempo(){
+    ensureAudio();
+    sqTempo.on = true;
+    sqTempo.started = true;
+    sqTempo.beat = 0;
+    sqTempo.next = Date.now() + Math.round(state.sq.tempoSec * 1000);
+    sqTempoButton();
+    sqScheduleTempo();
+  }
+
+  function sqScheduleTempo(){
+    if(!sqTempo.on) return;
+    var delay = Math.max(0, sqTempo.next - Date.now());
+    if(sqTempo.timer) clearTimeout(sqTempo.timer);
+    sqTempo.timer = setTimeout(sqTickTempo, delay);
+  }
+
+  function sqTickTempo(){
+    if(!sqTempo.on) return;
+    var iv = Math.round(state.sq.tempoSec * 1000);
+    sqTempo.beat++;
+    sqTickSound();
+    sqBeatUI();
+    sqAddRep(1);
+    sqTempo.next += iv;
+    if(sqTempo.next < Date.now() + 40) sqTempo.next = Date.now() + iv;
+    sqScheduleTempo();
+  }
+
+  function sqPauseTempo(){
+    if(!sqTempo.on) return;
+    sqTempo.on = false;
+    if(sqTempo.timer){ clearTimeout(sqTempo.timer); sqTempo.timer = null; }
+    sqTempoButton();
+    toast("박자를 잠시 멈췄어요");
+  }
+
+  function sqStopTempo(){
+    sqTempo.on = false;
+    sqTempo.started = false;
+    if(sqTempo.timer){ clearTimeout(sqTempo.timer); sqTempo.timer = null; }
+    sqTempoButton();
+  }
+
+  function sqBeatUI(){
+    var box = $("sqBeats");
+    if(!box) return;
+    var dots = box.children;
+    if(!dots.length) return;
+    var idx = (sqTempo.beat - 1) % dots.length;
+    var el = dots[(idx + dots.length) % dots.length];
+    el.classList.add("hit");
+    setTimeout(function(){ el.classList.remove("hit"); }, 160);
+  }
+
+  function sqSensorMsg(text, warn){
+    var el = $("sqSensorMsg");
+    if(!el) return;
+    el.textContent = text;
+    el.classList.toggle("warn", !!warn);
+  }
+
+  function sqPaintGauge(sig){
+    var th = SQ_TH[state.sq.sens] || SQ_TH.normal;
+    var a = Math.abs(sig);
+    $("sqGaugeFill").style.width = Math.min(100, a / (th * 1.8) * 100) + "%";
+    $("sqGaugeVal").textContent = a.toFixed(1);
+  }
+
+  function onSqMotion(e){
+    if(!sqSensor.on) return;
+    sqSensor.raw++;
+    var a = e.accelerationIncludingGravity || e.acceleration;
+    if(!a || a.x === null || a.y === null || a.z === null) return;
+    var x = a.x || 0, y = a.y || 0, z = a.z || 0;
+    var m = Math.sqrt(x * x + y * y + z * z);
+    if(!isFinite(m) || m < 0.5) return;
+    sqSensor.valid++;
+
+    /* 저역 통과 필터 + 느린 중력 기준선 */
+    sqSensor.smooth = sqSensor.smooth * 0.78 + m * 0.22;
+    sqSensor.slow = sqSensor.slow * 0.995 + m * 0.005;
+    var sig = sqSensor.smooth - sqSensor.slow;
+    sqSensor.sig = sig;
+    if((sqSensor.valid & 1) === 0) sqPaintGauge(sig);
+
+    var th = SQ_TH[state.sq.sens] || SQ_TH.normal;
+    var now = (window.performance && performance.now) ? performance.now() : Date.now();
+    if(sig <= -th){
+      sqSensor.down = true;
+      sqSensor.downAt = now;
+    }else if(sqSensor.down && sig >= th * 0.55 && (now - sqSensor.lastCount) >= 1200){
+      sqSensor.down = false;
+      sqSensor.lastCount = now;
+      sqSensor.hits++;
+      sqTickSound();
+      haptic(35);
+      sqAddRep(1);
+      return;
+    }
+    if(sqSensor.down && (now - sqSensor.downAt) > 2600) sqSensor.down = false;
+  }
+
+  function sqSensorButtonState(on){
+    var b = $("sqSensorBtn");
+    if(!b) return;
+    b.textContent = on ? "센서 정지" : "센서 시작";
+    b.classList.toggle("danger-ghost", on);
+  }
+
+  function sqStartSensor(){
+    ensureAudio();
+    if(navigator.wakeLock && navigator.wakeLock.request){
+      try{
+        navigator.wakeLock.request("screen").then(function(l){ sqWakeLock = l; }).catch(function(){});
+      }catch(err){}
+    }
+    sqSensor.on = true;
+    sqSensor.raw = 0;
+    sqSensor.valid = 0;
+    sqSensor.hits = 0;
+    sqSensor.down = false;
+    sqSensor.sig = 0;
+    sqSensor.smooth = 9.81;
+    sqSensor.slow = 9.81;
+    sqSensor.lastCount = 0;
+    sqSensorButtonState(true);
+    sqSensorMsg("움직임을 확인하는 중… 2초만 몸을 움직여 보세요.", false);
+    window.addEventListener("devicemotion", onSqMotion, false);
+    if(sqSensor.watch) clearTimeout(sqSensor.watch);
+    sqSensor.watch = setTimeout(function(){
+      if(!sqSensor.on) return;
+      if(sqSensor.valid === 0){
+        sqStopSensor();
+        sqSensorMsg("이 환경에서는 모션 센서가 차단되어 있어요. 박자 자동이나 수동 탭 모드를 사용해 주세요.", true);
+      }else{
+        sqSensorMsg("좋아요, 감지 중이에요. 폰을 주머니에 넣어도 됩니다.", false);
+      }
+    }, 2000);
+  }
+
+  function sqStopSensor(){
+    sqSensor.on = false;
+    if(sqSensor.watch){ clearTimeout(sqSensor.watch); sqSensor.watch = null; }
+    window.removeEventListener("devicemotion", onSqMotion, false);
+    sqSensorButtonState(false);
+    $("sqGaugeFill").style.width = "0%";
+    $("sqGaugeVal").textContent = "0.0";
+    try{ if(sqWakeLock && sqWakeLock.release) sqWakeLock.release(); }catch(err){}
+    sqWakeLock = null;
+  }
+
+  function sqMotionPermission(){
+    return new Promise(function(resolve){
+      var D = window.DeviceMotionEvent;
+      if(!D){ resolve(false); return; }
+      if(typeof D.requestPermission === "function"){
+        try{
+          D.requestPermission().then(function(r){ resolve(r !== "denied"); }).catch(function(){ resolve(true); });
+        }catch(err){ resolve(true); }
+        return;
+      }
+      resolve(true);
+    });
+  }
+
+  function sqToggleSensor(){
+    if(sqSensor.on){
+      sqStopSensor();
+      sqSensorMsg("센서를 멈췄어요. 다시 시작하려면 위 버튼을 눌러 주세요.", false);
+      return;
+    }
+    ensureAudio();
+    if(!window.DeviceMotionEvent){
+      sqSensorMsg("이 브라우저는 모션 센서를 지원하지 않아요. 박자 자동이나 수동 탭을 사용해 주세요.", true);
+      return;
+    }
+    sqMotionPermission().then(function(ok){
+      if(!ok){
+        sqSensorMsg("모션 센서 권한이 필요해요. 브라우저 설정에서 허용하거나 다른 모드를 사용해 주세요.", true);
+        return;
+      }
+      sqStartSensor();
+    });
+  }
+
+  function stopSqAuto(){
+    if(sqSensor.on) sqStopSensor();
+    if(sqTempo.on || sqTempo.started) sqStopTempo();
+  }
+
+  function sqResumeAuto(){
+    var m = sqResumeMode;
+    sqResumeMode = null;
+    if(!m) return;
+    if(document.hidden){ sqResumeMode = m; return; }
+    if(state.sq.mode !== m) return;
+    if(m === "sensor") sqStartSensor();
+    else if(m === "tempo") sqStartTempo();
+  }
+
+  function setSqMode(m){
+    if(state.sq.mode === m) return;
+    stopSqAuto();
+    sqResumeMode = null;
+    state.sq.mode = m;
+    save();
+    renderSqMode();
+    ensureAudio();
+  }
+
+  function renderSqMode(){
+    var m = state.sq.mode;
+    Array.prototype.forEach.call($("sqModeSeg").querySelectorAll("[data-sqmode]"), function(b){
+      var on = b.getAttribute("data-sqmode") === m;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    $("sqManual").hidden = (m !== "manual");
+    $("sqSensor").hidden = (m !== "sensor");
+    $("sqTempo").hidden = (m !== "tempo");
+  }
+
+  function renderSq(){
+    if(!$("sqCard")) return;
+    var e = squatExercise();
+    var t = state.sq.targetReps;
+    var done = sqDoneSets();
+    var totalSets = e ? e.sets : 0;
+    var reps = sqTotalReps();
+    var p = t ? clamp(state.sq.curRep / t, 0, 1) : 0;
+    $("sqSetsDone").textContent = done;
+    $("sqSetsTotal").textContent = totalSets;
+    $("sqSetNo").textContent = (totalSets ? Math.min(done + 1, totalSets) : done + 1) + "세트";
+    $("sqRep").textContent = state.sq.curRep;
+    $("sqTarget").textContent = t;
+    $("sqTodayReps").textContent = reps;
+    $("sqRemain").textContent = Math.max(0, totalSets - done);
+    $("sqRing").setAttribute("stroke-dashoffset", (SQ_RING_C * (1 - p)).toFixed(1));
+    $("sqPct").textContent = Math.round(p * 100) + "%";
+    if(!e){
+      $("sqSub").textContent = "운동 목록에 스쿼트를 추가하면 세트가 자동 체크돼요";
+    }else if(totalSets && done >= totalSets){
+      $("sqSub").textContent = "오늘 " + totalSets + "세트 완료! 더 하려면 운동 카드에서 세트를 늘려요";
+    }else{
+      $("sqSub").textContent = "목표 " + t + "회를 채우면 " + (done + 1) + "세트가 자동 체크돼요";
+    }
+    $("heroSqReps").textContent = reps;
+    Array.prototype.forEach.call($("sqSensChips").querySelectorAll("[data-sqsens]"), function(b){
+      b.classList.toggle("on", b.getAttribute("data-sqsens") === state.sq.sens);
+    });
+    Array.prototype.forEach.call($("sqTempoChips").querySelectorAll("[data-sqsec]"), function(b){
+      b.classList.toggle("on", parseFloat(b.getAttribute("data-sqsec")) === state.sq.tempoSec);
+    });
+    renderSqMode();
+    sqTempoButton();
+  }
+
+  /* ================= 계단 오르기 고도계 ================= */
+  var STAIR_PER_FLOOR = 3;
+  var STAIR_NOISE = 1.5;
+  var stairWatch = null;
+
+  function stairsExercise(){
+    var i;
+    for(i = 0; i < state.ex.length; i++) if(state.ex[i].id === "ex-stairs") return state.ex[i];
+    for(i = 0; i < state.ex.length; i++) if(/계단|stair/i.test(state.ex[i].name)) return state.ex[i];
+    return null;
+  }
+
+  function stairMsg(text, warn){
+    var el = $("stairMsg");
+    if(!el) return;
+    el.textContent = text;
+    el.classList.toggle("warn", !!warn);
+  }
+
+  function stairFloors(){
+    return Math.round(state.st.m / STAIR_PER_FLOOR * 10) / 10;
+  }
+
+  function stairSyncDay(){
+    var d = ensureDay(currentDay);
+    d.st = { m: state.st.m };
+    return d;
+  }
+
+  function addStairMeters(delta){
+    if(!delta || !isFinite(delta)) return;
+    state.st.m = Math.max(0, Math.round((state.st.m + delta) * 10) / 10);
+    var d = stairSyncDay();
+    d.u = Date.now();
+    save();
+    renderStairs();
+    renderDayDetail();
+    haptic(8);
+    stairGoalCheck();
+  }
+
+  function stairGoalCheck(){
+    var st = state.st;
+    if(st.m < st.targetM) return;
+    var e = stairsExercise();
+    if(!e) return;
+    var d = ensureDay(currentDay);
+    if(d.stDone) return;
+    var arr = d.c[e.id] || (d.c[e.id] = []);
+    var idx = -1;
+    for(var i = 0; i < e.sets; i++){ if(arr[i] !== true){ idx = i; break; } }
+    d.stDone = true;
+    if(idx >= 0){
+      arr[idx] = true;
+      d.u = Date.now();
+      syncCard(e.id);
+      renderHero();
+      renderHistory();
+    }
+    save();
+    beep();
+    haptic([60, 70, 60, 70, 140]);
+    toast("🎉 계단 " + st.targetM + "m 달성! 오늘 " + st.m + "m · " + stairFloors() + "층");
+  }
+
+  function renderStairs(){
+    if(!$("stairCard")) return;
+    var st = state.st;
+    var m = st.m;
+    var t = st.targetM;
+    var p = t ? clamp(m / t, 0, 1) : 0;
+    $("stairTodayM").textContent = (Math.round(m * 10) / 10);
+    $("stairAscent").textContent = m.toFixed(1);
+    $("stairFloors").textContent = stairFloors();
+    $("stairLeft").textContent = Math.max(0, Math.ceil(t - m));
+    $("stairPct").textContent = Math.round(p * 100) + "%";
+    $("stairRing").setAttribute("stroke-dashoffset", (SQ_RING_C * (1 - p)).toFixed(1));
+    $("stairSub").textContent = "목표 " + t + "m · 약 " + Math.round(t / STAIR_PER_FLOOR) + "층";
+    $("stairTargetM").textContent = t;
+    $("stairAlt").textContent = (typeof st.alt === "number") ? st.alt.toFixed(1) + "m" : "–";
+    $("stairAcc").textContent = (typeof st.acc === "number") ? "±" + Math.round(st.acc) + "m" : "–";
+    $("stairBase").textContent = (typeof st.baseAlt === "number") ? st.baseAlt.toFixed(1) + "m" : "–";
+    $("stairStart").textContent = st.measuring ? "측정 정지" : "측정 시작";
+    $("stairStart").classList.toggle("danger-ghost", st.measuring);
+  }
+
+  function stopStairWatch(){
+    if(stairWatch !== null){
+      try{ navigator.geolocation.clearWatch(stairWatch); }catch(err){}
+      stairWatch = null;
+    }
+    state.st.measuring = false;
+    save();
+    renderStairs();
+  }
+
+  function startStairWatch(){
+    if(!navigator.geolocation){
+      stairMsg("이 브라우저에서는 위치·고도 기능을 쓸 수 없어요. 아래 층수·미터 버튼으로 기록해 주세요.", true);
+      return;
+    }
+    state.st.measuring = true;
+    state.st.baseAlt = null;
+    state.st.lastAlt = null;
+    state.st.alt = null;
+    state.st.acc = null;
+    state.st.altWarned = false;
+    save();
+    renderStairs();
+    stairMsg("고도를 측정하는 중… 첫 유효 고도를 기준으로 잡습니다.", false);
+    try{
+      stairWatch = navigator.geolocation.watchPosition(onStairPos, onStairErr, {
+        enableHighAccuracy: true, maximumAge: 1000, timeout: 15000
+      });
+    }catch(err){
+      state.st.measuring = false;
+      save(); renderStairs();
+      stairMsg("위치 기능을 시작할 수 없어요. 아래 층수·미터 버튼으로 기록해 주세요.", true);
+    }
+  }
+
+  function onStairPos(pos){
+    var c = (pos && pos.coords) ? pos.coords : {};
+    if(c.altitude === null || c.altitude === undefined){
+      state.st.altWarned = true;
+      save();
+      stairMsg("이 기기·환경에서는 고도 값을 받을 수 없어요(기압계 직접 접근 불가·실내 GPS 미수신). 아래 층수·미터 버튼으로 기록해 주세요.", true);
+      return;
+    }
+    state.st.alt = c.altitude;
+    state.st.acc = (typeof c.altitudeAccuracy === "number") ? c.altitudeAccuracy : null;
+    if(state.st.baseAlt === null){
+      state.st.baseAlt = c.altitude;
+      state.st.lastAlt = c.altitude;
+    }else{
+      var diff = c.altitude - state.st.lastAlt;
+      if(diff > STAIR_NOISE){
+        state.st.m = Math.round((state.st.m + diff) * 10) / 10;
+        state.st.lastAlt = c.altitude;
+        var d = ensureDay(currentDay);
+        d.st = { m: state.st.m };
+        d.u = Date.now();
+      }else if(diff < -STAIR_NOISE){
+        state.st.lastAlt = c.altitude;
+      }
+    }
+    save();
+    renderStairs();
+    if(state.st.acc !== null && state.st.acc > 30){
+      stairMsg("고도 정확도가 낮아요(±" + Math.round(state.st.acc) + "m). 실내에서는 아래 버튼으로 기록하는 편이 정확해요.", true);
+    }else{
+      stairMsg("고도 측정 중 · 기준 " + state.st.baseAlt.toFixed(1) + "m에서 " + state.st.m.toFixed(1) + "m 올랐어요.", false);
+    }
+    stairGoalCheck();
+  }
+
+  function onStairErr(err){
+    stopStairWatch();
+    var msg;
+    if(err && err.code === 1){
+      msg = "위치 권한이 거부되어 고도를 잴 수 없어요. 브라우저 설정에서 위치를 허용하거나 아래 층수·미터 버튼으로 기록해 주세요.";
+    }else if(err && err.code === 2){
+      msg = "위치를 확인할 수 없어요(실내·GPS 꺼짐). 아래 층수·미터 버튼으로 기록해 주세요.";
+    }else if(err && err.code === 3){
+      msg = "위치 응답이 없어요. 잠시 후 다시 시도하거나 아래 층수·미터 버튼으로 기록해 주세요.";
+    }else{
+      msg = "고도를 잴 수 없어요. 아래 층수·미터 버튼으로 기록해 주세요.";
+    }
+    if(location.protocol === "file:") msg += " (file://에서는 위치 권한이 제한될 수 있어요)";
+    stairMsg(msg, true);
+  }
+
+  /* ---------------- sound & haptics ---------------- */
+  var AC = null;
+  function ensureAudio(){
+    if(!state.set.sound) return;
+    try{
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if(!Ctx) return;
+      if(!AC) AC = new Ctx();
+      if(AC.state === "suspended") AC.resume();
+    }catch(err){}
+  }
+
+  function beep(){
+    if(!state.set.sound) return;
+    try{
+      ensureAudio();
+      if(!AC) return;
+      var t0 = AC.currentTime + 0.02;
+      var notes = [[784, 0], [988, 0.19], [1319, 0.38]];
+      notes.forEach(function(n){
+        var o = AC.createOscillator(), g = AC.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(n[0], t0 + n[1]);
+        g.gain.setValueAtTime(0.0001, t0 + n[1]);
+        g.gain.exponentialRampToValueAtTime(0.3, t0 + n[1] + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + n[1] + 0.34);
+        o.connect(g); g.connect(AC.destination);
+        o.start(t0 + n[1]); o.stop(t0 + n[1] + 0.4);
+      });
+    }catch(err){}
+  }
+
+  function haptic(pattern){
+    if(!state.set.vibrate) return;
+    try{
+      if(navigator && typeof navigator.vibrate === "function") navigator.vibrate(pattern);
+    }catch(err){}
+  }
+
+  /* ---------------- sheets ---------------- */
+  var sheet = $("sheet"), backdrop = $("backdrop");
+
+  function openSheet(html, mode){
+    sheetMode = mode || null;
+    $("sheetInner").innerHTML = html;
+    sheet.hidden = false;
+    document.body.classList.add("lock");
+    requestAnimationFrame(function(){
+      sheet.classList.add("show");
+      backdrop.classList.add("show");
+    });
+  }
+
+  function closeSheet(){
+    sheet.classList.remove("show");
+    backdrop.classList.remove("show");
+    document.body.classList.remove("lock");
+    sheetMode = null;
+    setTimeout(function(){
+      if(!sheet.classList.contains("show")){
+        sheet.hidden = true;
+        $("sheetInner").innerHTML = "";
+      }
+    }, 300);
+  }
+
+  backdrop.addEventListener("click", closeSheet);
+  document.addEventListener("keydown", function(ev){
+    if(ev.key === "Escape"){
+      var c = document.querySelector(".confirm-wrap");
+      if(c){ c.remove(); return; }
+      if(sheet.classList.contains("show")) closeSheet();
+    }
+  });
+  sheet.addEventListener("click", function(ev){
+    if(ev.target.closest("[data-close]")) closeSheet();
+  });
+  $("sheetInner").addEventListener("click", onSheetToggle);
+
+  function askConfirm(title, message, okLabel){
+    return new Promise(function(resolve){
+      var el = document.createElement("div");
+      el.className = "confirm-wrap show";
+      el.innerHTML = '<div class="confirm" role="alertdialog" aria-modal="true">' +
+        "<h4>" + esc(title) + "</h4><p>" + esc(message) + "</p>" +
+        '<div class="confirm-actions"><button class="btn ghost" data-no>취소</button>' +
+        '<button class="btn danger" data-yes>' + esc(okLabel || "삭제") + "</button></div></div>";
+      document.body.appendChild(el);
+      function done(v){ el.remove(); resolve(v); }
+      el.querySelector("[data-no]").addEventListener("click", function(){ done(false); });
+      el.querySelector("[data-yes]").addEventListener("click", function(){ done(true); });
+      el.addEventListener("click", function(ev){ if(ev.target === el) done(false); });
+    });
+  }
+
+  /* ---------------- exercise editor ---------------- */
+  var editingId = null;
+
+  function openExSheet(id){
+    editingId = id;
+    var e = null;
+    for(var i = 0; i < state.ex.length; i++){ if(state.ex[i].id === id) e = state.ex[i]; }
+    var isNew = !e;
+    openSheet(
+      '<div class="sheet-head"><h3>' + (isNew ? "운동 추가" : "운동 수정") + '</h3>' +
+      '<button class="icon-btn" data-close aria-label="닫기">' + ICON.close + "</button></div>" +
+      '<div class="sheet-body">' +
+        '<label class="field"><span>운동 이름</span><input class="input" id="exName" maxlength="40" placeholder="예: 플랭크" value="' + esc(e ? e.name : "") + '" enterkeyhint="done"></label>' +
+        '<label class="field"><span>목표 (횟수·시간)</span><input class="input" id="exTarget" maxlength="24" placeholder="예: 30회, 1분" value="' + esc(e ? e.target : "") + '"></label>' +
+        '<div class="row" style="margin:6px 2px 14px"><div><b>세트 수</b><span class="sub">1–12세트까지 설정할 수 있어요</span></div>' +
+          '<div class="stepper"><button type="button" id="setMinus" aria-label="세트 줄이기">−</button><output id="exSets">' + (e ? e.sets : 3) + '</output><button type="button" id="setPlus" aria-label="세트 늘리기">+</button></div>' +
+        "</div>" +
+        '<div class="sheet-actions" style="grid-template-columns:1fr 1fr">' +
+          '<button class="btn ghost" data-close>취소</button>' +
+          '<button class="btn primary" id="exSave">' + (isNew ? "추가하기" : "저장") + "</button>" +
+        "</div>" +
+        (isNew ? "" : '<button class="list-btn danger" id="exDelete" style="margin-top:16px">' + ICON.trash + "이 운동 삭제</button>") +
+        '<p class="hint">순서는 목록 카드의 ↑ ↓ 버튼으로 바꿀 수 있어요. 세트 수를 줄이면 남는 세트의 체크는 함께 정리됩니다.</p>' +
+      "</div>", "ex"
+    );
+
+    var sets = e ? e.sets : 3;
+    var out = $("exSets");
+    $("setMinus").addEventListener("click", function(){ sets = clamp(sets - 1, 1, 12); out.textContent = sets; haptic(6); });
+    $("setPlus").addEventListener("click", function(){ sets = clamp(sets + 1, 1, 12); out.textContent = sets; haptic(6); });
+    $("exSave").addEventListener("click", function(){ saveExercise(id, sets); });
+    if(!isNew){
+      $("exDelete").addEventListener("click", async function(){
+        var ok = await askConfirm("운동을 삭제할까요?", "‘" + e.name + "’의 오늘 체크와 이 운동의 진행이 목록에서 사라집니다. 지난 기록 통계에는 남아요.", "삭제");
+        if(!ok) return;
+        state.ex = state.ex.filter(function(x){ return x.id !== id; });
+        save();
+        closeSheet();
+        renderAll();
+        toast("운동을 삭제했어요");
+      });
+    }
+    setTimeout(function(){ var n = $("exName"); if(n) n.focus(); }, 320);
+  }
+
+  function saveExercise(id, sets){
+    var name = $("exName").value.trim();
+    var target = $("exTarget").value.trim();
+    if(!name){ toast("운동 이름을 입력해 주세요"); $("exName").focus(); return; }
+    if(id){
+      var e = null;
+      for(var i = 0; i < state.ex.length; i++) if(state.ex[i].id === id) e = state.ex[i];
+      if(e){ e.name = name; e.target = target; e.sets = sets; }
+    }else{
+      state.ex.push({ id: "ex-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: name, target: target, sets: sets });
+    }
+    ensureDay(currentDay);
+    save();
+    closeSheet();
+    renderAll();
+    toast(id ? "운동을 수정했어요" : "‘" + name + "’ 운동을 추가했어요");
+  }
+
+  /* ---------------- settings ---------------- */
+  function toggleRow(label, sub, key, on){
+    return '<div class="row"><div><b>' + label + '</b><span class="sub">' + sub + '</span></div>' +
+      '<button class="toggle' + (on ? " on" : "") + '" role="switch" aria-checked="' + (on ? "true" : "false") + '" aria-label="' + label + '" data-toggle="' + key + '"><span></span></button></div>';
+  }
+
+  function openSettings(){
+    var html =
+      '<div class="sheet-head"><h3>설정</h3><button class="icon-btn" data-close aria-label="닫기">' + ICON.close + "</button></div>" +
+      '<div class="sheet-body">' +
+        '<div class="group"><div class="group-title">화면</div>' +
+          '<div class="row"><div><b>테마</b><span class="sub">스포티한 다크 / 산뜻한 라이트</span></div>' +
+            '<div class="seg" id="themeSeg"><button data-theme="dark" class="' + (state.set.theme === "dark" ? "on" : "") + '">다크</button><button data-theme="light" class="' + (state.set.theme === "light" ? "on" : "") + '">라이트</button></div>' +
+          "</div>" +
+        "</div>" +
+        '<div class="group"><div class="group-title">스쿼트 카운터</div>' +
+          '<div class="row"><div><b>세트당 목표</b><span class="sub">10–100회, 5회 단위</span></div>' +
+            '<div class="stepper"><button type="button" id="sqTargetMinus" aria-label="목표 횟수 줄이기">−</button><output id="sqTargetOut">' + state.sq.targetReps + '</output><button type="button" id="sqTargetPlus" aria-label="목표 횟수 늘리기">+</button></div>' +
+          "</div>" +
+          '<div class="row" style="margin-top:14px;display:block"><div><b>세트 사이 휴식</b><span class="sub">휴식 중에는 자동 카운트를 잠시 멈춰요</span></div>' +
+            '<div class="chips" id="sqRestChips" style="margin-top:9px">' +
+              [0, 30, 60, 90].map(function(sec){ return '<button class="chip' + (state.sq.restSec === sec ? " on" : "") + '" data-sqrest="' + sec + '">' + (sec ? sec + "초" : "끄기") + "</button>"; }).join("") +
+            "</div>" +
+          "</div>" +
+          '<p class="hint">목표 횟수는 스쿼트 카운터에 바로 반영됩니다. 세트 수는 운동 카드의 ‘수정’에서 바꿀 수 있어요.</p>' +
+        "</div>" +
+        '<div class="group"><div class="group-title">Wall Sit 타이머</div>' +
+          '<div class="row"><div><b>기본 시간</b><span class="sub">5–600초, 프리셋·타이머에 바로 반영</span></div>' +
+            '<input class="input" type="number" inputmode="numeric" id="setTimer" min="5" max="600" step="5" value="' + state.set.timer + '" style="width:96px;text-align:center">' +
+          "</div>" +
+        "</div>" +
+        '<div class="group"><div class="group-title">알림</div>' +
+          toggleRow("알림음", "타이머 완료 시 Web Audio 비프음", "sound", state.set.sound) +
+          toggleRow("진동", "완료 시 짧게 3번 울림 (Android)", "vibrate", state.set.vibrate) +
+          toggleRow("타이머 완료 시 자동 체크", "끝나면 Wall Sit 다음 세트를 체크", "autoCheck", state.set.autoCheck) +
+          '<p class="hint">스쿼트 센서 감지음과 계단 목표 달성음도 위 알림음·진동 설정을 따릅니다.</p>' +
+        "</div>" +
+        '<div class="group"><div class="group-title">데이터</div>' +
+          '<button class="list-btn" id="btnExport">' + ICON.download + "JSON 백업 내려받기</button>" +
+          '<button class="list-btn" id="btnImport">' + ICON.upload + "백업 파일에서 복원<small>덮어쓰기</small></button>" +
+          '<button class="list-btn" id="btnResetToday">' + ICON.reset + "오늘 체크만 초기화</button>" +
+          '<button class="list-btn danger" id="btnResetAll">' + ICON.trash + "모든 기록 삭제</button>" +
+          '<p class="hint">모든 기록은 이 브라우저(localStorage)에만 저장됩니다. 서버로 보내지 않으며, 백업 파일은 다른 기기·브라우저로 옮길 수 있어요.</p>' +
+        "</div>" +
+      "</div>";
+    openSheet(html, "settings");
+
+    var seg = $("themeSeg");
+    seg.addEventListener("click", function(ev){
+      var b = ev.target.closest("[data-theme]");
+      if(!b) return;
+      state.set.theme = b.getAttribute("data-theme");
+      save();
+      applyTheme();
+      Array.prototype.forEach.call(seg.querySelectorAll("button"), function(x){ x.classList.toggle("on", x === b); });
+    });
+
+    var sqOut = $("sqTargetOut");
+    $("sqTargetMinus").addEventListener("click", function(){
+      state.sq.targetReps = clamp(state.sq.targetReps - 5, 10, 100);
+      sqOut.textContent = state.sq.targetReps;
+      save(); renderSq(); haptic(6);
+    });
+    $("sqTargetPlus").addEventListener("click", function(){
+      state.sq.targetReps = clamp(state.sq.targetReps + 5, 10, 100);
+      sqOut.textContent = state.sq.targetReps;
+      save(); renderSq(); haptic(6);
+    });
+    $("sqRestChips").addEventListener("click", function(ev){
+      var b = ev.target.closest("[data-sqrest]");
+      if(!b) return;
+      state.sq.restSec = parseInt(b.getAttribute("data-sqrest"), 10) || 0;
+      save();
+      Array.prototype.forEach.call($("sqRestChips").children, function(x){ x.classList.toggle("on", x === b); });
+      if(sqRest.on) endSqRest(false);
+      toast(state.sq.restSec ? "휴식 " + state.sq.restSec + "초로 설정했어요" : "휴식 타이머를 껐어요");
+    });
+
+    var st = $("setTimer");
+    st.addEventListener("change", function(){
+      var v = clamp(parseInt(st.value, 10) || 60, 5, 600);
+      st.value = v;
+      timer.total = v; timer.remaining = v; timer.running = false; stopTimerInterval();
+      state.set.timer = v;
+      save();
+      renderPresets(); renderTimerBadge(); updateTimer();
+    });
+
+    $("btnExport").addEventListener("click", exportData);
+    $("btnImport").addEventListener("click", function(){ $("fileInput").click(); });
+    $("btnResetToday").addEventListener("click", async function(){
+      var ok = await askConfirm("오늘 체크를 초기화할까요?", "오늘 체크한 세트가 모두 풀립니다. 지난 날짜 기록은 그대로 남아요.", "초기화");
+      if(!ok) return;
+      delete state.days[currentDay];
+      state.sq.curRep = 0;
+      state.sq.curDate = currentDay;
+      state.st.m = 0;
+      state.st.date = currentDay;
+      ensureDay(currentDay);
+      save();
+      closeSheet();
+      renderAll();
+      toast("오늘 체크를 초기화했어요");
+    });
+    $("btnResetAll").addEventListener("click", async function(){
+      var ok = await askConfirm("모든 기록을 삭제할까요?", "운동 목록, 오늘 체크, 지난 달력 기록이 전부 사라집니다. 되돌릴 수 없어요.", "모두 삭제");
+      if(!ok) return;
+      try{ localStorage.removeItem(KEY); }catch(err){}
+      state = defaults();
+      currentDay = todayKey();
+      selectedDay = currentDay;
+      calCursor = new Date();
+      ensureDay(currentDay);
+      save();
+      closeSheet();
+      renderAll();
+      toast("모든 기록을 삭제했어요");
+    });
+  }
+
+  function onSheetToggle(ev){
+    var t = ev.target.closest("[data-toggle]");
+    if(!t) return;
+    var key = t.getAttribute("data-toggle");
+    state.set[key] = !state.set[key];
+    save();
+    t.classList.toggle("on", state.set[key]);
+    t.setAttribute("aria-checked", state.set[key] ? "true" : "false");
+    if(key === "autoCheck") renderTimerBadge();
+    if(key === "sound" && state.set.sound){ ensureAudio(); beep(); }
+  }
+
+  /* ---------------- backup ---------------- */
+  function exportData(){
+    try{
+      var payload = { app: "workout-tracker", version: 1, exportedAt: new Date().toISOString(), data: state };
+      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "workout-backup-" + currentDay + ".json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+      toast("백업 파일을 내려받았어요");
+    }catch(err){
+      toast("백업 파일을 만들 수 없어요");
+    }
+  }
+
+  $("fileInput").addEventListener("change", function(){
+    var f = $("fileInput").files && $("fileInput").files[0];
+    if(!f) return;
+    var fr = new FileReader();
+    fr.onload = async function(){
+      var parsed = null;
+      try{ parsed = JSON.parse(String(fr.result)); }catch(err){ toast("JSON 파일을 읽을 수 없어요"); return; }
+      var data = parsed && parsed.data ? parsed.data : parsed;
+      if(!data || !Array.isArray(data.ex) || typeof data.days !== "object"){
+        toast("이 앱의 백업 파일이 아니에요");
+        return;
+      }
+      var ok = await askConfirm("백업을 복원할까요?", "지금 이 기기의 운동 목록과 기록을 백업 파일 내용으로 덮어씁니다.", "복원");
+      if(!ok){ $("fileInput").value = ""; return; }
+      var base = defaults();
+      state = Object.assign(base, data);
+      state.ex = data.ex.map(normEx);
+      state.days = data.days || {};
+      state.set = Object.assign(defaults().set, data.set || {});
+      state.set.timer = clamp(parseInt(state.set.timer, 10) || 60, 5, 600);
+      state.set.theme = (state.set.theme === "light") ? "light" : "dark";
+      state.sq = normSq(data.sq, todayKey());
+      state.st = normStairs(data.st, todayKey());
+      currentDay = todayKey();
+      selectedDay = currentDay;
+      calCursor = new Date();
+      ensureDay(currentDay);
+      timer.total = state.set.timer;
+      timer.remaining = state.set.timer;
+      timer.running = false;
+      stopTimerInterval();
+      save();
+      closeSheet();
+      renderAll();
+      toast("백업을 복원했어요");
+      $("fileInput").value = "";
+    };
+    fr.onerror = function(){ toast("파일을 읽지 못했어요"); };
+    fr.readAsText(f);
+  });
+
+  /* ---------------- toast ---------------- */
+  var toastTimer = null;
+  function toast(msg){
+    var el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2400);
+  }
+
+  /* ---------------- tick ---------------- */
+  function tick(){
+    var today = todayKey();
+    if(today !== currentDay){
+      currentDay = today;
+      selectedDay = today;
+      calCursor = new Date();
+      ensureDay(currentDay);
+      state.sq.curDate = currentDay;
+      state.sq.curRep = 0;
+      state.st.date = currentDay;
+      state.st.m = 0;
+      save();
+      renderAll();
+      toast("날짜가 바뀌었어요. 오늘 체크를 새로 시작합니다 🌙");
+      return;
+    }
+    renderSq();
+  }
+
+  function init(){
+    document.addEventListener("visibilitychange", function(){
+      if(document.hidden){
+        if(sqSensor.on){ sqStopSensor(); sqResumeMode = "sensor"; }
+        if(sqTempo.on){ sqPauseTempo(); if(!sqResumeMode) sqResumeMode = "tempo"; }
+      }else{
+        tick();
+        if(sqResumeMode) sqResumeAuto();
+      }
+    });
+    window.addEventListener("focus", tick);
+    state.sq = normSq(state.sq, currentDay);
+    state.st = normStairs(state.st, currentDay);
+    ensureDay(currentDay);
+    if(state.days[currentDay] && state.days[currentDay].st && typeof state.days[currentDay].st.m === "number"){
+      state.st.m = Math.max(state.st.m, state.days[currentDay].st.m);
+    }
+    renderAll();
+    setInterval(tick, 1000);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
