@@ -1181,7 +1181,7 @@
     if(/wall\s*sit|\bwall\b|월\s*싯|벽\s*짚|벽싯|벽/i.test(s)) return "wall";
     if(/아령|덤벨|dumbbell|kettle|웨이트/i.test(s)) return "dumbbell";
     if(/플랭크|plank|버티기/i.test(s)) return "plank";
-    if(/푸시\s*업|푸쉬\s*업|팔굽혀|push\s*up|pushup/i.test(s)) return "pushup";
+    if(/푸시\s*업|푸쉬\s*업|팔굽혀|\bpush/i.test(s)) return "pushup";
     if(/자전거|사이클|실내\s*바이크|바이크|bike|cycle/i.test(s)) return "bike";
     if(/수영|swim/i.test(s)) return "swim";
     if(/줄넘기|jump|rope/i.test(s)) return "rope";
