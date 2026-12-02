@@ -290,7 +290,6 @@
   .stair-motion .sm-foot{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-top:6px; font-size:10.5px; font-weight:800; color:var(--muted); font-variant-numeric:tabular-nums; }
   .stair-motion .sm-foot b{ color:var(--acc-text); font-size:11.5px; }
   html[data-theme="light"] .stair-motion .sm-track{ background:rgba(28,99,200,.07); }
-
   /* ---------------- section head ---------------- */
   .sec-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin:26px 4px 14px; }
   .sec-head.first{ margin-top:20px; }
@@ -863,7 +862,7 @@
       </div>
 
       <button type="button" class="btn primary wide" id="stairStart">측정 시작</button>
-      <p class="hint" id="stairMsg">측정을 시작하면 걸음 리듬과 GPS 고도로 오른 높이를 세어 드려요.</p>
+      <p class="hint" id="stairMsg">측정을 시작하면 GPS 고도로 오른 높이를 세어 드려요. (야외에서 가장 정확해요)</p>
 
       <div class="stair-motion" id="stairMotion" hidden aria-live="off">
         <div class="sm-head">
@@ -2171,14 +2170,10 @@
     });
   }
 
-  /* ================= 계단 오르기 고도계 ================= */
+  /* ================= 계단 오르기 고도계 (v1.6 · 웹판 = GPS 고도 전용) ================= */
   var STAIR_PER_FLOOR = 3;
   var STAIR_NOISE = 1.5;
-  var STAIR_STEP_M = 0.17;        /* 걸음 1회 상승 = 17cm (약 18걸음 = 1층 3m) */
-  var STAIR_STEP_TH = 1.6;        /* 걸음으로 인정할 동적 가속도(m/s²) */
-  var STAIR_STEP_GAP = 380;        /* 350~450ms 쿨다운: 손떨림·연속 진동 무시 */
-  var STAIR_GPS_GUARD = 2200;      /* GPS 고도를 반영한 직후 중복 합산 방지 */
-  var STAIR_WARMUP = 700;          /* 센서 필터 안정화 대기 */
+  var STAIR_STEP_TH = 1.6;        /* 움직임 게이지 기준 동적 가속도(m/s²) */
   var stairWatch = null;
   var stairMotion = null;
   var stairWakeLock = null;
@@ -2258,7 +2253,7 @@
     if(mm) mm.hidden = !st.measuring;
   }
 
-  /* ---- v1.6 측정 중 움직임(모션 센서) ---- */
+  /* ---- v1.6 측정 중 실시간 움직임 게이지 (표시용. 상승 미터는 GPS 고도로만) ---- */
   function stairMotionPermission(){
     return new Promise(function(resolve){
       var D = window.DeviceMotionEvent;
@@ -2278,7 +2273,7 @@
     if(!ok || !window.DeviceMotionEvent) return;
     stairMotion = {
       on:true, valid:0, smooth:9.81, slow:9.81, sig:0, level:0,
-      lastSignal:0, lastStep:0, steps:0, gpsAt:0, startedAt:stairNow(), iv:null
+      lastSignal:0, iv:null
     };
     window.addEventListener("devicemotion", onStairMotion, false);
     stairMotion.iv = setInterval(stairMotionTick, 280);
@@ -2315,7 +2310,7 @@
       else st.textContent = "대기";
     }
     var info = $("stairStepInfo");
-    if(info) info.textContent = "이번 측정 " + sm.steps + "걸음 · +" + (sm.steps * STAIR_STEP_M).toFixed(1) + "m";
+    if(info) info.textContent = "GPS 고도로 상승을 측정해요";
   }
 
   function stairMotionTick(){
@@ -2346,30 +2341,6 @@
       sm.lastSignal = now;
     }
     if((sm.valid & 1) === 0) stairPaintMotion();
-
-    if(now - sm.startedAt < STAIR_WARMUP) return;
-    if(abs >= STAIR_STEP_TH && (now - sm.lastStep) >= STAIR_STEP_GAP){
-      sm.lastStep = now;
-      stairCountStep();
-    }
-  }
-
-  /* 걸음 1회를 17cm로 환산해 반영 (GPS 고도 반영 직후에는 중복 합산 금지) */
-  function stairCountStep(){
-    var sm = stairMotion;
-    if(!sm) return;
-    var now = stairNow();
-    if(sm.gpsAt && (now - sm.gpsAt) < STAIR_GPS_GUARD) return;
-    sm.steps++;
-    /* 소수 둘째 자리까지만 반올림해 저장 — 걸음마다 반올림하면 오차가 쌓인다 */
-    state.st.m = Math.max(0, Math.round((state.st.m + STAIR_STEP_M) * 100) / 100);
-    var d = stairSyncDay();
-    d.u = Date.now();
-    save();
-    renderStairs();
-    renderDayDetail();
-    haptic(6);
-    stairGoalCheck();
   }
 
   function toggleStairMeasure(){
@@ -2381,8 +2352,6 @@
   }
 
   function stopStairWatch(){
-    var steps = stairMotion ? stairMotion.steps : 0;
-    var gained = Math.round(steps * STAIR_STEP_M * 10) / 10;
     if(stairWatch !== null){
       try{ navigator.geolocation.clearWatch(stairWatch); }catch(err){}
       stairWatch = null;
@@ -2399,15 +2368,13 @@
     if(stx) stx.textContent = "대기";
     save();
     renderStairs();
-    if(steps > 0) stairMsg("측정을 멈췄어요. 이번 측정 " + steps + "걸음 · +" + gained.toFixed(1) + "m를 반영했어요.", false);
-    else stairMsg("측정을 멈췄어요.", false);
+    stairMsg("측정을 멈췄어요. 오늘 계단 " + (Math.round(state.st.m * 10) / 10) + "m · " + stairFloors() + "층", false);
   }
 
-  function startStairWatch(motionOn){
+  function startStairWatch(gaugeOn){
     if(state.st.measuring) return;
-    var hasGeo = !!navigator.geolocation;
-    if(!motionOn && !hasGeo){
-      stairMsg("이 브라우저에서는 모션 센서와 위치 기능을 모두 쓸 수 없어요. https 주소로 열었는지 확인해 주세요.", true);
+    if(!navigator.geolocation){
+      stairMsg("이 브라우저에서는 위치·고도 기능을 쓸 수 없어요. https 주소로 열었는지 확인해 주세요.", true);
       return;
     }
     state.st.measuring = true;
@@ -2416,7 +2383,7 @@
     state.st.alt = null;
     state.st.acc = null;
     state.st.altWarned = false;
-    stairMotionStart(motionOn);
+    stairMotionStart(gaugeOn);       /* 움직임 게이지(표시용) */
     var card = $("stairCard");
     if(card) card.classList.add("measuring");
     var mm = $("stairMotion");
@@ -2424,20 +2391,21 @@
     stairPaintMotion();
     save();
     renderStairs();
-
-    if(hasGeo){
-      try{
-        stairWatch = navigator.geolocation.watchPosition(onStairPos, onStairErr, {
-          enableHighAccuracy: true, maximumAge: 1000, timeout: 15000
-        });
-      }catch(err){
-        stairWatch = null;
-      }
+    try{
+      stairWatch = navigator.geolocation.watchPosition(onStairPos, onStairErr, {
+        enableHighAccuracy: true, maximumAge: 1000, timeout: 15000
+      });
+    }catch(err){
+      stairWatch = null;
+      state.st.measuring = false;
+      stairMotionStop();
+      if(card) card.classList.remove("measuring");
+      if(mm) mm.hidden = true;
+      save(); renderStairs();
+      stairMsg("위치 기능을 시작할 수 없어요. 브라우저 설정에서 위치를 허용해 주세요.", true);
+      return;
     }
-    var mot = !!(stairMotion && stairMotion.on);
-    if(mot && hasGeo) stairMsg("걸음 리듬과 GPS 고도를 함께 재는 중… 계단을 오르면 바로 반영돼요.", false);
-    else if(mot) stairMsg("걸음 리듬으로 계단 오르기를 재는 중이에요. 계단을 오르면 바로 반영돼요.", false);
-    else stairMsg("GPS 고도로만 측정하는 중이에요. 실내에서도 걸음으로 세려면 브라우저 설정에서 모션 센서를 허용해 주세요.", true);
+    stairMsg("GPS 고도로 측정하는 중이에요. 첫 고도를 기준으로 오른 높이를 세요.", false);
   }
 
   function onStairPos(pos){
@@ -2446,11 +2414,7 @@
     if(c.altitude === null || c.altitude === undefined){
       state.st.altWarned = true;
       save();
-      if(stairMotion && stairMotion.on){
-        stairMsg("GPS 고도는 안 잡히지만 걸음 리듬으로 세는 중이에요.", false);
-      }else{
-        stairMsg("이 기기·환경에서는 고도 값을 받을 수 없어요(기압계 직접 접근 불가·실내 GPS 미수신). 모션 센서를 허용하면 걸음으로 셀 수 있어요.", true);
-      }
+      stairMsg("이 기기·환경에서는 고도 값을 받을 수 없어요(실내 GPS 미수신). 실외에서 다시 시도해 주세요.", true);
       return;
     }
     state.st.alt = c.altitude;
@@ -2466,18 +2430,14 @@
         var d = ensureDay(currentDay);
         d.st = { m: state.st.m };
         d.u = Date.now();
-        if(stairMotion) stairMotion.gpsAt = stairNow();   /* 걸음 리듬과 중복 합산 방지 */
       }else if(diff < -STAIR_NOISE){
         state.st.lastAlt = c.altitude;
       }
     }
     save();
     renderStairs();
-    var mot = !!(stairMotion && stairMotion.on);
-    if(mot){
-      stairMsg("측정 중 · 걸음 리듬과 GPS 고도를 함께 재고 있어요.", false);
-    }else if(state.st.acc !== null && state.st.acc > 30){
-      stairMsg("고도 정확도가 낮아요(±" + Math.round(state.st.acc) + "m). 모션 센서를 허용하면 걸음으로도 셀 수 있어요.", true);
+    if(state.st.acc !== null && state.st.acc > 30){
+      stairMsg("고도 정확도가 낮아요(±" + Math.round(state.st.acc) + "m). 탁 트인 실외에서 더 정확해요.", false);
     }else{
       stairMsg("고도 측정 중 · 기준 " + state.st.baseAlt.toFixed(1) + "m에서 " + state.st.m.toFixed(1) + "m 올랐어요.", false);
     }
@@ -2485,20 +2445,19 @@
   }
 
   function onStairErr(err){
-    if(stairWatch !== null){
-      try{ navigator.geolocation.clearWatch(stairWatch); }catch(e2){}
-      stairWatch = null;
+    var code = err ? err.code : 0;
+    if(code === 1){
+      /* 위치 권한 거부 — 웹판은 GPS 고도만으로 재므로 측정을 끝내고 안내 */
+      if(stairWatch !== null){
+        try{ navigator.geolocation.clearWatch(stairWatch); }catch(e2){}
+        stairWatch = null;
+      }
+      stopStairWatch();
+      stairMsg("위치 권한이 거부되어 고도를 잴 수 없어요. 브라우저 설정에서 위치를 허용한 뒤 다시 시작해 주세요.", true);
+      return;
     }
-    var mot = !!(stairMotion && stairMotion.on);
-    /* v1.6: GPS가 막힌 환경(피클 미니앱 웹뷰·실내)에서도 측정을 끝내지 않는다.
-       측정은 '측정 정지'를 눌렀을 때만 멈춘다. */
-    if(mot){
-      stairMsg("모션 센서로 측정 중 (이 환경에서는 GPS 고도가 차단되어 움직임으로 측정해요)", false);
-    }else if(err && err.code === 1){
-      stairMsg("이 환경에서는 위치 권한이 막혀 있어요. 브라우저 설정에서 모션 센서를 허용하면 걸음으로 측정할 수 있어요.", true);
-    }else{
-      stairMsg("GPS 고도를 쓸 수 없어요. 브라우저 설정에서 모션 센서를 허용하면 걸음으로 측정할 수 있어요.", true);
-    }
+    /* code 2·3: 실내·GPS 음영·응답 지연 — watch 는 그대로 두고 계속 시도한다 */
+    stairMsg("위치·고도를 확인하는 중이에요. 실외에서 다시 시도해 주세요.", true);
   }
 
   /* ---------------- sound & haptics ---------------- */
