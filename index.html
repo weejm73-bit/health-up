@@ -27,6 +27,11 @@
     --volt-soft:rgba(205,255,69,.11);
     --on-volt:#0B1002;
     --blue:#63A6FF;
+    /* v1.5 측정 카드(스쿼트·계단·Wall Sit) 블루 계열 */
+    --acc:#63A6FF; --acc-2:#9CC8FF; --acc-ink:#08131F;
+    --acc-soft:rgba(99,166,255,.14); --acc-line:rgba(99,166,255,.34);
+    --acc-glow:rgba(99,166,255,.34); --acc-text:#9CC8FF; --acc-muted:#8A94A3;
+    --acc-bg-top:rgba(99,166,255,.13); --acc-bg-bot:rgba(99,166,255,.035);
     --danger:#FF6B6B;
     --danger-soft:rgba(255,107,107,.12);
     --shadow:0 14px 34px rgba(0,0,0,.45);
@@ -57,6 +62,11 @@
     --volt-soft:rgba(123,196,0,.14);
     --on-volt:#0A1000;
     --blue:#2D74D9;
+    /* v1.5 측정 카드 블루 계열 (라이트) */
+    --acc:#1C63C8; --acc-2:#3D84E0; --acc-ink:#FFFFFF;
+    --acc-soft:rgba(28,99,200,.09); --acc-line:rgba(28,99,200,.26);
+    --acc-glow:rgba(28,99,200,.20); --acc-text:#1B5AA8; --acc-muted:#5C6653;
+    --acc-bg-top:rgba(28,99,200,.10); --acc-bg-bot:rgba(28,99,200,.025);
     --danger:#D6342B;
     --danger-soft:rgba(214,52,43,.09);
     --shadow:0 12px 30px rgba(24,36,12,.09);
@@ -265,6 +275,7 @@
 
   /* ---------------- section head ---------------- */
   .sec-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin:26px 4px 14px; }
+  .sec-head.first{ margin-top:20px; }
   .sec-head h2{ font-size:15px; font-weight:800; letter-spacing:-.02em; display:flex; align-items:center; gap:7px; }
   .sec-head h2 em{ font-style:normal; font-size:11px; font-weight:800; color:var(--muted); background:var(--card-2); border:1px solid var(--line); padding:2px 7px; border-radius:999px; }
   .sec-head .muted{ font-size:11.5px; color:var(--muted); font-weight:700; }
@@ -279,8 +290,8 @@
   .tcard{ margin-top:18px; padding:14px 14px 12px; }
   .tcard.flash{ animation:flash .9s ease; }
   @keyframes flash{
-    0%{ box-shadow:0 0 0 0 rgba(205,255,69,.55); }
-    100%{ box-shadow:0 0 0 22px rgba(205,255,69,0); }
+    0%{ box-shadow:0 0 0 0 rgba(99,166,255,.55), 0 0 0 1px rgba(99,166,255,.5) inset; }
+    100%{ box-shadow:0 0 0 22px rgba(99,166,255,0), 0 0 0 1px rgba(99,166,255,0) inset; }
   }
   .tcard-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
   .tcard-title{ font-size:14.5px; font-weight:800; letter-spacing:-.02em; display:flex; align-items:center; gap:7px; }
@@ -320,6 +331,78 @@
     font-variant-numeric:tabular-nums;
   }
   .preset.on{ color:var(--on-volt); background:var(--volt); border-color:var(--volt); }
+
+  /* ---------------- v1.5 블루 계열 측정 카드 (스쿼트·계단·Wall Sit) ---------------- */
+  #sqCard, #stairCard, #timerCard{
+    --muted:var(--acc-muted);
+    border-color:var(--acc-line);
+    background-color:var(--card);
+    background-image:linear-gradient(168deg, var(--acc-bg-top) 0%, var(--acc-bg-bot) 48%, rgba(0,0,0,0) 90%);
+  }
+  #sqCard > .picto, #stairCard > .picto, #timerCard > .picto{ color:var(--acc); opacity:.15; }
+  html[data-theme="light"] #sqCard > .picto,
+  html[data-theme="light"] #stairCard > .picto,
+  html[data-theme="light"] #timerCard > .picto{ color:var(--acc); opacity:.12; }
+
+  /* 제목 점·배지 */
+  #sqCard .tcard-title .dot, #stairCard .tcard-title .dot, #timerCard .tcard-title .dot{
+    background:var(--acc); box-shadow:0 0 0 3px var(--acc-soft);
+  }
+  #sqCard .tbadge, #stairCard .tbadge, #timerCard .tbadge{
+    background:var(--acc-soft); border-color:var(--acc-line); color:var(--acc-text);
+  }
+  #sqCard .tbadge b, #stairCard .tbadge b, #timerCard .tbadge b{ color:var(--acc-text); }
+
+  /* 링·진행 바 */
+  #sqCard .sq-ring .ring-track, #stairCard .sq-ring .ring-track{ stroke:rgba(99,166,255,.15); }
+  #timerCard .tring-track{ stroke:rgba(99,166,255,.15); }
+  html[data-theme="light"] #sqCard .sq-ring .ring-track,
+  html[data-theme="light"] #stairCard .sq-ring .ring-track,
+  html[data-theme="light"] #timerCard .tring-track{ stroke:rgba(28,99,200,.13); }
+  #sqCard .sq-ring .ring-val, #stairCard .sq-ring .ring-val, #timerCard .tring-val{
+    stroke:var(--acc); filter:drop-shadow(0 0 6px var(--acc-glow));
+  }
+  #sqCard .ring-label b, #stairCard .ring-label b, #timerCard .tring-label b{ color:var(--ink); }
+  #timerCard .tring-label span{ color:var(--acc-text); opacity:.85; }
+  #sqCard .eyebrow i, #stairCard .eyebrow i{ background:var(--acc); }
+  #sqCard .prog-sub b, #stairCard .prog-sub b{ color:var(--acc-text); }
+
+  /* 스쿼트 움직임 게이지 */
+  #sqCard .meter-track{ background:rgba(99,166,255,.10); border-color:var(--acc-line); }
+  html[data-theme="light"] #sqCard .meter-track{ background:rgba(28,99,200,.06); }
+  #sqCard .meter-track i{ background:linear-gradient(90deg,var(--acc-2),var(--acc)); }
+  #sqCard .meter-mark{ background:var(--acc); opacity:.5; }
+  #sqCard .meter-row b{ color:var(--acc-text); }
+
+  /* 주 액션 버튼 */
+  #sqCard .btn.primary, #stairCard .btn.primary, #timerCard .btn.primary{
+    background:var(--acc); border-color:var(--acc); color:var(--acc-ink);
+    box-shadow:0 8px 18px var(--acc-soft);
+  }
+  #sqCard .btn.primary:active, #stairCard .btn.primary:active, #timerCard .btn.primary:active{ filter:brightness(.93); }
+  #sqCard #sqFinish{ background:var(--acc-soft); border-color:var(--acc-line); color:var(--acc-text); }
+
+  /* 보조 입력·칩 */
+  #sqCard .sq-quick button{ background:var(--acc-soft); border-color:var(--acc-line); color:var(--acc-text); }
+  #sqCard .sq-quick button:active{ background:rgba(99,166,255,.24); }
+  html[data-theme="light"] #sqCard .sq-quick button:active{ background:rgba(28,99,200,.16); }
+  #sqCard .chip, #stairCard .chip{ background:var(--acc-soft); border-color:var(--acc-line); color:var(--acc-text); }
+  #sqCard .chip.on, #stairCard .chip.on{
+    background:var(--acc); border-color:var(--acc); color:var(--acc-ink);
+    box-shadow:0 5px 14px var(--acc-soft);
+  }
+  #sqCard .sq-rest{ background:var(--acc-soft); border-color:var(--acc-line); }
+  #sqCard .sq-rest-top b{ color:var(--acc-text); }
+  #sqCard .sq-rest-bar i{ background:var(--acc); }
+  #stairCard .stair-stats div{ background:var(--acc-soft); border-color:var(--acc-line); }
+  #stairCard .stair-stats b{ color:var(--ink); }
+  #stairCard .stair-input-row input{ background:rgba(99,166,255,.09); border-color:var(--acc-line); }
+  html[data-theme="light"] #stairCard .stair-input-row input{ background:rgba(28,99,200,.05); }
+  #stairCard .stair-target-row{ border-top-color:var(--acc-line); }
+  #stairCard .stepper{ background:var(--acc-soft); border-color:var(--acc-line); }
+  #stairCard .stepper button:active{ background:rgba(99,166,255,.2); }
+  #timerCard .preset{ background:var(--acc-soft); border-color:var(--acc-line); color:var(--acc-text); }
+  #timerCard .preset.on{ background:var(--acc); border-color:var(--acc); color:var(--acc-ink); }
 
   /* ---------------- exercise list ---------------- */
   .ex{
@@ -639,7 +722,7 @@
       </div>
       <div>
         <h1>건강UP</h1>
-        <p><span class="today-txt" id="todayLabel">오늘</span><span class="ver-chip" title="앱 버전 v1.4 (2026-12-02)">v1.4</span></p>
+        <p><span class="today-txt" id="todayLabel">오늘</span><span class="ver-chip" title="앱 버전 v1.5 (2026-12-02)">v1.5</span></p>
       </div>
     </div>
     <div class="top-actions">
@@ -668,6 +751,13 @@
         <div class="ring-label"><b id="progPct">0%</b><span>SET</span></div>
       </div>
     </section>
+
+    <div class="sec-head first">
+      <h2>오늘의 운동 <em id="exCount">3개</em></h2>
+      <button class="add-btn" id="btnAddTop">+ 추가</button>
+    </div>
+    <section id="exList" aria-label="운동 목록"></section>
+    <button class="add-row" id="btnAdd">+ 운동 추가</button>
 
     <section class="card" id="sqCard" aria-label="스쿼트 카운터">
       <div class="picto" aria-hidden="true" data-picto="squat"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="52" cy="18" r="8" fill="currentColor" stroke="none"/><path d="M52 29 L42 54 L66 58 L62 84"/><path d="M48 34 L76 34"/><path d="M62 84 L71 84"/></svg></div>
@@ -808,13 +898,6 @@
       </div>
       <div class="presets" id="presetRow" aria-label="타이머 시간 선택"></div>
     </section>
-
-    <div class="sec-head">
-      <h2>오늘의 운동 <em id="exCount">3개</em></h2>
-      <button class="add-btn" id="btnAddTop">+ 추가</button>
-    </div>
-    <section id="exList" aria-label="운동 목록"></section>
-    <button class="add-row" id="btnAdd">+ 운동 추가</button>
 
     <div class="sec-head" id="history">
       <h2>기록</h2>
@@ -1301,6 +1384,7 @@
     var nm = String(e.name || "");
     if(id === "ex-squat" || /스쿼트|squat/i.test(nm)) return ' · <button class="linkbtn" data-act="counter">카운터</button>';
     if(id === "ex-stairs" || /계단|stair/i.test(nm)) return ' · <button class="linkbtn" data-act="stairs">고도계</button>';
+    if(id === "ex-wall" || /wall|벽|월싯/i.test(nm)) return ' · <button class="linkbtn" data-act="timer">타이머</button>';
     return "";
   }
 
@@ -1486,6 +1570,16 @@
     var act = btn.getAttribute("data-act");
     if(act === "counter"){ document.getElementById("sqCard").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     if(act === "stairs"){ document.getElementById("stairCard").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    if(act === "timer"){
+      var tc = document.getElementById("timerCard");
+      if(!tc) return;
+      tc.scrollIntoView({ behavior: "smooth", block: "center" });
+      tc.classList.remove("flash");
+      void tc.offsetWidth;            /* 같은 카드 재클릭에도 하이라이트 재생 */
+      tc.classList.add("flash");
+      setTimeout(function(){ tc.classList.remove("flash"); }, 1000);
+      return;
+    }
     var d = ensureDay(currentDay);
     var arr = d.c[id] || (d.c[id] = []);
     var wasAll = e.sets > 0 && arr.filter(function(v){ return v === true; }).length === e.sets;
@@ -2452,7 +2546,7 @@
           '<p class="hint">모든 기록은 이 브라우저(localStorage)에 저장됩니다. 백업 파일은 다른 기기·브라우저로 옮길 수 있어요.</p>' +
           '<p class="hint" id="syncHint">' + syncStateText() + '</p>' +
         "</div>" +
-        '<div class="ver-foot">버전 <b>v1.4</b> (2026-12-02)</div>' +
+        '<div class="ver-foot">버전 <b>v1.5</b> (2026-12-02)</div>' +
       "</div>";
     openSheet(html, "settings");
 
