@@ -34,6 +34,12 @@
     --r-sm:14px;
     --safe-t:env(safe-area-inset-top, 0px);
     --safe-b:env(safe-area-inset-bottom, 0px);
+    /* 달성률 5단계 (0% / 25% / 50% / 75% / 100%) */
+    --c0-bg:#1A1F27; --c0-bd:#2C3541; --c0-fg:#8A94A3;
+    --c25-bg:#213A63; --c25-bd:#3D6099; --c25-fg:#BFD8FF;
+    --c50-bg:#0F4B49; --c50-bd:#1E7C79; --c50-fg:#8DF1EA;
+    --c75-bg:#4B3A06; --c75-bd:#8C6B00; --c75-fg:#FFDA6B;
+    --c100-bg:#CDFF45; --c100-bd:#CDFF45; --c100-fg:#0B1002;
   }
   html[data-theme="light"]{
     --bg:#F1F4EC;
@@ -54,6 +60,12 @@
     --danger:#D6342B;
     --danger-soft:rgba(214,52,43,.09);
     --shadow:0 12px 30px rgba(24,36,12,.09);
+    /* 달성률 5단계 (라이트) */
+    --c0-bg:#E8ECE2; --c0-bd:#CFD7C5; --c0-fg:#7C876F;
+    --c25-bg:#CDDFFA; --c25-bd:#94B9EA; --c25-fg:#153F7D;
+    --c50-bg:#BEEAE4; --c50-bd:#77CBC1; --c50-fg:#08574F;
+    --c75-bg:#FBDDA6; --c75-bd:#E7B958; --c75-fg:#734900;
+    --c100-bg:#7BC400; --c100-bd:#6AA900; --c100-fg:#0A1000;
   }
   *, *::before, *::after{ box-sizing:border-box; }
   html{ background:var(--bg); -webkit-text-size-adjust:100%; scroll-behavior:smooth; }
@@ -181,7 +193,21 @@
   .ring-label span{ font-size:9.5px; font-weight:800; color:var(--muted); letter-spacing:.12em; }
 
   /* ---------------- squat counter / stair altimeter ---------------- */
-  #sqCard, #stairCard{ padding:15px 15px 13px; }
+  #sqCard, #stairCard{ padding:16px 15px 14px; margin-top:18px; border-color:var(--line-2); }
+  /* 각 운동 카드 배경 이모지 워터마크 */
+  #sqCard, #stairCard, #timerCard, .ex{ position:relative; overflow:hidden; }
+  #sqCard::after, #stairCard::after, #timerCard::after, .ex::after{
+    content:var(--emoji, "🏅");
+    position:absolute; left:50%; top:46%; z-index:0;
+    font-size:150px; line-height:1; pointer-events:none; user-select:none;
+    opacity:.13; filter:grayscale(1); mix-blend-mode:screen;
+    transform:translate(-50%,-50%) rotate(-8deg);
+  }
+  html[data-theme="light"] #sqCard::after, html[data-theme="light"] #stairCard::after,
+  html[data-theme="light"] #timerCard::after, html[data-theme="light"] .ex::after{
+    opacity:.10; filter:grayscale(1) brightness(.7); mix-blend-mode:multiply;
+  }
+  #sqCard > *, #stairCard > *, #timerCard > *, .ex > *{ position:relative; z-index:1; }
   .sq-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
   .sq-prog{ display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center; margin-top:8px; }
   .sq-ring-wrap{ position:relative; width:86px; height:86px; flex:0 0 auto; }
@@ -190,30 +216,13 @@
   .sq-ring .ring-val{ stroke-width:8; stroke-dasharray:257.6; transition:stroke-dashoffset .3s cubic-bezier(.3,.9,.3,1); }
   .sq-ring .ring-label b{ font-size:17px; }
   .sq-ring .ring-label span{ font-size:8px; }
-  .sq-mode{ display:grid; grid-template-columns:repeat(3,1fr); width:100%; margin-top:12px; }
-  .sq-mode button{ height:42px; font-size:12px; padding:0 4px; }
   .sq-panel{ margin-top:12px; }
-  .hittab{
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    width:184px; height:184px; margin:2px auto 0; border:0; border-radius:50%;
-    background:linear-gradient(145deg,#E2FF7A 0%, var(--volt) 48%, #9BD61F 100%);
-    color:var(--on-volt); box-shadow:0 16px 34px rgba(205,255,69,.2), inset 0 -8px 18px rgba(0,0,0,.1);
-    transition:transform .09s;
-  }
-  html[data-theme="light"] .hittab{ box-shadow:0 14px 30px rgba(123,196,0,.24), inset 0 -8px 18px rgba(0,0,0,.06); }
-  .hittab:active{ transform:scale(.955); }
-  .hittab .plus{ font-size:48px; font-weight:800; line-height:1; letter-spacing:-.03em; }
-  .hittab .sub{ font-size:11px; font-weight:800; opacity:.72; margin-top:6px; }
-  @media (max-width:370px){ .hittab{ width:164px; height:164px; } .hittab .plus{ font-size:42px; } }
   .meter-track{ position:relative; height:11px; border-radius:99px; background:var(--card-3); border:1px solid var(--line); overflow:hidden; }
   .meter-track i{ display:block; height:100%; width:0%; background:linear-gradient(90deg,var(--volt-2),var(--volt)); transition:width .08s linear; }
   .meter-mark{ position:absolute; top:-3px; bottom:-3px; left:56%; width:2px; background:var(--volt); opacity:.45; }
   .meter-row{ display:flex; justify-content:space-between; font-size:10.5px; font-weight:800; color:var(--muted); margin-top:6px; font-variant-numeric:tabular-nums; }
   .meter-row b{ color:var(--volt-2); font-size:11.5px; }
   html[data-theme="light"] .meter-row b{ color:#4E8000; }
-  .beats{ display:flex; gap:9px; align-items:center; justify-content:center; height:22px; }
-  .beats i{ width:9px; height:9px; border-radius:50%; background:var(--card-3); transition:background .12s, transform .12s; }
-  .beats i.hit{ background:var(--volt); transform:scale(1.55); box-shadow:0 0 10px rgba(205,255,69,.5); }
   .sq-quick{ display:grid; grid-template-columns:repeat(4,1fr); gap:7px; margin-top:12px; }
   .sq-quick button{ height:44px; border-radius:12px; border:1px solid var(--line-2); background:var(--card-2); color:var(--ink-2); font-size:13.5px; font-weight:800; font-variant-numeric:tabular-nums; }
   .sq-quick button:active{ background:var(--card-3); }
@@ -248,7 +257,7 @@
   .chips .chip small{ font-size:9.5px; font-weight:800; opacity:.7; margin-left:2px; }
 
   /* ---------------- section head ---------------- */
-  .sec-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin:20px 4px 10px; }
+  .sec-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin:26px 4px 14px; }
   .sec-head h2{ font-size:15px; font-weight:800; letter-spacing:-.02em; display:flex; align-items:center; gap:7px; }
   .sec-head h2 em{ font-style:normal; font-size:11px; font-weight:800; color:var(--muted); background:var(--card-2); border:1px solid var(--line); padding:2px 7px; border-radius:999px; }
   .sec-head .muted{ font-size:11.5px; color:var(--muted); font-weight:700; }
@@ -260,7 +269,7 @@
   .add-btn:active{ background:var(--card-3); }
 
   /* ---------------- timer ---------------- */
-  .tcard{ margin-top:12px; padding:14px 14px 12px; }
+  .tcard{ margin-top:18px; padding:14px 14px 12px; }
   .tcard.flash{ animation:flash .9s ease; }
   @keyframes flash{
     0%{ box-shadow:0 0 0 0 rgba(205,255,69,.55); }
@@ -307,13 +316,16 @@
 
   /* ---------------- exercise list ---------------- */
   .ex{
-    position:relative; border-radius:20px; padding:14px 14px 12px; margin-bottom:10px;
+    position:relative; border-radius:20px; padding:15px 15px 13px; margin-bottom:16px;
     background:linear-gradient(180deg, var(--card-2), var(--card));
-    border:1px solid var(--line); transition:border-color .2s, background .2s, box-shadow .2s;
+    border:1px solid var(--line-2); box-shadow:0 10px 24px rgba(0,0,0,.22);
+    transition:border-color .2s, background .2s, box-shadow .2s;
   }
+  html[data-theme="light"] .ex{ box-shadow:0 8px 20px rgba(24,36,12,.07); }
   .ex.done{
-    border-color:rgba(205,255,69,.34);
-    background:linear-gradient(180deg, rgba(205,255,69,.07), var(--card) 70%);
+    border-color:rgba(205,255,69,.5);
+    background:linear-gradient(180deg, rgba(205,255,69,.09), var(--card) 72%);
+    box-shadow:0 10px 26px rgba(205,255,69,.10);
   }
   html[data-theme="light"] .ex.done{ border-color:rgba(123,196,0,.45); }
   .ex-head{ display:flex; align-items:flex-start; gap:10px; }
@@ -352,7 +364,8 @@
   .ex-count{ font-size:11px; color:var(--muted); font-weight:800; font-variant-numeric:tabular-nums; }
   .btn-all{
     height:36px; padding:0 13px; border-radius:11px; display:inline-flex; align-items:center; gap:5px;
-    border:1px solid rgba(205,255,69,.28); background:var(--volt-soft); color:var(--volt-2);
+    border:1px solid rgba(205,255,69,.28); background-color:var(--card);
+    background-image:linear-gradient(var(--volt-soft), var(--volt-soft)); color:var(--volt-2);
     font-size:12px; font-weight:800;
   }
   html[data-theme="light"] .btn-all{ color:#4E8000; border-color:rgba(123,196,0,.4); }
@@ -386,10 +399,14 @@
   }
   .wtile .wday{ display:block; font-size:9.5px; color:var(--muted); font-weight:800; }
   .wtile b{ display:block; font-size:11px; font-weight:800; margin-top:1px; font-variant-numeric:tabular-nums; color:var(--ink-2); }
-  .wtile.low{ background:rgba(205,255,69,.16); border-color:rgba(205,255,69,.2); }
-  .wtile.mid{ background:rgba(205,255,69,.38); border-color:rgba(205,255,69,.42); }
-  .wtile.full{ background:var(--volt); border-color:var(--volt); }
-  .wtile.full b, .wtile.full .wday{ color:var(--on-volt); }
+  .wtile.p25{ background:var(--c25-bg); border-color:var(--c25-bd); }
+  .wtile.p50{ background:var(--c50-bg); border-color:var(--c50-bd); }
+  .wtile.p75{ background:var(--c75-bg); border-color:var(--c75-bd); }
+  .wtile.p25 b, .wtile.p25 .wday{ color:var(--c25-fg); }
+  .wtile.p50 b, .wtile.p50 .wday{ color:var(--c50-fg); }
+  .wtile.p75 b, .wtile.p75 .wday{ color:var(--c75-fg); }
+  .wtile.full{ background:var(--c100-bg); border-color:var(--c100-bd); }
+  .wtile.full b, .wtile.full .wday{ color:var(--c100-fg); }
   .wtile.today{ outline:2px solid var(--blue); outline-offset:1px; }
   .wtile.future{ opacity:.4; }
 
@@ -411,20 +428,29 @@
     position:relative; padding:0;
   }
   .cal-cell.blank{ pointer-events:none; }
-  .cal-cell.none{ background:transparent; border-color:transparent; color:var(--muted); }
-  .cal-cell.low{ background:rgba(205,255,69,.16); border-color:rgba(205,255,69,.18); color:var(--ink); }
-  .cal-cell.mid{ background:rgba(205,255,69,.40); border-color:rgba(205,255,69,.40); color:var(--ink); }
-  html[data-theme="light"] .cal-cell.mid{ color:var(--on-volt); }
-  .cal-cell.full{ background:var(--volt); border-color:var(--volt); color:var(--on-volt); font-weight:800; }
+  .cal-cell.none{ background:var(--c0-bg); border-color:var(--c0-bd); color:var(--c0-fg); }
+  .cal-cell.p25{ background:var(--c25-bg); border-color:var(--c25-bd); color:var(--c25-fg); }
+  .cal-cell.p50{ background:var(--c50-bg); border-color:var(--c50-bd); color:var(--c50-fg); }
+  .cal-cell.p75{ background:var(--c75-bg); border-color:var(--c75-bd); color:var(--c75-fg); font-weight:800; }
+  .cal-cell.full{ background:var(--c100-bg); border-color:var(--c100-bd); color:var(--c100-fg); font-weight:800; box-shadow:0 4px 12px rgba(205,255,69,.10); }
   .cal-cell.future{ background:transparent; color:var(--faint); opacity:.5; }
   .cal-cell.today{ box-shadow:inset 0 0 0 2px var(--blue); }
   .cal-cell.sel:not(.today){ box-shadow:inset 0 0 0 2px var(--ink); }
   .cal-cell.today.sel{ box-shadow:inset 0 0 0 2px var(--blue); }
-  .cal-legend{ display:flex; align-items:center; gap:5px; justify-content:flex-end; margin:10px 4px 0; font-size:9.5px; color:var(--faint); font-weight:700; }
-  .cal-legend i{ width:10px; height:10px; border-radius:3px; display:inline-block; }
-  .cal-legend i.l1{ background:rgba(205,255,69,.16); }
-  .cal-legend i.l2{ background:rgba(205,255,69,.40); }
-  .cal-legend i.l3{ background:var(--volt); }
+  .cal-legend{
+    display:flex; align-items:stretch; gap:5px; justify-content:space-between;
+    margin:12px 2px 0; padding:9px 6px 4px; border-top:1px dashed var(--line-2);
+  }
+  .cal-legend .lg{
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;
+    font-size:9.5px; font-weight:800; color:var(--ink-2); font-variant-numeric:tabular-nums;
+  }
+  .cal-legend .lg i{ display:block; width:100%; height:11px; border-radius:4px; border:1px solid transparent; }
+  .cal-legend .c0 i{ background:var(--c0-bg); border-color:var(--c0-bd); }
+  .cal-legend .c25 i{ background:var(--c25-bg); border-color:var(--c25-bd); }
+  .cal-legend .c50 i{ background:var(--c50-bg); border-color:var(--c50-bd); }
+  .cal-legend .c75 i{ background:var(--c75-bg); border-color:var(--c75-bd); }
+  .cal-legend .c100 i{ background:var(--c100-bg); border-color:var(--c100-bd); }
   .day-detail{
     margin-top:10px; padding:11px 12px; border-radius:14px; background:var(--card-2);
     border:1px solid var(--line); font-size:11.5px; color:var(--muted); font-weight:600; min-height:44px;
@@ -535,6 +561,7 @@
   .btn.primary{ background:var(--volt); border-color:var(--volt); color:var(--on-volt); }
   .btn.wide{ width:100%; margin-top:10px; }
   .btn.ghost{ background:transparent; color:var(--ink-2); }
+  #sqFinish{ background:var(--card-2); border-color:var(--line); }
   .btn.danger{ background:var(--danger); border-color:var(--danger); color:#fff; }
   .btn.danger-ghost{ background:var(--danger-soft); border-color:rgba(255,107,107,.32); color:var(--danger); }
   .list-btn{
@@ -605,7 +632,7 @@
       </div>
       <div>
         <h1>건강UP</h1>
-        <p><span class="today-txt" id="todayLabel">오늘</span><span class="ver-chip" title="앱 버전">v1.0</span></p>
+        <p><span class="today-txt" id="todayLabel">오늘</span><span class="ver-chip" title="앱 버전 v1.1 (2026-12-02)">v1.1</span></p>
       </div>
     </div>
     <div class="top-actions">
@@ -635,7 +662,7 @@
       </div>
     </section>
 
-    <section class="card" id="sqCard" aria-label="스쿼트 카운터">
+    <section class="card" id="sqCard" style="--emoji:'🦵'" aria-label="스쿼트 카운터">
       <div class="sq-head">
         <div>
           <div class="tcard-title"><span class="dot" aria-hidden="true"></span>스쿼트 카운터</div>
@@ -659,18 +686,6 @@
         </div>
       </div>
 
-      <div class="seg sq-mode" id="sqModeSeg" role="tablist" aria-label="스쿼트 카운트 모드">
-        <button type="button" role="tab" data-sqmode="sensor" aria-selected="true">센서 자동</button>
-        <button type="button" role="tab" data-sqmode="tempo" aria-selected="false">박자 자동</button>
-        <button type="button" role="tab" data-sqmode="manual" aria-selected="false">수동 탭</button>
-      </div>
-
-      <div class="sq-panel" id="sqManual">
-        <button type="button" class="hittab" id="sqPlus" aria-label="스쿼트 1회 추가">
-          <span class="plus">+1</span><span class="sub">탭해서 카운트</span>
-        </button>
-      </div>
-
       <div class="sq-panel" id="sqSensor">
         <div class="meter-track"><i id="sqGaugeFill"></i><b class="meter-mark"></b></div>
         <div class="meter-row"><span>움직임 세기</span><b id="sqGaugeVal">0.0</b></div>
@@ -682,19 +697,6 @@
           <button type="button" class="chip" data-sqsens="normal">보통</button>
           <button type="button" class="chip" data-sqsens="strong">강하게</button>
         </div>
-      </div>
-
-      <div class="sq-panel" id="sqTempo">
-        <div class="beats" id="sqBeats"><i></i><i></i><i></i><i></i></div>
-        <button type="button" class="btn primary wide" id="sqTempoBtn">박자 시작</button>
-        <div class="field-label">박자 간격</div>
-        <div class="chips" id="sqTempoChips">
-          <button type="button" class="chip" data-sqsec="2">2초</button>
-          <button type="button" class="chip" data-sqsec="2.5">2.5초</button>
-          <button type="button" class="chip" data-sqsec="3">3초</button>
-          <button type="button" class="chip" data-sqsec="4">4초</button>
-        </div>
-        <p class="hint">비프음에 맞춰 스쿼트하면 1회씩 자동으로 올라갑니다.</p>
       </div>
 
       <div class="sq-quick">
@@ -715,7 +717,7 @@
       </div>
     </section>
 
-    <section class="card" id="stairCard" aria-label="계단 오르기 고도계">
+    <section class="card" id="stairCard" style="--emoji:'🪜'" aria-label="계단 오르기 고도계">
       <div class="sq-head">
         <div>
           <div class="tcard-title"><span class="dot" aria-hidden="true"></span>계단 오르기</div>
@@ -767,7 +769,7 @@
       </div>
     </section>
 
-    <section class="tcard card" id="timerCard" aria-label="Wall Sit 타이머">
+    <section class="tcard card" id="timerCard" style="--emoji:'⏱️'" aria-label="Wall Sit 타이머">
       <div class="tcard-head">
         <div>
           <div class="tcard-title"><span class="dot" aria-hidden="true"></span>Wall Sit 타이머</div>
@@ -829,7 +831,13 @@
       </div>
       <div class="cal-dow" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
       <div class="cal-grid" id="calGrid"></div>
-      <div class="cal-legend" aria-hidden="true"><span>적음</span><i class="l1"></i><i class="l2"></i><i class="l3"></i><span>완료</span></div>
+      <div class="cal-legend" aria-label="달성률 색상 범례">
+        <span class="lg c0" title="기록 없음 · 0%"><i></i>0%</span>
+        <span class="lg c25" title="1~49% 달성"><i></i>25%</span>
+        <span class="lg c50" title="50~74% 달성"><i></i>50%</span>
+        <span class="lg c75" title="75~99% 달성"><i></i>75%</span>
+        <span class="lg c100" title="전체 달성 · 100%"><i></i>100%</span>
+      </div>
       <div class="day-detail" id="dayDetail"></div>
     </section>
     <div id="storageWarn"></div>
@@ -910,9 +918,7 @@
       sq: {
         targetReps: 30,
         restSec: 60,
-        tempoSec: 2.5,
         sens: "normal",
-        mode: "sensor",
         curDate: "",
         curRep: 0
       },
@@ -931,6 +937,7 @@
   }
 
   var storageOk = true;
+  var legacyCleanup = false;
 
   function normEx(e){
     return {
@@ -947,10 +954,10 @@
     s.targetReps = clamp(parseInt(s.targetReps, 10) || 30, 10, 100);
     var rs = parseInt(s.restSec, 10);
     s.restSec = [0, 30, 60, 90].indexOf(rs) >= 0 ? rs : 60;
-    var tp = parseFloat(s.tempoSec);
-    s.tempoSec = [2, 2.5, 3, 4].indexOf(tp) >= 0 ? tp : 2.5;
     s.sens = ["weak", "normal", "strong"].indexOf(s.sens) >= 0 ? s.sens : "normal";
-    s.mode = ["sensor", "tempo", "manual"].indexOf(s.mode) >= 0 ? s.mode : "sensor";
+    /* v1.1: 박자 자동·수동 탭 모드 삭제 — 예전 데이터에 남은 키 정리 */
+    delete s.tempoSec;
+    delete s.mode;
     if (s.curDate !== today){ s.curDate = today; s.curRep = 0; }
     s.curRep = clamp(parseInt(s.curRep, 10) || 0, 0, 10000);
     return s;
@@ -987,6 +994,7 @@
       s.set.timer = clamp(parseInt(s.set.timer, 10) || 60, 5, 600);
       s.set.theme = (s.set.theme === "light") ? "light" : "dark";
       s.sq = normSq(p.sq, ymd(new Date()));
+      if(p.sq && typeof p.sq === "object" && (("mode" in p.sq) || ("tempoSec" in p.sq))) legacyCleanup = true;
       s.st = normStairs(p.st, ymd(new Date()));
       /* 예전 버전(시간대 체크) 데이터에서 한 번만 계단 운동을 추가 */
       if(p.sq === undefined && p.st === undefined){
@@ -1137,6 +1145,25 @@
     $("heroStairM").textContent = (Math.round(state.st.m * 10) / 10);
   }
 
+  /* 운동 이름·id 키워드 → 배경 이모지 (기본값 🏅) */
+  function exEmoji(name, id){
+    var s = String(name || "") + " " + String(id || "");
+    if(/스쿼트|squat/i.test(s)) return "🦵";
+    if(/계단|stair|climb/i.test(s)) return "🪜";
+    if(/wall\s*sit|월\s*싯|벽\s*짚|벽싯/i.test(s)) return "🧱";
+    if(/아령|덤벨|dumbbell|kettle/i.test(s)) return "💪";
+    if(/플랭크|plank|버티기/i.test(s)) return "🧘";
+    if(/푸시\s*업|푸쉬\s*업|push\s*up|pushup/i.test(s)) return "🤸";
+    if(/걷기|러닝|달리기|조깅|산책|run|jog|walk/i.test(s)) return "🏃";
+    if(/자전거|사이클|실내\s*바이크|bike|cycle/i.test(s)) return "🚴";
+    if(/요가|yoga|스트레칭|stretch/i.test(s)) return "🤾";
+    if(/윗몸|싯업|크런치|복근|sit\s*up|situp|crunch|core/i.test(s)) return "🧎";
+    if(/버피|burpee|점프|jump/i.test(s)) return "🤸";
+    if(/수영|swim/i.test(s)) return "🏊";
+    if(/줄넘기|rope/i.test(s)) return "🪢";
+    return "🏅";
+  }
+
   function exToolLink(e){
     var id = String(e.id || "");
     var nm = String(e.name || "");
@@ -1158,7 +1185,7 @@
         chips += '<button class="chip' + (on ? " on" : "") + '" data-act="set" data-i="' + j + '" aria-pressed="' + (on ? "true" : "false") + '" aria-label="' + esc(e.name) + " " + (j + 1) + '세트 ' + (on ? "완료 취소" : "완료") + '">' +
           (on ? ICON.check : "") + "<span>" + (j + 1) + "세트</span></button>";
       }
-      return '<article class="ex' + (all ? " done" : "") + '" data-id="' + esc(e.id) + '">' +
+      return '<article class="ex' + (all ? " done" : "") + '" data-id="' + esc(e.id) + '" style="--emoji:\'' + exEmoji(e.name, e.id) + '\'">' +
         '<div class="ex-head">' +
           '<div class="badge-num" aria-hidden="true">' + (all ? "✓" : pad(idx + 1)) + '</div>' +
           '<div class="ex-title"><div class="ex-name">' + esc(e.name) + '</div><div class="ex-meta">' + esc(e.target || "목표 자유") + " · " + e.sets + '세트</div></div>' +
@@ -1210,6 +1237,16 @@
     b.innerHTML = all ? ICON.check + "전체 취소" : "전체 완료";
   }
 
+  /* 달성률 구간: none(0%) / p25(1~49%) / p50(50~74%) / p75(75~99%) / full(100%) */
+  function ratioBand(st){
+    if(!st || !st.exists || !st.totalSets || st.doneSets === 0) return "none";
+    if(st.complete) return "full";
+    var r = st.doneSets / st.totalSets;
+    if(r >= 0.75) return "p75";
+    if(r >= 0.5) return "p50";
+    return "p25";
+  }
+
   function renderHistory(){
     var s = streakCount();
     var a = allStats();
@@ -1226,9 +1263,8 @@
       var st = dayStat(key);
       var ratio = st.totalSets ? st.doneSets / st.totalSets : 0;
       var cls = "wtile";
-      if(ratio >= 1) cls += " full";
-      else if(ratio >= 0.5) cls += " mid";
-      else if(ratio > 0) cls += " low";
+      var band = ratioBand(st);
+      if(band !== "none") cls += " " + band;
       if(key === currentDay) cls += " today";
       var wd = ["일","월","화","수","목","금","토"][d.getDay()];
       week.push('<div class="' + cls + '" title="' + key + ' ' + st.done + "/" + st.total + ' 완료"><span class="wday">' + wd + '</span><b>' + d.getDate() + '</b></div>');
@@ -1251,13 +1287,11 @@
       var future = key > currentDay;
       var cls = "cal-cell";
       if(future) cls += " future";
-      else if(!st.exists || st.doneSets === 0) cls += " none";
-      else if(st.complete) cls += " full";
-      else if(st.doneSets / st.totalSets >= 0.5) cls += " mid";
-      else cls += " low";
+      else cls += " " + ratioBand(st);
       if(key === currentDay) cls += " today";
       if(key === selectedDay) cls += " sel";
-      html += '<button class="' + cls + '" data-day="' + key + '"' + (future ? " disabled" : "") + ' aria-label="' + key + ' ' + st.done + "개 완료 " + (st.complete ? "전체 달성" : st.doneSets + "세트") + '">' + d + '</button>';
+      var pct = st.totalSets ? Math.round(st.doneSets / st.totalSets * 100) : 0;
+      html += '<button class="' + cls + '" data-day="' + key + '"' + (future ? " disabled" : "") + ' aria-label="' + key + " " + st.done + "개 완료 " + pct + "퍼센트" + (st.complete ? " 전체 달성" : "") + '">' + d + '</button>';
     }
     $("calGrid").innerHTML = html;
     renderDayDetail();
@@ -1460,11 +1494,6 @@
   });
 
   /* ---------------- squat counter events ---------------- */
-  $("sqPlus").addEventListener("click", function(){
-    ensureAudio();
-    haptic(25);
-    sqAddRep(1);
-  });
   $("sqMinus").addEventListener("click", sqMinusRep);
   $("sqReset").addEventListener("click", sqResetCurSet);
   $("sqFinish").addEventListener("click", function(){ sqCompleteSet(state.sq.curRep, false); });
@@ -1474,10 +1503,6 @@
       sqAddRep(parseInt(b.getAttribute("data-sqadd"), 10) || 1);
     });
   });
-  $("sqModeSeg").addEventListener("click", function(ev){
-    var b = ev.target.closest("[data-sqmode]");
-    if(b) setSqMode(b.getAttribute("data-sqmode"));
-  });
   $("sqSensorBtn").addEventListener("click", sqToggleSensor);
   $("sqSensChips").addEventListener("click", function(ev){
     var b = ev.target.closest("[data-sqsens]");
@@ -1485,19 +1510,6 @@
     state.sq.sens = b.getAttribute("data-sqsens");
     save(); renderSq();
     if(sqSensor.on) sqPaintGauge(sqSensor.sig);
-  });
-  $("sqTempoBtn").addEventListener("click", function(){
-    ensureAudio();
-    if(sqTempo.on){ sqPauseTempo(); }
-    else if(sqTempo.started){ sqTempo.on = true; sqTempo.next = Date.now() + Math.round(state.sq.tempoSec * 1000); sqTempoButton(); sqScheduleTempo(); }
-    else{ sqStartTempo(); }
-  });
-  $("sqTempoChips").addEventListener("click", function(ev){
-    var b = ev.target.closest("[data-sqsec]");
-    if(!b) return;
-    state.sq.tempoSec = parseFloat(b.getAttribute("data-sqsec"));
-    save(); renderSq();
-    if(sqTempo.on){ sqTempo.next = Date.now() + Math.round(state.sq.tempoSec * 1000); sqScheduleTempo(); }
   });
   $("sqRestSkip").addEventListener("click", function(){ endSqRest(false); });
   $("sqRestAdd").addEventListener("click", function(){
@@ -1590,7 +1602,6 @@
   var SQ_TH = { weak: 2.6, normal: 1.7, strong: 1.1 };
   var SQ_SENS_NAME = { weak: "약하게", normal: "보통", strong: "강하게" };
   var sqSensor = { on:false, smooth:9.81, slow:9.81, sig:0, down:false, downAt:0, lastCount:0, raw:0, valid:0, hits:0, watch:null };
-  var sqTempo = { on:false, started:false, timer:null, next:0, beat:0 };
   var sqRest = { on:false, endAt:0, total:0, iv:null };
   var sqResumeMode = null;
   var sqWakeLock = null;
@@ -1706,8 +1717,7 @@
     d.rp[e.id] = (d.rp[e.id] || 0) + rep;
     d.u = Date.now();
     state.sq.curRep = 0;
-    if(state.sq.mode === "sensor" && sqSensor.on) sqResumeMode = "sensor";
-    if(state.sq.mode === "tempo" && sqTempo.on) sqResumeMode = "tempo";
+    if(sqSensor.on) sqResumeMode = "sensor";
     save();
     stopSqAuto();
     syncCard(e.id);
@@ -1757,68 +1767,6 @@
       toast("휴식 끝! 다음 세트 시작");
     }
     sqResumeAuto();
-  }
-
-  function sqTempoButton(){
-    var b = $("sqTempoBtn");
-    if(!b) return;
-    b.textContent = sqTempo.on ? "박자 일시정지" : (sqTempo.started ? "계속하기" : "박자 시작");
-    b.classList.toggle("danger-ghost", sqTempo.on);
-  }
-
-  function sqStartTempo(){
-    ensureAudio();
-    sqTempo.on = true;
-    sqTempo.started = true;
-    sqTempo.beat = 0;
-    sqTempo.next = Date.now() + Math.round(state.sq.tempoSec * 1000);
-    sqTempoButton();
-    sqScheduleTempo();
-  }
-
-  function sqScheduleTempo(){
-    if(!sqTempo.on) return;
-    var delay = Math.max(0, sqTempo.next - Date.now());
-    if(sqTempo.timer) clearTimeout(sqTempo.timer);
-    sqTempo.timer = setTimeout(sqTickTempo, delay);
-  }
-
-  function sqTickTempo(){
-    if(!sqTempo.on) return;
-    var iv = Math.round(state.sq.tempoSec * 1000);
-    sqTempo.beat++;
-    sqTickSound();
-    sqBeatUI();
-    sqAddRep(1);
-    sqTempo.next += iv;
-    if(sqTempo.next < Date.now() + 40) sqTempo.next = Date.now() + iv;
-    sqScheduleTempo();
-  }
-
-  function sqPauseTempo(){
-    if(!sqTempo.on) return;
-    sqTempo.on = false;
-    if(sqTempo.timer){ clearTimeout(sqTempo.timer); sqTempo.timer = null; }
-    sqTempoButton();
-    toast("박자를 잠시 멈췄어요");
-  }
-
-  function sqStopTempo(){
-    sqTempo.on = false;
-    sqTempo.started = false;
-    if(sqTempo.timer){ clearTimeout(sqTempo.timer); sqTempo.timer = null; }
-    sqTempoButton();
-  }
-
-  function sqBeatUI(){
-    var box = $("sqBeats");
-    if(!box) return;
-    var dots = box.children;
-    if(!dots.length) return;
-    var idx = (sqTempo.beat - 1) % dots.length;
-    var el = dots[(idx + dots.length) % dots.length];
-    el.classList.add("hit");
-    setTimeout(function(){ el.classList.remove("hit"); }, 160);
   }
 
   function sqSensorMsg(text, warn){
@@ -1900,7 +1848,7 @@
       if(!sqSensor.on) return;
       if(sqSensor.valid === 0){
         sqStopSensor();
-        sqSensorMsg("이 환경에서는 모션 센서가 차단되어 있어요. 박자 자동이나 수동 탭 모드를 사용해 주세요.", true);
+        sqSensorMsg("이 환경에서는 모션 센서가 차단되어 있어요. 브라우저 설정에서 모션 센서 권한을 허용해 주세요.", true);
       }else{
         sqSensorMsg("좋아요, 감지 중이에요. 폰을 주머니에 넣어도 됩니다.", false);
       }
@@ -1940,12 +1888,12 @@
     }
     ensureAudio();
     if(!window.DeviceMotionEvent){
-      sqSensorMsg("이 브라우저는 모션 센서를 지원하지 않아요. 박자 자동이나 수동 탭을 사용해 주세요.", true);
+      sqSensorMsg("이 브라우저에서는 모션 센서를 쓸 수 없어요. 브라우저 설정에서 모션 센서 권한을 허용해 주세요.", true);
       return;
     }
     sqMotionPermission().then(function(ok){
       if(!ok){
-        sqSensorMsg("모션 센서 권한이 필요해요. 브라우저 설정에서 허용하거나 다른 모드를 사용해 주세요.", true);
+        sqSensorMsg("모션 센서 권한이 필요해요. 브라우저 설정에서 모션 센서 권한을 허용해 주세요.", true);
         return;
       }
       sqStartSensor();
@@ -1954,7 +1902,6 @@
 
   function stopSqAuto(){
     if(sqSensor.on) sqStopSensor();
-    if(sqTempo.on || sqTempo.started) sqStopTempo();
   }
 
   function sqResumeAuto(){
@@ -1962,32 +1909,9 @@
     sqResumeMode = null;
     if(!m) return;
     if(document.hidden){ sqResumeMode = m; return; }
-    if(state.sq.mode !== m) return;
-    if(m === "sensor") sqStartSensor();
-    else if(m === "tempo") sqStartTempo();
+    sqStartSensor();
   }
 
-  function setSqMode(m){
-    if(state.sq.mode === m) return;
-    stopSqAuto();
-    sqResumeMode = null;
-    state.sq.mode = m;
-    save();
-    renderSqMode();
-    ensureAudio();
-  }
-
-  function renderSqMode(){
-    var m = state.sq.mode;
-    Array.prototype.forEach.call($("sqModeSeg").querySelectorAll("[data-sqmode]"), function(b){
-      var on = b.getAttribute("data-sqmode") === m;
-      b.classList.toggle("on", on);
-      b.setAttribute("aria-selected", on ? "true" : "false");
-    });
-    $("sqManual").hidden = (m !== "manual");
-    $("sqSensor").hidden = (m !== "sensor");
-    $("sqTempo").hidden = (m !== "tempo");
-  }
 
   function renderSq(){
     if(!$("sqCard")) return;
@@ -2017,11 +1941,6 @@
     Array.prototype.forEach.call($("sqSensChips").querySelectorAll("[data-sqsens]"), function(b){
       b.classList.toggle("on", b.getAttribute("data-sqsens") === state.sq.sens);
     });
-    Array.prototype.forEach.call($("sqTempoChips").querySelectorAll("[data-sqsec]"), function(b){
-      b.classList.toggle("on", parseFloat(b.getAttribute("data-sqsec")) === state.sq.tempoSec);
-    });
-    renderSqMode();
-    sqTempoButton();
   }
 
   /* ================= 계단 오르기 고도계 ================= */
@@ -2398,7 +2317,7 @@
           '<button class="list-btn danger" id="btnResetAll">' + ICON.trash + "모든 기록 삭제</button>" +
           '<p class="hint">모든 기록은 이 브라우저(localStorage)에만 저장됩니다. 서버로 보내지 않으며, 백업 파일은 다른 기기·브라우저로 옮길 수 있어요.</p>' +
         "</div>" +
-        '<div class="ver-foot">버전 <b>v1.0</b> (2026-12-01)</div>' +
+        '<div class="ver-foot">버전 <b>v1.1</b> (2026-12-02)</div>' +
       "</div>";
     openSheet(html, "settings");
 
@@ -2581,7 +2500,6 @@
     document.addEventListener("visibilitychange", function(){
       if(document.hidden){
         if(sqSensor.on){ sqStopSensor(); sqResumeMode = "sensor"; }
-        if(sqTempo.on){ sqPauseTempo(); if(!sqResumeMode) sqResumeMode = "tempo"; }
       }else{
         tick();
         if(sqResumeMode) sqResumeAuto();
@@ -2595,6 +2513,8 @@
       state.st.m = Math.max(state.st.m, state.days[currentDay].st.m);
     }
     renderAll();
+    /* v1.1에서 없앤 스쿼트 모드 키가 저장소에 남아 있으면 한 번 정리해 쓴다 */
+    if(legacyCleanup) save();
     setInterval(tick, 1000);
   }
 
