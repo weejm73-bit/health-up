@@ -955,7 +955,7 @@
     var rs = parseInt(s.restSec, 10);
     s.restSec = [0, 30, 60, 90].indexOf(rs) >= 0 ? rs : 60;
     s.sens = ["weak", "normal", "strong"].indexOf(s.sens) >= 0 ? s.sens : "normal";
-    /* v1.1: 박자 자동·수동 탭 모드 삭제 — 예전 데이터에 남은 키 정리 */
+    /* v1.1: 없어진 카운트 모드 관련 예전 설정 키 정리 */
     delete s.tempoSec;
     delete s.mode;
     if (s.curDate !== today){ s.curDate = today; s.curRep = 0; }
