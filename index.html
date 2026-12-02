@@ -639,7 +639,7 @@
       </div>
       <div>
         <h1>건강UP</h1>
-        <p><span class="today-txt" id="todayLabel">오늘</span><span class="ver-chip" title="앱 버전 v1.3 (2026-12-02)">v1.3</span></p>
+        <p><span class="today-txt" id="todayLabel">오늘</span><span class="ver-chip" title="앱 버전 v1.4 (2026-12-02)">v1.4</span></p>
       </div>
     </div>
     <div class="top-actions">
@@ -1031,6 +1031,104 @@
   }
   function todayKey(){ return ymd(new Date()); }
 
+  /* ------------------------------------------------------------------
+     v1.4 · 알림용 오늘 진도율 동기화
+     개인정보 없이 오늘의 진행 수치만 Firebase Realtime Database에 PUT.
+     실패해도 앱 동작에는 영향이 없다.
+     ------------------------------------------------------------------ */
+  var SYNC_URL = "https://health-up-21148-default-rtdb.firebaseio.com/healthup/today.json";
+  var syncReady = false;      /* 최초 로드 중에는 보내지 않음(다른 기기의 오늘 기록 보호) */
+  var syncTimer = null;
+  var syncPending = false;
+  var syncLastKey = "";
+  var syncRetry = 0;
+  var syncState = "on";       /* on · wait */
+
+  function syncStateText(){
+    return (syncState === "on")
+      ? "알림용 진도율 동기화: <b>활성화</b>"
+      : "알림용 진도율 동기화: 전송 대기(자동 재시도)";
+  }
+
+  function syncPaint(){
+    var el = document.getElementById("syncHint");
+    if(el) el.innerHTML = syncStateText();
+  }
+
+  function syncPayload(){
+    var st = dayStat(currentDay);
+    var totalSets = st.totalSets || 0;
+    var doneSets = st.doneSets || 0;
+    return {
+      date: currentDay,
+      done: st.done || 0,
+      total: st.total || 0,
+      doneSets: doneSets,
+      totalSets: totalSets,
+      pct: totalSets > 0 ? Math.round(doneSets / totalSets * 100) : 0,
+      squatReps: sqTotalReps(),
+      stairM: Math.round((state.st && state.st.m ? state.st.m : 0) * 10) / 10,
+      updatedAt: new Date().toISOString()
+    };
+  }
+
+  function syncSend(){
+    if(!syncReady) return;
+    if(syncTimer){ clearTimeout(syncTimer); syncTimer = null; }
+    if(!syncPending) return;
+    syncPending = false;
+    var p, body, key;
+    try{
+      p = syncPayload();
+      body = JSON.stringify(p);
+      key = [p.date, p.done, p.total, p.doneSets, p.totalSets, p.pct, p.squatReps, p.stairM].join("|");
+    }catch(err){ return; }
+    if(key === syncLastKey) return;   /* 수치가 그대로면 다시 보내지 않는다 */
+    syncLastKey = key;
+    try{
+      fetch(SYNC_URL, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: body,
+        cache: "no-store",
+        keepalive: true
+      }).then(function(res){
+        if(res && res.ok){
+          syncState = "on"; syncRetry = 0; syncPaint();
+        }else{
+          syncState = "wait"; syncPaint();
+          syncScheduleRetry();
+        }
+      }).catch(function(){
+        syncState = "wait"; syncPaint();
+        syncScheduleRetry();
+      });
+    }catch(err){
+      syncState = "wait"; syncPaint();
+    }
+  }
+
+  function syncScheduleRetry(){
+    if(syncRetry >= 2) return;   /* 오프라인 등에서 무한 재시도하지 않음 */
+    syncRetry++;
+    if(syncTimer) clearTimeout(syncTimer);
+    syncTimer = setTimeout(function(){ syncTimer = null; syncPending = true; syncSend(); }, 15000);
+  }
+
+  function syncQueue(){
+    if(!syncReady) return;
+    syncPending = true;
+    if(syncTimer) clearTimeout(syncTimer);
+    syncTimer = setTimeout(function(){ syncTimer = null; syncSend(); }, 600);
+  }
+
+  document.addEventListener("visibilitychange", function(){
+    if(document.hidden && syncPending) syncSend();
+  });
+  window.addEventListener("pagehide", function(){
+    if(syncPending) syncSend();
+  });
+
   function save(){
     if(!storageOk) return;
     try{
@@ -1039,6 +1137,7 @@
       storageOk = false;
       renderStorageWarn();
     }
+    syncQueue();
   }
 
   function ensureDay(key){
@@ -2350,9 +2449,10 @@
           '<button class="list-btn" id="btnImport">' + ICON.upload + "백업 파일에서 복원<small>덮어쓰기</small></button>" +
           '<button class="list-btn" id="btnResetToday">' + ICON.reset + "오늘 체크만 초기화</button>" +
           '<button class="list-btn danger" id="btnResetAll">' + ICON.trash + "모든 기록 삭제</button>" +
-          '<p class="hint">모든 기록은 이 브라우저(localStorage)에만 저장됩니다. 서버로 보내지 않으며, 백업 파일은 다른 기기·브라우저로 옮길 수 있어요.</p>' +
+          '<p class="hint">모든 기록은 이 브라우저(localStorage)에 저장됩니다. 백업 파일은 다른 기기·브라우저로 옮길 수 있어요.</p>' +
+          '<p class="hint" id="syncHint">' + syncStateText() + '</p>' +
         "</div>" +
-        '<div class="ver-foot">버전 <b>v1.3</b> (2026-12-02)</div>' +
+        '<div class="ver-foot">버전 <b>v1.4</b> (2026-12-02)</div>' +
       "</div>";
     openSheet(html, "settings");
 
@@ -2550,6 +2650,8 @@
     renderAll();
     /* v1.1에서 없앤 스쿼트 모드 키가 저장소에 남아 있으면 한 번 정리해 쓴다 */
     if(legacyCleanup) save();
+    /* 첫 화면 그리기가 끝난 뒤부터 사용자 변경을 동기화한다 */
+    syncReady = true;
     setInterval(tick, 1000);
   }
 
