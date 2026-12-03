@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="건강UP">
 <meta name="description" content="스쿼트 자동 카운트, 계단 오르기 고도 측정, Wall Sit·아령 세트 체크를 한 화면에서 관리하는 오프라인 운동 트래커">
-<title>건강UP v1.9 (2026-12-03) · 스쿼트·계단 세트 체크</title>
+<title>건강UP v2.0 (2026-12-03) · 화면 꺼짐 방지·타이머 보정</title>
 <style>
   :root{
     --bg:#08090B;
@@ -715,6 +715,23 @@
   }
 
   /* ---------------- toast / confirm ---------------- */
+  /* v2.0: 화면 자동 꺼짐 방지가 켜져 있을 때만 보이는 작은 배지 */
+  .wake-pill{
+    position:fixed; left:50%; bottom:calc(66px + var(--safe-b)); transform:translateX(-50%);
+    z-index:46; display:none; align-items:center; gap:6px;
+    padding:5px 11px; border-radius:999px;
+    background:rgba(26,32,15,.92); color:#EDFFC0; border:1px solid rgba(205,255,69,.30);
+    font-size:11px; font-weight:800; letter-spacing:.01em; white-space:nowrap;
+    box-shadow:0 6px 18px rgba(0,0,0,.42); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    transition:opacity .18s;
+  }
+  /* 토스트가 뜰 때는 배지가 겹치지 않게 잠시 비킨다 */
+  body.toasting .wake-pill{ opacity:0; }
+  .wake-pill.on{ display:inline-flex; }
+  .wake-pill i{ width:7px; height:7px; border-radius:50%; background:#CDFF45; box-shadow:0 0 0 3px rgba(205,255,69,.18); }
+  html[data-theme="light"] .wake-pill{ background:rgba(255,255,255,.95); color:#26340B; border-color:rgba(38,52,11,.16); box-shadow:0 6px 16px rgba(20,30,5,.14); }
+  html[data-theme="light"] .wake-pill i{ background:#7BA800; box-shadow:0 0 0 3px rgba(123,168,0,.16); }
+
   .toast{
     position:fixed; left:50%; bottom:calc(88px + var(--safe-b)); transform:translate(-50%, 14px);
     z-index:90; max-width:min(360px, calc(100vw - 40px));
@@ -761,7 +778,7 @@
       </div>
       <div>
         <h1>건강UP</h1>
-        <p><span class="today-txt" id="todayLabel">오늘</span><span class="ver-chip" title="앱 버전 v1.9 (2026-12-03)">v1.9</span></p>
+        <p><span class="today-txt" id="todayLabel">오늘</span><span class="ver-chip" title="앱 버전 v2.0 (2026-12-03)">v2.0</span></p>
       </div>
     </div>
     <div class="top-actions">
@@ -988,6 +1005,7 @@
   <div class="grab"></div>
   <div id="sheetInner"></div>
 </section>
+<div class="wake-pill" id="wakePill" role="status" aria-live="polite"><i aria-hidden="true"></i>화면 켜짐 유지</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="fileInput" accept="application/json,.json" hidden>
 
@@ -1685,7 +1703,18 @@
   });
 
   /* ---------------- timer ---------------- */
-  var timer = { total: state.set.timer, remaining: state.set.timer, running: false, endAt: 0, iv: null };
+  /* v2.0: performance.now가 아니라 벽시계(Date.now) 기준. 일시정지까지 누적한 elapsedMs + 이번 구간 경과로 남은 시간을 구해,
+     다른 앱에 다녀온 사이 흐른 시간도 복귀 즉시 반영한다 */
+  var timer = { total: state.set.timer, remaining: state.set.timer, running: false, elapsedMs: 0, startedAt: 0, iv: null };
+
+  function timerElapsedMs(){
+    return timer.elapsedMs + (timer.running ? Math.max(0, Date.now() - timer.startedAt) : 0);
+  }
+
+  function timerCalcRemaining(){
+    timer.remaining = Math.max(0, (timer.total * 1000 - timerElapsedMs()) / 1000);
+    return timer.remaining;
+  }
 
   function timerDisplay(rem){
     var s = Math.max(0, Math.ceil(rem));
@@ -1724,6 +1753,7 @@
     sec = clamp(sec, 5, 600);
     stopTimerInterval();
     timer.running = false;
+    timer.elapsedMs = 0;
     timer.total = sec;
     timer.remaining = sec;
     state.set.timer = sec;
@@ -1731,6 +1761,7 @@
     renderPresets();
     renderTimerBadge();
     updateTimer();
+    wakeSync();
     toast("타이머 " + (sec < 60 ? sec + "초" : (sec / 60) + "분") + "로 설정");
   }
 
@@ -1740,21 +1771,25 @@
 
   $("btnTimerStart").addEventListener("click", function(){
     if(timer.running){ pauseTimer(); return; }
-    if(timer.remaining <= 0.05){ timer.remaining = timer.total; }
+    if(timer.remaining <= 0.05){ timer.elapsedMs = 0; timer.remaining = timer.total; }
     ensureAudio();
     timer.running = true;
-    timer.endAt = performance.now() + timer.remaining * 1000;
+    timer.startedAt = Date.now();
+    timerCalcRemaining();
     stopTimerInterval();
     timer.iv = setInterval(timerTick, 100);
     updateTimer();
+    wakeSync();
     haptic(12);
   });
 
   $("btnTimerReset").addEventListener("click", function(){
     stopTimerInterval();
     timer.running = false;
+    timer.elapsedMs = 0;
     timer.remaining = timer.total;
     updateTimer();
+    wakeSync();
     haptic(8);
   });
 
@@ -1787,14 +1822,26 @@
   });
 
   function pauseTimer(){
-    timer.remaining = Math.max(0, (timer.endAt - performance.now()) / 1000);
+    if(!timer.running){ stopTimerInterval(); return; }
+    timer.elapsedMs = Math.min(timer.total * 1000, timerElapsedMs());
     timer.running = false;
+    timer.remaining = Math.max(0, (timer.total * 1000 - timer.elapsedMs) / 1000);
     stopTimerInterval();
     updateTimer();
+    wakeSync();
   }
 
   function timerTick(){
-    timer.remaining = Math.max(0, (timer.endAt - performance.now()) / 1000);
+    if(!timer.running) return;
+    timerCalcRemaining();
+    if(timer.remaining <= 0){ finishTimer(); return; }
+    updateTimer();
+  }
+
+  /* v2.0: 다른 앱에 다녀오거나 화면이 다시 보일 때 실제 흐른 시간으로 즉시 다시 계산 */
+  function timerResync(){
+    if(!timer.running) return;
+    timerCalcRemaining();
     if(timer.remaining <= 0){ finishTimer(); return; }
     updateTimer();
   }
@@ -1802,8 +1849,10 @@
   function finishTimer(){
     stopTimerInterval();
     timer.running = false;
+    timer.elapsedMs = timer.total * 1000;
     timer.remaining = 0;
     updateTimer();
+    wakeSync();
     $("timerCard").classList.add("flash");
     setTimeout(function(){ $("timerCard").classList.remove("flash"); }, 1000);
     beep();
@@ -1833,13 +1882,90 @@
     toast("⏱ 타이머 완료 · " + e.name + " " + (idx + 1) + "세트 체크");
   }
 
+  /* ================= v2.0 화면 자동 꺼짐 방지 (Screen Wake Lock) =================
+     스쿼트 센서 · 계단 오르기 측정 · Wall Sit 타이머 중 하나라도 활성 상태면 화면을 켜 둔다.
+     지원하지 않는 브라우저·권한 거절·예외는 조용히 넘어가고 기능은 그대로 동작한다. */
+  var wakeLock = null;
+  var wakePending = false;
+
+  function wakeSupported(){
+    return !!(navigator.wakeLock && typeof navigator.wakeLock.request === "function");
+  }
+
+  function wakeNeeded(){
+    if(sqSensor && sqSensor.on) return true;
+    if(state && state.st && state.st.measuring) return true;
+    if(timer && timer.running) return true;
+    return false;
+  }
+
+  function wakeBadge(on){
+    var el = $("wakePill");
+    if(!el) return;
+    el.classList.toggle("on", !!on);
+  }
+
+  function wakeRelease(){
+    var l = wakeLock;
+    wakeLock = null;
+    wakePending = false;
+    wakeBadge(false);
+    if(l && typeof l.release === "function"){
+      try{
+        var p = l.release();
+        if(p && typeof p.catch === "function") p.catch(function(){});
+      }catch(err){}
+    }
+  }
+
+  function wakeSync(){
+    if(!wakeNeeded()){ wakeRelease(); return; }
+    if(!wakeSupported()){ wakeBadge(false); return; }
+    if(wakeLock){ wakeBadge(true); return; }
+    if(wakePending) return;
+    if(document.visibilityState === "hidden") return;   /* 숨겨진 화면에서는 요청이 거절되므로 다시 보일 때 재획득한다 */
+    var req;
+    try{ req = navigator.wakeLock.request("screen"); }catch(err){ return; }
+    if(!req || typeof req.then !== "function") return;
+    wakePending = true;
+    req.then(function(lock){
+      wakePending = false;
+      wakeLock = lock || null;
+      if(lock && typeof lock.addEventListener === "function"){
+        lock.addEventListener("release", function(){
+          if(wakeLock === lock){
+            wakeLock = null;
+            wakeBadge(false);
+            /* 브라우저가 임의로 해제한 경우(화면 전환 등) — 아직 필요하면 스스로 다시 잡는다 */
+            if(wakeNeeded() && document.visibilityState === "visible") setTimeout(wakeSync, 0);
+          }
+        });
+      }
+      if(!wakeNeeded()){ wakeRelease(); return; }
+      wakeBadge(true);
+    }).catch(function(){
+      wakePending = false;
+      wakeLock = null;
+      wakeBadge(false);
+    });
+  }
+
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "visible"){
+      wakeSync();
+      timerResync();
+    }
+  });
+  window.addEventListener("focus", function(){ wakeSync(); timerResync(); });
+  window.addEventListener("pageshow", function(){ wakeSync(); timerResync(); });
+  window.addEventListener("pagehide", function(){ wakeRelease(); });
+
   /* ================= 스쿼트 자동 카운터 ================= */
   var SQ_RING_C = 2 * Math.PI * 41;
   var SQ_TH = { weak: 2.6, normal: 1.7, strong: 1.1 };
   var sqSensor = { on:false, smooth:9.81, slow:9.81, sig:0, down:false, downAt:0, lastCount:0, raw:0, valid:0, hits:0, watch:null };
   var sqRest = { on:false, endAt:0, total:0, iv:null };
   var sqResumeMode = null;
-  var sqWakeLock = null;
 
   function squatExercise(){
     var i;
@@ -2064,11 +2190,6 @@
 
   function sqStartSensor(){
     ensureAudio();
-    if(navigator.wakeLock && navigator.wakeLock.request){
-      try{
-        navigator.wakeLock.request("screen").then(function(l){ sqWakeLock = l; }).catch(function(){});
-      }catch(err){}
-    }
     sqSensor.on = true;
     sqSensor.raw = 0;
     sqSensor.valid = 0;
@@ -2079,6 +2200,7 @@
     sqSensor.slow = 9.81;
     sqSensor.lastCount = 0;
     sqSensorButtonState(true);
+    wakeSync();
     sqSensorMsg("움직임을 확인하는 중… 2초만 몸을 움직여 보세요.", false);
     window.addEventListener("devicemotion", onSqMotion, false);
     if(sqSensor.watch) clearTimeout(sqSensor.watch);
@@ -2100,8 +2222,7 @@
     sqSensorButtonState(false);
     $("sqGaugeFill").style.width = "0%";
     $("sqGaugeVal").textContent = "0.0";
-    try{ if(sqWakeLock && sqWakeLock.release) sqWakeLock.release(); }catch(err){}
-    sqWakeLock = null;
+    wakeSync();
   }
 
   function sqMotionPermission(){
@@ -2184,7 +2305,6 @@
   var STAIR_STEP_TH = 1.6;        /* 움직임 게이지 기준 동적 가속도(m/s²) */
   var stairWatch = null;
   var stairMotion = null;
-  var stairWakeLock = null;
 
   function stairNow(){ return (window.performance && performance.now) ? performance.now() : Date.now(); }
 
@@ -2353,9 +2473,6 @@
     };
     window.addEventListener("devicemotion", onStairMotion, false);
     stairMotion.iv = setInterval(stairMotionTick, 280);
-    if(navigator.wakeLock && navigator.wakeLock.request){
-      try{ navigator.wakeLock.request("screen").then(function(l){ stairWakeLock = l; }).catch(function(){}); }catch(err){}
-    }
   }
 
   function stairMotionStop(){
@@ -2364,8 +2481,6 @@
       if(stairMotion.iv){ clearInterval(stairMotion.iv); stairMotion.iv = null; }
     }
     window.removeEventListener("devicemotion", onStairMotion, false);
-    try{ if(stairWakeLock && stairWakeLock.release) stairWakeLock.release(); }catch(err){}
-    stairWakeLock = null;
   }
 
   function stairPaintMotion(){
@@ -2444,6 +2559,7 @@
     if(stx) stx.textContent = "대기";
     save();
     renderStairs();
+    wakeSync();
     stairMsg("측정을 멈췄어요. 오늘 계단 " + (Math.round(state.st.m * 10) / 10) + "m · " + stairFloors() + "층", false);
   }
 
@@ -2460,6 +2576,7 @@
     state.st.acc = null;
     state.st.altWarned = false;
     stairMotionStart(gaugeOn);       /* 움직임 게이지(표시용) */
+    wakeSync();
     var card = $("stairCard");
     if(card) card.classList.add("measuring");
     var mm = $("stairMotion");
@@ -2475,6 +2592,7 @@
       stairWatch = null;
       state.st.measuring = false;
       stairMotionStop();
+      wakeSync();
       if(card) card.classList.remove("measuring");
       if(mm) mm.hidden = true;
       save(); renderStairs();
@@ -2735,7 +2853,7 @@
           '<p class="hint">모든 기록은 이 브라우저(localStorage)에 저장됩니다. 백업 파일은 다른 기기·브라우저로 옮길 수 있어요.</p>' +
           '<p class="hint" id="syncHint">' + syncStateText() + '</p>' +
         "</div>" +
-        '<div class="ver-foot">버전 <b>v1.9</b> (2026-12-03)</div>' +
+        '<div class="ver-foot">버전 <b>v2.0</b> (2026-12-03)</div>' +
       "</div>";
     openSheet(html, "settings");
 
@@ -2774,10 +2892,10 @@
     st.addEventListener("change", function(){
       var v = clamp(parseInt(st.value, 10) || 60, 5, 600);
       st.value = v;
-      timer.total = v; timer.remaining = v; timer.running = false; stopTimerInterval();
+      timer.total = v; timer.remaining = v; timer.running = false; timer.elapsedMs = 0; stopTimerInterval();
       state.set.timer = v;
       save();
-      renderPresets(); renderTimerBadge(); updateTimer();
+      renderPresets(); renderTimerBadge(); updateTimer(); wakeSync();
     });
 
     $("btnExport").addEventListener("click", exportData);
@@ -2875,7 +2993,9 @@
       timer.total = state.set.timer;
       timer.remaining = state.set.timer;
       timer.running = false;
+      timer.elapsedMs = 0;
       stopTimerInterval();
+      wakeSync();
       save();
       closeSheet();
       renderAll();
@@ -2892,8 +3012,9 @@
     var el = $("toast");
     el.textContent = msg;
     el.classList.add("show");
+    document.body.classList.add("toasting");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2400);
+    toastTimer = setTimeout(function(){ el.classList.remove("show"); document.body.classList.remove("toasting"); }, 2400);
   }
 
   /* ---------------- tick ---------------- */
