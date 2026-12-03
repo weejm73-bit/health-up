@@ -1,7 +1,7 @@
 {
-  "name": "7780 버스",
-  "short_name": "7780 버스",
-  "description": "피클 미니앱 7780 버스 도착정보 바로가기",
+  "name": "출퇴근",
+  "short_name": "출퇴근",
+  "description": "피클 미니앱 출퇴근(7780 버스 · 2호선) 바로가기",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./",
