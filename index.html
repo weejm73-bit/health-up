@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="건강UP">
 <meta name="description" content="스쿼트 자동 카운트, 계단 오르기 고도 측정, Wall Sit·아령 세트 체크를 한 화면에서 관리하는 오프라인 운동 트래커">
-<title>건강UP v1.8 (2026-12-03) · 스쿼트·계단 세트 체크</title>
+<title>건강UP v1.9 (2026-12-03) · 스쿼트·계단 세트 체크</title>
 <style>
   :root{
     --bg:#08090B;
@@ -761,7 +761,7 @@
       </div>
       <div>
         <h1>건강UP</h1>
-        <p><span class="today-txt" id="todayLabel">오늘</span><span class="ver-chip" title="앱 버전 v1.8 (2026-12-03)">v1.8</span></p>
+        <p><span class="today-txt" id="todayLabel">오늘</span><span class="ver-chip" title="앱 버전 v1.9 (2026-12-03)">v1.9</span></p>
       </div>
     </div>
     <div class="top-actions">
@@ -853,14 +853,14 @@
           <div class="tcard-title"><span class="dot" aria-hidden="true"></span>계단 오르기</div>
           <div class="tcard-sub" id="stairSub">목표 30m · 약 10층</div>
         </div>
-        <div class="tbadge">오늘 <b id="stairTodayM">0</b> m</div>
+        <div class="tbadge"><b id="stairSetsDone">0</b> / <span id="stairSetsTotal">1</span> 세트</div>
       </div>
 
       <div class="sq-prog">
         <div>
-          <div class="eyebrow"><i></i><b>누적 상승</b></div>
-          <div class="prog-line"><b id="stairAscent">0.0</b><span class="unit">m</span></div>
-          <div class="prog-sub"><b id="stairFloors">0</b>층 환산 · 목표까지 <b id="stairLeft">30</b>m</div>
+          <div class="eyebrow"><i></i><b id="stairSetNo">1세트</b> · <span id="stairProgState">진행 중</span></div>
+          <div class="prog-line"><b id="stairAscent">0.0</b><span class="slash" id="stairSlash">/</span><span class="dim" id="stairGoalM">30</span><span class="unit">m</span></div>
+          <div class="prog-sub"><b id="stairFloors">0</b>층 환산 · 오늘 <b id="stairTodayM">0</b>m · 남은 <b id="stairLeft">1</b>세트</div>
         </div>
         <div class="sq-ring-wrap">
           <svg class="sq-ring" viewBox="0 0 92 92" aria-hidden="true">
@@ -1050,6 +1050,7 @@
         targetM: 30,
         date: "",
         m: 0,
+        curM: 0,
         baseAlt: null,
         lastAlt: null,
         alt: null,
@@ -1092,7 +1093,10 @@
     var s = Object.assign({}, base, (st && typeof st === "object") ? st : {});
     s.targetM = clamp(parseInt(s.targetM, 10) || 30, 5, 300);
     s.m = clamp(parseFloat(s.m) || 0, 0, 100000);
-    if (s.date !== today){ s.date = today; s.m = 0; }
+    /* v1.9: 이번 세트 진행 고도. 예전 기록에는 없으므로 오늘 누적에서 한 번만 맞춘다 */
+    if(typeof s.curM === "number" && isFinite(s.curM)) s.curM = clamp(s.curM, 0, 100000);
+    else s.curM = (s.m < s.targetM) ? s.m : 0;
+    if (s.date !== today){ s.date = today; s.m = 0; s.curM = 0; }
     s.measuring = false;
     s.baseAlt = null;
     s.lastAlt = null;
@@ -2204,47 +2208,114 @@
 
   function stairSyncDay(){
     var d = ensureDay(currentDay);
-    d.st = { m: state.st.m };
+    d.st = { m: state.st.m, curM: state.st.curM };
+    d.u = Date.now();
     return d;
   }
 
-  function stairGoalCheck(){
-    var st = state.st;
-    if(st.m < st.targetM) return;
+  /* v1.9: 오늘 계단 오르기에서 완료한 세트 수 */
+  function stairSetsDone(){
     var e = stairsExercise();
-    if(!e) return;
+    if(!e) return 0;
+    var d = state.days[currentDay];
+    if(!d || !d.c || !Array.isArray(d.c[e.id])) return 0;
+    var arr = d.c[e.id], n = 0;
+    for(var i = 0; i < e.sets; i++) if(arr[i] === true) n++;
+    return n;
+  }
+
+  /* v1.9: 목표 도달 시 세트 1개만 체크하고 이번 세트 진행 고도를 0m로 되돌린다.
+     오늘 누적 고도(st.m)는 그대로 두고, 첫 미완료 세트 하나만 체크해
+     같은 값에서 세트가 두 번 올라가지 않게 한다. */
+  function stairCompleteSet(){
+    var st = state.st;
+    var e = stairsExercise();
+    if(!e) return false;
     var d = ensureDay(currentDay);
-    if(d.stDone) return;
     var arr = d.c[e.id] || (d.c[e.id] = []);
     var idx = -1;
     for(var i = 0; i < e.sets; i++){ if(arr[i] !== true){ idx = i; break; } }
+    if(idx < 0){
+      /* 세트 목표를 이미 다 채웠다 — 진행 고도는 목표에서 멈춘다 */
+      st.curM = Math.min(st.curM, st.targetM);
+      save();
+      renderStairs();
+      return false;
+    }
+    arr[idx] = true;
     d.stDone = true;
-    if(idx >= 0){
-      arr[idx] = true;
-      d.u = Date.now();
-      syncCard(e.id);
-      renderHero();
-      renderHistory();
+    d.u = Date.now();
+    st.curM = 0;                       /* 이번 세트 진행 고도 자동 초기화 */
+    d.st = { m: st.m, curM: 0 };
+    save();
+    syncCard(e.id);
+    renderStairs();
+    renderHero();
+    renderHistory();
+    var done = stairSetsDone();
+    if(done >= e.sets){
+      beep();
+      haptic([60, 70, 60, 70, 140]);
+      toast("🎉 계단 " + e.sets + "세트 완료! 오늘 " + (Math.round(st.m * 10) / 10) + "m · " + stairFloors() + "층");
+    }else{
+      haptic(25);
+      toast((idx + 1) + "세트 체크 · 이번 세트 0m부터 다시 · 오늘 " + (Math.round(st.m * 10) / 10) + "m");
+    }
+    return true;
+  }
+
+  /* v1.9: 고도 증가분을 오늘 누적과 이번 세트 진행에 함께 더한다.
+     목표를 한 번에 넘겨도 세트는 1회만 오르고, 넘친 미터는 오늘 누적에만 남는다. */
+  function stairAddMeters(delta){
+    if(!(delta > 0)) return;
+    var st = state.st;
+    var e = stairsExercise();
+    var allDone = !!e && stairSetsDone() >= e.sets;
+    st.m = Math.round((st.m + delta) * 100) / 100;
+    if(allDone) st.curM = Math.min(st.curM, st.targetM);
+    else st.curM = Math.round((st.curM + delta) * 100) / 100;
+    stairSyncDay();
+    if(!allDone && st.curM >= st.targetM){
+      stairCompleteSet();
+      return;
     }
     save();
-    beep();
-    haptic([60, 70, 60, 70, 140]);
-    toast("🎉 계단 " + st.targetM + "m 달성! 오늘 " + st.m + "m · " + stairFloors() + "층");
+    renderStairs();
+    renderHero();
+    renderDayDetail();
   }
 
   function renderStairs(){
     if(!$("stairCard")) return;
     var st = state.st;
-    var m = st.m;
+    var e = stairsExercise();
     var t = st.targetM;
-    var p = t ? clamp(m / t, 0, 1) : 0;
-    $("stairTodayM").textContent = (Math.round(m * 10) / 10);
-    $("stairAscent").textContent = m.toFixed(1);
+    var totalSets = e ? e.sets : 0;
+    var done = stairSetsDone();
+    var allDone = totalSets > 0 && done >= totalSets;
+    var cur = Math.min(st.curM, t);
+    var p = allDone ? 1 : (t ? clamp(cur / t, 0, 1) : 0);
+    $("stairSetsDone").textContent = done;
+    $("stairSetsTotal").textContent = totalSets;
+    $("stairSetNo").textContent = allDone ? "완료" : (totalSets ? Math.min(done + 1, totalSets) + "세트" : "1세트");
+    $("stairProgState").textContent = allDone ? "오늘 누적 상승" : "진행 중";
+    $("stairTodayM").textContent = (Math.round(st.m * 10) / 10);
+    /* 세트를 다 채운 뒤에는 이번 세트 대신 오늘 누적을 크게 보여 준다 */
+    $("stairAscent").textContent = (allDone ? st.m : cur).toFixed(1);
+    $("stairSlash").hidden = allDone;
+    $("stairGoalM").hidden = allDone;
+    $("stairGoalM").textContent = t;
     $("stairFloors").textContent = stairFloors();
-    $("stairLeft").textContent = Math.max(0, Math.ceil(t - m));
+    $("stairLeft").textContent = Math.max(0, totalSets - done);
     $("stairPct").textContent = Math.round(p * 100) + "%";
     $("stairRing").setAttribute("stroke-dashoffset", (SQ_RING_C * (1 - p)).toFixed(1));
-    $("stairSub").textContent = "목표 " + t + "m · 약 " + Math.round(t / STAIR_PER_FLOOR) + "층";
+    if(!e){
+      $("stairSub").textContent = "운동 목록에 계단 오르기를 추가하면 세트가 자동 체크돼요";
+    }else if(allDone){
+      $("stairSub").textContent = "오늘 " + totalSets + "세트 완료! 더 하려면 운동 카드에서 세트를 늘려요";
+    }else{
+      $("stairSub").textContent = "목표 " + t + "m를 채우면 " + (done + 1) + "세트가 자동 체크돼요";
+    }
     $("stairTargetM").textContent = t;
     $("stairAlt").textContent = (typeof st.alt === "number") ? st.alt.toFixed(1) + "m" : "–";
     $("stairAcc").textContent = (typeof st.acc === "number") ? "±" + Math.round(st.acc) + "m" : "–";
@@ -2430,11 +2501,8 @@
     }else{
       var diff = c.altitude - state.st.lastAlt;
       if(diff > STAIR_NOISE){
-        state.st.m = Math.round((state.st.m + diff) * 10) / 10;
         state.st.lastAlt = c.altitude;
-        var d = ensureDay(currentDay);
-        d.st = { m: state.st.m };
-        d.u = Date.now();
+        stairAddMeters(Math.round(diff * 100) / 100);
       }else if(diff < -STAIR_NOISE){
         state.st.lastAlt = c.altitude;
       }
@@ -2444,9 +2512,8 @@
     if(state.st.acc !== null && state.st.acc > 30){
       stairMsg("고도 정확도가 낮아요(±" + Math.round(state.st.acc) + "m). 탁 트인 실외에서 더 정확해요.", false);
     }else{
-      stairMsg("고도 측정 중 · 기준 " + state.st.baseAlt.toFixed(1) + "m에서 " + state.st.m.toFixed(1) + "m 올랐어요.", false);
+      stairMsg("고도 측정 중 · 기준 " + state.st.baseAlt.toFixed(1) + "m에서 오늘 " + state.st.m.toFixed(1) + "m · 이번 세트 " + Math.min(state.st.curM, state.st.targetM).toFixed(1) + "m 올랐어요.", false);
     }
-    stairGoalCheck();
   }
 
   function onStairErr(err){
@@ -2668,7 +2735,7 @@
           '<p class="hint">모든 기록은 이 브라우저(localStorage)에 저장됩니다. 백업 파일은 다른 기기·브라우저로 옮길 수 있어요.</p>' +
           '<p class="hint" id="syncHint">' + syncStateText() + '</p>' +
         "</div>" +
-        '<div class="ver-foot">버전 <b>v1.8</b> (2026-12-03)</div>' +
+        '<div class="ver-foot">버전 <b>v1.9</b> (2026-12-03)</div>' +
       "</div>";
     openSheet(html, "settings");
 
@@ -2723,6 +2790,8 @@
       state.sq.curDate = currentDay;
       state.st.m = 0;
       state.st.date = currentDay;
+      state.st.m = 0;
+      state.st.curM = 0;
       ensureDay(currentDay);
       save();
       closeSheet();
@@ -2839,6 +2908,7 @@
       state.sq.curRep = 0;
       state.st.date = currentDay;
       state.st.m = 0;
+      state.st.curM = 0;
       save();
       renderAll();
       toast("날짜가 바뀌었어요. 오늘 체크를 새로 시작합니다 🌙");
@@ -2861,7 +2931,9 @@
     state.st = normStairs(state.st, currentDay);
     ensureDay(currentDay);
     if(state.days[currentDay] && state.days[currentDay].st && typeof state.days[currentDay].st.m === "number"){
-      state.st.m = Math.max(state.st.m, state.days[currentDay].st.m);
+      var daySt = state.days[currentDay].st;
+      state.st.m = Math.max(state.st.m, daySt.m);
+      if(typeof daySt.curM === "number") state.st.curM = Math.max(state.st.curM, daySt.curM);
     }
     renderAll();
     /* v1.1에서 없앤 스쿼트 모드 키가 저장소에 남아 있으면 한 번 정리해 쓴다 */
