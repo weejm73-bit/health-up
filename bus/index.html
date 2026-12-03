@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>7780 버스</title>
-<meta name="description" content="피클 미니앱 7780 버스 도착정보 바로가기" />
+<title>출퇴근</title>
+<meta name="description" content="출퇴근 · 7780 버스 · 2호선 미니앱 바로가기" />
 <meta name="robots" content="noindex, nofollow" />
 <meta name="theme-color" content="#dc2626" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="7780 버스" />
+<meta name="apple-mobile-web-app-title" content="출퇴근" />
 <link rel="manifest" href="./manifest.json" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
 <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
@@ -20,6 +20,7 @@
     --bg:#0f141c;
     --red:#dc2626;
     --red-hover:#ef4444;
+    --green:#00a84d;
     --text:#f8fafc;
     --muted:#94a3b8;
     --hint:#64748b;
@@ -36,8 +37,8 @@
     text-align:center;
     color:var(--text);
     background:
-      radial-gradient(120% 70% at 50% -12%, rgba(220,38,38,.22) 0%, rgba(220,38,38,0) 58%),
-      radial-gradient(90% 55% at 50% 108%, rgba(220,38,38,.08) 0%, rgba(220,38,38,0) 60%),
+      radial-gradient(120% 70% at 50% -12%, rgba(220,38,38,.20) 0%, rgba(220,38,38,0) 58%),
+      radial-gradient(90% 55% at 50% 108%, rgba(0,168,77,.14) 0%, rgba(0,168,77,0) 60%),
       var(--bg);
     font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",Roboto,sans-serif;
     -webkit-font-smoothing:antialiased;
@@ -45,15 +46,16 @@
   }
   .wrap{width:100%;max-width:360px}
   .tile{
-    width:104px;height:104px;margin:0 auto 24px;border-radius:28px;
+    width:104px;height:104px;margin:0 auto 24px;border-radius:26px;
     display:grid;place-items:center;
-    background:linear-gradient(160deg,#dc2626 0%,#991b1b 100%);
-    box-shadow:0 18px 42px rgba(220,38,38,.35), inset 0 0 0 1px rgba(255,255,255,.18);
+    background:#ffffff;
+    box-shadow:0 18px 42px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.6);
     animation:rise .55s cubic-bezier(.2,.8,.2,1) both;
   }
-  .tile img{width:72px;height:72px;object-fit:contain}
+  .tile img{width:88px;height:88px;object-fit:contain;border-radius:20px}
   h1{margin:0 0 7px;font-size:27px;font-weight:800;letter-spacing:-.6px}
   .sub{margin:0;color:var(--muted);font-size:13.5px;letter-spacing:-.1px}
+  .stops{margin:6px 0 0;color:var(--hint);font-size:12px;letter-spacing:-.1px}
   .status{
     display:flex;align-items:center;justify-content:center;gap:8px;
     margin:28px 0 18px;min-height:18px;color:var(--muted);font-size:13px;letter-spacing:-.1px;
@@ -81,10 +83,11 @@
 <body>
 <div class="wrap">
   <div class="tile" aria-hidden="true">
-    <img src="./icon-192.png" alt="7780 버스" />
+    <img src="./icon-192.png" alt="출퇴근" />
   </div>
-  <h1>7780 버스</h1>
-  <p class="sub">화서역파크뷰 · 삼환나우빌 · 효성아파트</p>
+  <h1>출퇴근</h1>
+  <p class="sub">출근 7780 버스 · 퇴근 2호선</p>
+  <p class="stops">화서역파크뷰 · 삼환나우빌 · 효성아파트</p>
 
   <div class="status" id="status" aria-live="polite">
     <span class="spinner" aria-hidden="true"></span>
@@ -92,7 +95,7 @@
   </div>
 
   <a class="btn" id="open-btn" href="pickle://mini-app?id=8d080fb7-8dcc-4657-a58c-ef84f94d4cd1" role="button">
-    <span>피클에서 7780 버스 열기</span>
+    <span>피클에서 출퇴근 열기</span>
   </a>
 
   <p class="hint">
@@ -111,7 +114,7 @@
   function go(){
     try {
       window.location.replace(target);
-    } catch(e) {
+    } catch(e){
       window.location.href = target;
     }
   }
