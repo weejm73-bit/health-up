@@ -240,8 +240,8 @@
   .meter-row{ display:flex; justify-content:space-between; font-size:10.5px; font-weight:800; color:var(--muted); margin-top:6px; font-variant-numeric:tabular-nums; }
   .meter-row b{ color:var(--volt-2); font-size:11.5px; }
   html[data-theme="light"] .meter-row b{ color:#4E8000; }
-  .sq-quick{ display:grid; grid-template-columns:repeat(4,1fr); gap:7px; margin-top:12px; }
-  .sq-quick button{ height:44px; border-radius:12px; border:1px solid var(--line-2); background:var(--card-2); color:var(--ink-2); font-size:13.5px; font-weight:800; font-variant-numeric:tabular-nums; }
+  .sq-quick{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+  .sq-quick button{ height:54px; border-radius:14px; border:1px solid var(--line-2); background:var(--card-2); color:var(--ink-2); font-size:18px; font-weight:800; font-variant-numeric:tabular-nums; }
   .sq-quick button:active{ background:var(--card-3); }
   .sq-rest{ margin-top:11px; padding:11px 12px; border-radius:14px; background:var(--volt-soft); border:1px solid rgba(205,255,69,.28); }
   html[data-theme="light"] .sq-rest{ border-color:rgba(123,196,0,.35); }
@@ -397,12 +397,24 @@
     box-shadow:0 8px 18px var(--acc-soft);
   }
   #sqCard .btn.primary:active, #stairCard .btn.primary:active, #timerCard .btn.primary:active{ filter:brightness(.93); }
-  #sqCard #sqFinish{ background:var(--acc-soft); border-color:var(--acc-line); color:var(--acc-text); }
+  /* v1.7: 계단 측정 중 정지 버튼은 파란 '측정 시작'과 확실히 구분되는 레드 */
+  #stairCard .btn.primary.danger-ghost,
+  #stairCard .btn.primary.measuring-stop{
+    background:#EF4444; border-color:#EF4444; color:#fff;
+    box-shadow:0 8px 18px rgba(239,68,68,.35);
+  }
+  #stairCard .btn.primary.danger-ghost:active,
+  #stairCard .btn.primary.measuring-stop:active{
+    background:#DC2626; border-color:#DC2626; filter:none;
+  }
 
   /* 보조 입력·칩 */
   #sqCard .sq-quick button{ background:var(--acc-soft); border-color:var(--acc-line); color:var(--acc-text); }
   #sqCard .sq-quick button:active{ background:rgba(99,166,255,.24); }
   html[data-theme="light"] #sqCard .sq-quick button:active{ background:rgba(28,99,200,.16); }
+  #sqCard .sq-quick button.sq-plus{ background:var(--acc); border-color:var(--acc); color:var(--acc-ink); box-shadow:0 7px 16px var(--acc-soft); }
+  #sqCard .sq-quick button.sq-plus:active{ background:var(--acc); filter:brightness(.93); }
+  html[data-theme="light"] #sqCard .sq-quick button.sq-plus:active{ background:var(--acc); }
   #sqCard .chip, #stairCard .chip{ background:var(--acc-soft); border-color:var(--acc-line); color:var(--acc-text); }
   #sqCard .chip.on, #stairCard .chip.on{
     background:var(--acc); border-color:var(--acc); color:var(--acc-ink);
@@ -666,7 +678,6 @@
   .btn.primary{ background:var(--volt); border-color:var(--volt); color:var(--on-volt); }
   .btn.wide{ width:100%; margin-top:10px; }
   .btn.ghost{ background:transparent; color:var(--ink-2); }
-  #sqFinish{ background:var(--card-2); border-color:var(--line); }
   .btn.danger{ background:var(--danger); border-color:var(--danger); color:#fff; }
   .btn.danger-ghost{ background:var(--danger-soft); border-color:rgba(255,107,107,.32); color:var(--danger); }
   .list-btn{
@@ -737,7 +748,7 @@
       </div>
       <div>
         <h1>건강UP</h1>
-        <p><span class="today-txt" id="todayLabel">오늘</span><span class="ver-chip" title="앱 버전 v1.6 (2026-12-03)">v1.6</span></p>
+        <p><span class="today-txt" id="todayLabel">오늘</span><span class="ver-chip" title="앱 버전 v1.7 (2026-12-03)">v1.7</span></p>
       </div>
     </div>
     <div class="top-actions">
@@ -804,21 +815,12 @@
         <div class="meter-row"><span>움직임 세기</span><b id="sqGaugeVal">0.0</b></div>
         <button type="button" class="btn primary wide" id="sqSensorBtn">센서 시작</button>
         <p class="hint" id="sqSensorMsg">폰을 주머니에 넣거나 손에 들고 시작하세요. 2초 안에 움직임이 감지되면 준비 완료예요.</p>
-        <div class="field-label">민감도</div>
-        <div class="chips" id="sqSensChips">
-          <button type="button" class="chip" data-sqsens="weak">약하게</button>
-          <button type="button" class="chip" data-sqsens="normal">보통</button>
-          <button type="button" class="chip" data-sqsens="strong">강하게</button>
-        </div>
       </div>
 
       <div class="sq-quick">
-        <button type="button" id="sqMinus">−1</button>
-        <button type="button" data-sqadd="5">+5</button>
-        <button type="button" data-sqadd="10">+10</button>
-        <button type="button" id="sqReset">세트 리셋</button>
+        <button type="button" id="sqMinus" aria-label="1회 줄이기">−1</button>
+        <button type="button" id="sqPlus" class="sq-plus" aria-label="1회 늘리기">+1</button>
       </div>
-      <button type="button" class="btn ghost wide" id="sqFinish">세트 완료</button>
 
       <div class="sq-rest" id="sqRest" hidden>
         <div class="sq-rest-top"><span>휴식 중</span><b><span id="sqRestLeft">60</span>초</b></div>
@@ -1738,22 +1740,8 @@
 
   /* ---------------- squat counter events ---------------- */
   $("sqMinus").addEventListener("click", sqMinusRep);
-  $("sqReset").addEventListener("click", sqResetCurSet);
-  $("sqFinish").addEventListener("click", function(){ sqCompleteSet(state.sq.curRep, false); });
-  Array.prototype.forEach.call(document.querySelectorAll("[data-sqadd]"), function(b){
-    b.addEventListener("click", function(){
-      ensureAudio();
-      sqAddRep(parseInt(b.getAttribute("data-sqadd"), 10) || 1);
-    });
-  });
+  $("sqPlus").addEventListener("click", function(){ ensureAudio(); sqAddRep(1); });
   $("sqSensorBtn").addEventListener("click", sqToggleSensor);
-  $("sqSensChips").addEventListener("click", function(ev){
-    var b = ev.target.closest("[data-sqsens]");
-    if(!b) return;
-    state.sq.sens = b.getAttribute("data-sqsens");
-    save(); renderSq();
-    if(sqSensor.on) sqPaintGauge(sqSensor.sig);
-  });
   $("sqRestSkip").addEventListener("click", function(){ endSqRest(false); });
   $("sqRestAdd").addEventListener("click", function(){
     if(!sqRest.on) return;
@@ -1827,7 +1815,6 @@
   /* ================= 스쿼트 자동 카운터 ================= */
   var SQ_RING_C = 2 * Math.PI * 41;
   var SQ_TH = { weak: 2.6, normal: 1.7, strong: 1.1 };
-  var SQ_SENS_NAME = { weak: "약하게", normal: "보통", strong: "강하게" };
   var sqSensor = { on:false, smooth:9.81, slow:9.81, sig:0, down:false, downAt:0, lastCount:0, raw:0, valid:0, hits:0, watch:null };
   var sqRest = { on:false, endAt:0, total:0, iv:null };
   var sqResumeMode = null;
@@ -1905,13 +1892,6 @@
     if(state.sq.curRep <= 0){ toast("이번 세트는 0회예요"); return; }
     state.sq.curRep -= 1;
     save(); renderSq();
-  }
-
-  function sqResetCurSet(){
-    if(state.sq.curRep === 0){ toast("이미 0회예요"); return; }
-    state.sq.curRep = 0;
-    save(); renderSq();
-    toast("이번 세트를 0회로 되돌렸어요");
   }
 
   function sqCompleteSet(rep, auto){
@@ -2165,9 +2145,6 @@
       $("sqSub").textContent = "목표 " + t + "회를 채우면 " + (done + 1) + "세트가 자동 체크돼요";
     }
     $("heroSqReps").textContent = reps;
-    Array.prototype.forEach.call($("sqSensChips").querySelectorAll("[data-sqsens]"), function(b){
-      b.classList.toggle("on", b.getAttribute("data-sqsens") === state.sq.sens);
-    });
   }
 
   /* ================= 계단 오르기 고도계 (v1.6 · 웹판 = GPS 고도 전용) ================= */
@@ -2247,6 +2224,7 @@
     $("stairBase").textContent = (typeof st.baseAlt === "number") ? st.baseAlt.toFixed(1) + "m" : "–";
     $("stairStart").textContent = st.measuring ? "측정 정지" : "측정 시작";
     $("stairStart").classList.toggle("danger-ghost", st.measuring);
+    $("stairStart").classList.toggle("measuring-stop", st.measuring);
     var card = $("stairCard");
     if(card) card.classList.toggle("measuring", !!st.measuring);
     var mm = $("stairMotion");
@@ -2663,7 +2641,7 @@
           '<p class="hint">모든 기록은 이 브라우저(localStorage)에 저장됩니다. 백업 파일은 다른 기기·브라우저로 옮길 수 있어요.</p>' +
           '<p class="hint" id="syncHint">' + syncStateText() + '</p>' +
         "</div>" +
-        '<div class="ver-foot">버전 <b>v1.6</b> (2026-12-03)</div>' +
+        '<div class="ver-foot">버전 <b>v1.7</b> (2026-12-03)</div>' +
       "</div>";
     openSheet(html, "settings");
 
