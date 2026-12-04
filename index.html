@@ -1989,8 +1989,7 @@
 
   function autoCheckSet(){
     if(!state.set.autoCheck){ toast("타이머 완료! 수고하셨어요 💪"); return; }
-    var e = null;
-    for(var i = 0; i < state.ex.length; i++){ if(/wall/i.test(state.ex[i].name)){ e = state.ex[i]; break; } }
+    var e = wallExercise();
     if(!e) e = state.ex[0];
     if(!e){ toast("타이머 완료! 수고하셨어요 💪"); return; }
     var d = ensureDay(currentDay);
