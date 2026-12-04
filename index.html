@@ -8,8 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="건강UP">
-<meta name="description" content="스쿼트 자동 카운트, 계단 오르기 고도 측정, Wall Sit 세트·타이머를 한 카드에서 관리하는 오프라인 운동 트래커 (화이트·다크 글래스)">
-<title>건강UP v2.3 (2026-12-04) · Wall Sit 통합 카드</title>
+<meta name="description" content="스쿼트 자동 카운트, 계단 오르기 고도 측정, Wall Sit 세트·타이머 — 진행 상태를 은은한 배경 밴드로 구분한 오프라인 운동 트래커 (화이트·다크 글래스)">
+<title>건강UP v2.4 (2026-12-04) · 진행 상태 배경색</title>
 <style>
   /* ============================================================
      건강UP v2.1 · 화이트 글래스(기본) / 다크 글래스 테마
@@ -48,6 +48,13 @@
     --danger:#DC2626;
     --danger-soft:rgba(220,38,38,.08);
     --track:rgba(15,23,42,.09);
+
+    /* v2.4: 카드 상단 진행 상태 밴드 · 운동 목록 틴트 */
+    --prog-bg:linear-gradient(180deg, rgba(37,99,235,.125), rgba(37,99,235,.05));
+    --prog-line:rgba(37,99,235,.22);
+    --prog-shadow:0 1px 0 rgba(255,255,255,.6) inset;
+    --ex-tint:linear-gradient(120deg, rgba(37,99,235,.07), rgba(37,99,235,.015) 78%);
+
     --shadow:0 12px 30px rgba(15,23,42,.07);
     --shadow-sm:0 6px 16px rgba(15,23,42,.05);
     --tabbar-bg:rgba(255,255,255,.88);
@@ -96,6 +103,13 @@
     --danger:#FF6B6B;
     --danger-soft:rgba(255,107,107,.14);
     --track:rgba(255,255,255,.10);
+
+    /* v2.4: 카드 상단 진행 상태 밴드 · 운동 목록 틴트 */
+    --prog-bg:linear-gradient(180deg, rgba(56,189,248,.22), rgba(56,189,248,.075));
+    --prog-line:rgba(56,189,248,.28);
+    --prog-shadow:0 1px 0 rgba(255,255,255,.06) inset;
+    --ex-tint:linear-gradient(120deg, rgba(56,189,248,.105), rgba(56,189,248,.02) 78%);
+
     --shadow:0 16px 36px rgba(0,0,0,.42);
     --shadow-sm:0 8px 20px rgba(0,0,0,.30);
     --tabbar-bg:rgba(17,22,30,.86);
@@ -248,7 +262,8 @@
   .bento{ display:grid; grid-template-columns:1fr; gap:14px; margin-bottom:16px; }
   .bcard{
     --acc:#2563EB;
-    padding:16px 16px 15px; border-radius:22px;
+    --pad-x:16px; --pad-t:16px;
+    padding:var(--pad-t) var(--pad-x) 15px; border-radius:22px;
     display:flex; flex-direction:column; min-width:0;
   }
   html[data-theme="dark"] .bcard{ --acc:#38BDF8; }
@@ -318,6 +333,18 @@
     line-height:1.45; font-variant-numeric:tabular-nums;
   }
   .b-sub b{ color:var(--acc-text); }
+
+  /* v2.4: 진행 상태 영역(제목·뱃지·세트 점·요약)을 카드 가장자리까지 채우는 은은한 배경 밴드 */
+  .b-progress{
+    margin:calc(var(--pad-t) * -1) calc(var(--pad-x) * -1) 0;
+    padding:var(--pad-t) var(--pad-x) 12px;
+    border-radius:21px 21px 0 0;
+    background:var(--prog-bg);
+    border-bottom:1px solid var(--prog-line);
+    box-shadow:var(--prog-shadow);
+  }
+  .b-progress .b-sub{ margin-top:8px; }
+  .b-progress + .zone-sep{ margin-top:12px; }
 
   /* 움직임 세기(스쿼트) */
   .b-gauge{ position:relative; height:8px; border-radius:99px; background:var(--acc-soft); margin-top:6px; overflow:hidden; }
@@ -410,6 +437,7 @@
   .ex{
     display:flex; align-items:center; gap:11px;
     padding:12px 13px; margin-bottom:9px; border-radius:20px;
+    background-image:var(--ex-tint);
     transition:border-color .2s, box-shadow .2s;
   }
   .ex.done{ border-color:var(--ok-line); }
@@ -768,7 +796,7 @@
   @media (max-width:360px){
     .app{ padding-left:12px; padding-right:12px; }
     .bento{ gap:12px; }
-    .bcard{ padding:15px 13px 14px; }
+    .bcard{ --pad-x:13px; --pad-t:15px; padding:var(--pad-t) var(--pad-x) 14px; }
     .b-title{ font-size:14px; }
     .b-num b{ font-size:33px; }
     .b-num .b-slash{ font-size:16px; margin:0 3px; }
@@ -799,7 +827,7 @@
   <header class="top">
     <div class="brand">
       <h1>건강UP</h1>
-      <span class="ver-chip" title="앱 버전 v2.3 (2026-12-04)">v2.3 · 12/04</span>
+      <span class="ver-chip" title="앱 버전 v2.4 (2026-12-04)">v2.4 · 12/04</span>
     </div>
     <div class="top-actions">
       <div class="date-pill" id="todayLabel">오늘</div>
@@ -839,6 +867,7 @@
 
     <section class="bento" aria-label="센서·타이머 운동">
       <section class="bcard active" id="sqCard" data-set-ex="ex-squat" aria-label="스쿼트 카운터">
+        <div class="b-progress">
         <div class="b-head">
           <div class="b-title"><i class="dot" aria-hidden="true"></i><span>스쿼트 센서</span>
             <button class="b-edit" data-act="edit" aria-label="스쿼트 운동 설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19.5 8.5a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m14 6 4 4"/></svg></button>
@@ -849,6 +878,7 @@
           </div>
         </div>
         <div class="b-sub"><span id="sqSetNo">1세트</span> · 오늘 <b id="sqTodayReps">0</b>회 · 남은 <span id="sqRemain">3</span>세트</div>
+        </div>
         <div class="zone-sep"><span>측정</span></div>
         <div class="b-val">
           <div class="b-num"><b id="sqRep">0</b><span class="b-slash">/</span><em id="sqTarget">30</em><span class="b-unit">회</span></div>
@@ -878,6 +908,7 @@
       </section>
 
       <section class="bcard" id="stairCard" data-set-ex="ex-stairs" aria-label="계단 오르기 고도계">
+        <div class="b-progress">
         <div class="b-head">
           <div class="b-title"><i class="dot" aria-hidden="true"></i><span>계단 고도</span>
             <button class="b-edit" data-act="edit" aria-label="계단 오르기 운동 설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19.5 8.5a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m14 6 4 4"/></svg></button>
@@ -888,6 +919,7 @@
           </div>
         </div>
         <div class="b-sub"><span id="stairSetNo">1세트</span> · <span id="stairFloors">0</span>층 · 오늘 <b id="stairTodayM">0</b>m</div>
+        </div>
         <div class="zone-sep"><span>측정</span></div>
         <div class="b-val">
           <div class="b-num"><b id="stairAscent">0.0</b><span class="b-slash" id="stairSlash">/</span><em id="stairGoalM">30</em><span class="b-unit">m</span></div>
@@ -919,6 +951,7 @@
       </section>
 
       <section class="bcard" id="wallCard" data-set-ex="ex-wall" aria-label="Wall Sit 세트와 타이머">
+        <div class="b-progress">
         <div class="b-head">
           <div class="b-title"><i class="dot" aria-hidden="true"></i><span><b id="wallName">Wall Sit</b> <em id="wallTarget">(1분)</em></span>
             <button class="b-edit" data-act="edit" aria-label="Wall Sit 운동 설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19.5 8.5a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m14 6 4 4"/></svg></button>
@@ -929,6 +962,7 @@
           </div>
         </div>
         <div class="b-sub" id="wallSub">3세트 · 아직 시작 전</div>
+        </div>
         <div class="zone-sep"><span>타이머</span></div>
         <div class="tzone" id="wallTimerZone">
           <div class="tmain">
@@ -3027,7 +3061,7 @@
           '<p class="hint">모든 기록은 이 브라우저(localStorage)에 저장됩니다. 백업 파일은 다른 기기·브라우저로 옮길 수 있어요.</p>' +
           '<p class="hint" id="syncHint">' + syncStateText() + '</p>' +
         "</div>" +
-        '<div class="ver-foot">버전 <b>v2.3</b> (2026-12-04) · Wall Sit 통합 카드</div>' +
+        '<div class="ver-foot">버전 <b>v2.4</b> (2026-12-04) · 진행 상태 배경색</div>' +
       "</div>";
     openSheet(html, "settings");
 
