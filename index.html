@@ -296,6 +296,18 @@
     line-height:1.4; font-variant-numeric:tabular-nums;
   }
   .b-sub b{ color:var(--acc-text); }
+  .b-sets{ display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; }
+  .b-sets:empty{ display:none; }
+  .setdot{
+    width:26px; height:26px; min-width:26px; border-radius:8px; padding:0;
+    border:1px solid var(--acc-line); background:var(--acc-soft); color:var(--acc-text);
+    font-size:10.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center;
+    font-variant-numeric:tabular-nums; transition:transform .08s, background .15s;
+  }
+  .setdot:active{ transform:scale(.94); }
+  .setdot svg{ width:12px; height:12px; }
+  .setdot.on{ background:var(--ok); border-color:var(--ok); color:var(--c100-fg); box-shadow:0 3px 9px rgba(16,185,129,.22); }
+  html[data-theme="dark"] .setdot.on{ box-shadow:0 3px 10px rgba(205,255,69,.18); }
   .b-gauge{ position:relative; height:5px; border-radius:99px; background:var(--acc-soft); margin-top:4px; overflow:hidden; }
   .b-meter{ display:flex; align-items:baseline; justify-content:space-between; gap:4px; margin-top:8px; font-size:8.5px; font-weight:800; color:var(--muted); }
   .b-meter b{ font-size:10px; color:var(--acc-text); font-variant-numeric:tabular-nums; }
@@ -796,6 +808,7 @@
           </div>
         </div>
         <div class="b-sub"><span id="sqSetNo">1세트</span> · 오늘 <b id="sqTodayReps">0</b>회 · 남은 <span id="sqRemain">3</span>세트</div>
+        <div class="b-sets" id="sqSets" data-set-ex="ex-squat" aria-label="스쿼트 세트 체크"></div>
         <div class="b-meter"><span>움직임 세기</span><b id="sqGaugeVal">0.0</b></div>
         <div class="b-gauge"><i id="sqGaugeFill"></i></div>
         <button type="button" class="b-btn" id="sqSensorBtn">센서 시작</button>
@@ -829,6 +842,7 @@
           </div>
         </div>
         <div class="b-sub"><span id="stairSetNo">1세트</span> · <span id="stairFloors">0</span>층 · 오늘 <b id="stairTodayM">0</b>m</div>
+        <div class="b-sets" id="stairSets" data-set-ex="ex-stairs" aria-label="계단 세트 체크"></div>
         <div class="b-stats">
           <div><span>현재</span><b id="stairAlt">–</b></div>
           <div><span>정확도</span><b id="stairAcc">–</b></div>
@@ -1425,6 +1439,16 @@
       'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + body + "</svg>";
   }
 
+  /* 세트 체크 점 (벤토 카드) — 목록의 세트 칩과 같은 역할 */
+  function setDotsHTML(e, arr){
+    var out = "";
+    for(var j = 0; j < e.sets; j++){
+      var on = arr[j] === true;
+      out += '<button class="setdot' + (on ? " on" : "") + '" data-act="set" data-i="' + j + '" aria-pressed="' + (on ? "true" : "false") + '" aria-label="' + esc(e.name) + " " + (j + 1) + '세트 ' + (on ? "완료 취소" : "완료") + '">' + (on ? ICON.check : (j + 1)) + "</button>";
+    }
+    return out;
+  }
+
   function toolInfo(e){
     var id = String(e.id || "");
     var nm = String(e.name || "");
@@ -1585,14 +1609,43 @@
   }
 
   /* ---------------- actions ---------------- */
+  function findExercise(id){
+    for(var i = 0; i < state.ex.length; i++) if(state.ex[i].id === id) return state.ex[i];
+    return null;
+  }
+
+  /* 목록 카드·벤토 카드가 함께 쓰는 세트 체크 토글 */
+  function toggleSets(e, act, i){
+    if(!e) return;
+    var d = ensureDay(currentDay);
+    var arr = d.c[e.id] || (d.c[e.id] = []);
+    var wasAll = e.sets > 0 && arr.filter(function(v){ return v === true; }).length === e.sets;
+    if(act === "set"){
+      arr[i] = !arr[i];
+    }else if(act === "all"){
+      for(var k = 0; k < e.sets; k++) arr[k] = !wasAll;
+    }else{
+      return;
+    }
+    d.u = Date.now();
+    save();
+    syncCard(e.id);
+    renderHero();
+    renderSq();
+    renderStairs();
+    renderHistory();
+    var nowAll = arr.filter(function(v){ return v === true; }).length === e.sets;
+    if(!wasAll && nowAll) toast("✅ " + e.name + " 완료!");
+    haptic(8);
+  }
+
   $("exList").addEventListener("click", function(ev){
     var btn = ev.target.closest("[data-act]");
     if(!btn) return;
     var card = btn.closest("[data-id]");
     if(!card) return;
     var id = card.getAttribute("data-id");
-    var e = null;
-    for(var i = 0; i < state.ex.length; i++) if(state.ex[i].id === id) e = state.ex[i];
+    var e = findExercise(id);
     if(!e) return;
     var act = btn.getAttribute("data-act");
     if(act === "counter"){ document.getElementById("sqCard").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
@@ -1607,41 +1660,28 @@
       setTimeout(function(){ tc.classList.remove("flash"); }, 1000);
       return;
     }
-    var d = ensureDay(currentDay);
-    var arr = d.c[id] || (d.c[id] = []);
-    var wasAll = e.sets > 0 && arr.filter(function(v){ return v === true; }).length === e.sets;
-
-    if(act === "set"){
-      var i2 = parseInt(btn.getAttribute("data-i"), 10);
-      arr[i2] = !arr[i2];
-    }else if(act === "all"){
-      for(var k = 0; k < e.sets; k++) arr[k] = !wasAll;
-    }else if(act === "up" || act === "down"){
-      var idx = state.ex.indexOf(e);
-      var to = idx + (act === "up" ? -1 : 1);
-      if(to < 0 || to >= state.ex.length) return;
-      state.ex.splice(idx, 1);
-      state.ex.splice(to, 0, e);
-      d.s = {};
-      save();
-      renderAll();
-      return;
-    }else if(act === "edit"){
-      openExSheet(id);
-      return;
-    }else{
+    if(act === "set" || act === "all"){
+      toggleSets(e, act, act === "set" ? parseInt(btn.getAttribute("data-i"), 10) : 0);
       return;
     }
-    d.u = Date.now();
-    save();
-    syncCard(id);
-    renderHero();
-    renderSq();
-    renderStairs();
-    renderHistory();
-    var nowAll = arr.filter(function(v){ return v === true; }).length === e.sets;
-    if(!wasAll && nowAll) toast("✅ " + e.name + " 완료!");
+    if(act === "up" || act === "down"){ moveExercise(e, act === "up" ? -1 : 1); return; }
+    if(act === "edit"){ openExSheet(id); return; }
   });
+
+  /* 벤토 측정 카드(스쿼트·계단)의 세트 점 체크 */
+  var bentoEl = document.querySelector(".bento");
+  if(bentoEl){
+    bentoEl.addEventListener("click", function(ev){
+      var btn = ev.target.closest("[data-act]");
+      if(!btn) return;
+      var host = btn.closest("[data-set-ex]");
+      if(!host) return;
+      var e = findExercise(host.getAttribute("data-set-ex"));
+      var act = btn.getAttribute("data-act");
+      if(act === "set") toggleSets(e, "set", parseInt(btn.getAttribute("data-i"), 10));
+      else if(act === "all") toggleSets(e, "all");
+    });
+  }
 
   $("btnAddTop").addEventListener("click", function(){ openExSheet(null); });
   $("btnAdd").addEventListener("click", function(){ openExSheet(null); });
@@ -2273,6 +2313,12 @@
       $("sqSub").textContent = "목표 " + t + "회를 채우면 " + (done + 1) + "세트가 자동 체크돼요";
     }
     $("heroSqReps").textContent = reps;
+    var setsHost = $("sqSets");
+    if(setsHost){
+      var dSq = ensureDay(currentDay);
+      var htmlSq = e ? setDotsHTML(e, dSq.c[e.id] || []) : "";
+      if(setsHost.innerHTML !== htmlSq) setsHost.innerHTML = htmlSq;
+    }
   }
 
   /* ================= 계단 오르기 고도계 (v1.6 · 웹판 = GPS 고도 전용) ================= */
@@ -2425,6 +2471,13 @@
     if(card) card.classList.toggle("measuring", !!st.measuring);
     var mm = $("stairMotion");
     if(mm) mm.hidden = !st.measuring;
+    var stairSetsHost = $("stairSets");
+    if(stairSetsHost){
+      var dSt = ensureDay(currentDay);
+      var eSt = stairsExercise();
+      var htmlSt = eSt ? setDotsHTML(eSt, dSt.c[eSt.id] || []) : "";
+      if(stairSetsHost.innerHTML !== htmlSt) stairSetsHost.innerHTML = htmlSt;
+    }
   }
 
   /* ---- v1.6 측정 중 실시간 움직임 게이지 (표시용. 상승 미터는 GPS 고도로만) ---- */
