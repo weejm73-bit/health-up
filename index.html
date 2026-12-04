@@ -271,6 +271,12 @@
   }
   .b-title .dot{ width:5px; height:5px; border-radius:50%; background:var(--acc); box-shadow:0 0 0 3px var(--acc-soft); flex:0 0 auto; }
   .b-title span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .b-edit{
+    flex:0 0 auto; width:18px; height:18px; padding:0; border:0; background:transparent;
+    color:var(--faint); display:grid; place-items:center; border-radius:6px; margin-left:auto;
+  }
+  .b-edit:active{ background:var(--glass-3); color:var(--ink-2); }
+  .b-edit svg{ width:12px; height:12px; }
   .tbadge{
     flex:0 0 auto; font-size:9px; font-weight:800; padding:3px 6px; border-radius:999px;
     background:var(--acc-soft); border:1px solid var(--acc-line); color:var(--acc-text);
@@ -795,9 +801,10 @@
     </section>
 
     <section class="bento" aria-label="센서 측정">
-      <section class="bcard active" id="sqCard" aria-label="스쿼트 카운터">
+      <section class="bcard active" id="sqCard" data-set-ex="ex-squat" aria-label="스쿼트 카운터">
         <div class="b-head">
           <div class="b-title"><i class="dot" aria-hidden="true"></i><span>스쿼트 센서</span></div>
+          <button class="b-edit" data-act="edit" aria-label="스쿼트 운동 설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19.5 8.5a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m14 6 4 4"/></svg></button>
           <div class="tbadge"><b id="sqSetsDone">0</b>/<span id="sqSetsTotal">3</span></div>
         </div>
         <div class="b-val">
@@ -808,7 +815,7 @@
           </div>
         </div>
         <div class="b-sub"><span id="sqSetNo">1세트</span> · 오늘 <b id="sqTodayReps">0</b>회 · 남은 <span id="sqRemain">3</span>세트</div>
-        <div class="b-sets" id="sqSets" data-set-ex="ex-squat" aria-label="스쿼트 세트 체크"></div>
+        <div class="b-sets" id="sqSets" aria-label="스쿼트 세트 체크"></div>
         <div class="b-meter"><span>움직임 세기</span><b id="sqGaugeVal">0.0</b></div>
         <div class="b-gauge"><i id="sqGaugeFill"></i></div>
         <button type="button" class="b-btn" id="sqSensorBtn">센서 시작</button>
@@ -829,9 +836,10 @@
         <p class="b-note" id="sqSub">목표 30회를 채우면 세트가 자동 체크돼요</p>
       </section>
 
-      <section class="bcard" id="stairCard" aria-label="계단 오르기 고도계">
+      <section class="bcard" id="stairCard" data-set-ex="ex-stairs" aria-label="계단 오르기 고도계">
         <div class="b-head">
           <div class="b-title"><i class="dot" aria-hidden="true"></i><span>계단 고도</span></div>
+          <button class="b-edit" data-act="edit" aria-label="계단 오르기 운동 설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19.5 8.5a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m14 6 4 4"/></svg></button>
           <div class="tbadge"><b id="stairSetsDone">0</b>/<span id="stairSetsTotal">1</span></div>
         </div>
         <div class="b-val">
@@ -842,7 +850,7 @@
           </div>
         </div>
         <div class="b-sub"><span id="stairSetNo">1세트</span> · <span id="stairFloors">0</span>층 · 오늘 <b id="stairTodayM">0</b>m</div>
-        <div class="b-sets" id="stairSets" data-set-ex="ex-stairs" aria-label="계단 세트 체크"></div>
+        <div class="b-sets" id="stairSets" aria-label="계단 세트 체크"></div>
         <div class="b-stats">
           <div><span>현재</span><b id="stairAlt">–</b></div>
           <div><span>정확도</span><b id="stairAcc">–</b></div>
@@ -1680,6 +1688,7 @@
       var act = btn.getAttribute("data-act");
       if(act === "set") toggleSets(e, "set", parseInt(btn.getAttribute("data-i"), 10));
       else if(act === "all") toggleSets(e, "all");
+      else if(act === "edit") openExSheet(host.getAttribute("data-set-ex"));
     });
   }
 
