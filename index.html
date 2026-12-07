@@ -1452,6 +1452,8 @@
   var fbAuth = null;
   var fbBoot = "idle";        /* idle · ready · sdkmissing */
   var fbLoginBusy = false;
+  var fbLastUid = "";
+  var fbFirstAuth = true;
 
   function fbInit(){
     if(fbBoot === "ready") return fbAuth;
@@ -1564,24 +1566,29 @@
     }
     if(fbLoginBusy) return;
     fbLoginBusy = true;
+    fbLoginPending(true);
     var provider = new firebase.auth.GoogleAuthProvider();
     try{ provider.setCustomParameters({ prompt: "select_account" }); }catch(err){}
     try{
       await fbAuth.signInWithPopup(provider);
+      fbLoginPending(false);
     }catch(err){
       var code = (err && err.code) || "";
       if(code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request"){
+        fbLoginPending(false);
         return;   /* 그냥 닫은 것 — 조용히 종료 */
       }
       if(code === "auth/unauthorized-domain"){
+        fbLoginPending(false);
         toast("이 주소에서는 구글 로그인이 아직 허용되지 않았어요");
         return;
       }
-      /* 팝업 차단 · 모바일 인앱 브라우저 등 → 같은 탭 리다이렉트로 대체 */
+      /* 팝업 차단 · 모바일 인앱 브라우저 등 → 같은 탭 리다이렉트로 대체(복귀 시 pending 유지) */
       try{
         await fbAuth.signInWithRedirect(provider);
         return;
       }catch(err2){
+        fbLoginPending(false);
         toast("구글 로그인을 시작할 수 없어요. Chrome이나 Safari에서 열어 주세요");
       }
     }finally{
@@ -1599,18 +1606,42 @@
     }
   }
 
+  /* 로그인 화면을 거쳐 돌아왔는지(리다이렉트 복귀) 기억 — 새로 열린 로그인 세션과 구분한다 */
+  function fbLoginPending(v){
+    try{
+      if(v) sessionStorage.setItem("hu28.loginPending", "1");
+      else sessionStorage.removeItem("hu28.loginPending");
+    }catch(err){}
+  }
+  function fbLoginWasPending(){
+    try{ return sessionStorage.getItem("hu28.loginPending") === "1"; }catch(err){ return false; }
+  }
+
   /* 리다이렉트 로그인 복귀 · 로그인 상태 감지 */
   function fbWatch(){
     if(!fbAuth) return;
     try{
       fbAuth.getRedirectResult().catch(function(err){
         var code = (err && err.code) || "";
+        fbLoginPending(false);
         if(code && code !== "auth/no-auth-event") toast("구글 로그인 결과를 받지 못했어요 (" + code + ")");
       });
     }catch(err){}
     fbAuth.onAuthStateChanged(function(user){
-      if(user) fbOnSignedIn(user);
-      else fbOnSignedOut();
+      var uid = user ? (user.uid || user.email || "user") : "";
+      var changed = (uid !== fbLastUid);
+      var first = fbFirstAuth;
+      fbLastUid = uid;
+      fbFirstAuth = false;
+      if(!user){ fbOnSignedOut(); return; }
+      if(changed && (!first || fbLoginWasPending())){
+        fbLoginPending(false);
+        fbOnSignedIn(user);
+      }else{
+        /* 이전에 로그인된 채로 열린 경우 — 이 기기 기록으로 클라우드를 덮지 않고 상태만 맞춘다 */
+        syncState = "on"; cloudState = "on";
+        syncPaint(); cloudPaint(); authPaint();
+      }
     });
   }
 
