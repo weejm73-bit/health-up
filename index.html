@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="건강UP">
 <meta name="description" content="스쿼트 자동 카운트, 계단 오르기 고도 측정, Wall Sit 세트·타이머 — 진행 상태를 은은한 배경 밴드로 구분한 오프라인 운동 트래커 (화이트·다크 글래스)">
-<title>건강UP v2.4 (2026-12-04) · 진행 상태 배경색</title>
+<title>건강UP v2.5 (2026-12-07) · 아령·Wall Sit 동기화</title>
 <style>
   /* ============================================================
      건강UP v2.1 · 화이트 글래스(기본) / 다크 글래스 테마
@@ -827,7 +827,7 @@
   <header class="top">
     <div class="brand">
       <h1>건강UP</h1>
-      <span class="ver-chip" title="앱 버전 v2.4 (2026-12-04)">v2.4 · 12/04</span>
+      <span class="ver-chip" title="앱 버전 v2.5 (2026-12-07)">v2.5 · 12/07</span>
     </div>
     <div class="top-actions">
       <div class="date-pill" id="todayLabel">오늘</div>
@@ -1251,6 +1251,14 @@
     var st = dayStat(currentDay);
     var totalSets = st.totalSets || 0;
     var doneSets = st.doneSets || 0;
+    var wallDone = 0, wallSets = 0, dbDone = 0, dbSets = 0, sqDone = 0, sqSets = 0, stDone = 0, stSets = 0;
+    (st.items || []).forEach(function(it){
+      var k = exPictoKey(it.name, it.id);
+      if(k === "wall"){ wallDone += it.done; wallSets += it.sets; }
+      else if(k === "dumbbell"){ dbDone += it.done; dbSets += it.sets; }
+      else if(k === "squat"){ sqDone += it.done; sqSets += it.sets; }
+      else if(k === "stairs"){ stDone += it.done; stSets += it.sets; }
+    });
     return {
       date: currentDay,
       done: st.done || 0,
@@ -1260,6 +1268,14 @@
       pct: totalSets > 0 ? Math.round(doneSets / totalSets * 100) : 0,
       squatReps: sqTotalReps(),
       stairM: Math.round((state.st && state.st.m ? state.st.m : 0) * 10) / 10,
+      wallDone: wallDone,
+      wallSets: wallSets,
+      dumbbellDone: dbDone,
+      dumbbellSets: dbSets,
+      squatDone: sqDone,
+      squatSets: sqSets,
+      stairsDone: stDone,
+      stairsSets: stSets,
       updatedAt: new Date().toISOString()
     };
   }
@@ -1273,7 +1289,7 @@
     try{
       p = syncPayload();
       body = JSON.stringify(p);
-      key = [p.date, p.done, p.total, p.doneSets, p.totalSets, p.pct, p.squatReps, p.stairM].join("|");
+      key = [p.date, p.done, p.total, p.doneSets, p.totalSets, p.pct, p.squatReps, p.stairM, p.wallDone, p.wallSets, p.dumbbellDone, p.dumbbellSets].join("|");
     }catch(err){ return; }
     if(key === syncLastKey) return;   /* 수치가 그대로면 다시 보내지 않는다 */
     syncLastKey = key;
@@ -3061,7 +3077,7 @@
           '<p class="hint">모든 기록은 이 브라우저(localStorage)에 저장됩니다. 백업 파일은 다른 기기·브라우저로 옮길 수 있어요.</p>' +
           '<p class="hint" id="syncHint">' + syncStateText() + '</p>' +
         "</div>" +
-        '<div class="ver-foot">버전 <b>v2.4</b> (2026-12-04) · 진행 상태 배경색</div>' +
+        '<div class="ver-foot">버전 <b>v2.5</b> (2026-12-07) · 아령·Wall Sit 동기화</div>' +
       "</div>";
     openSheet(html, "settings");
 
