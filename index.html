@@ -8,8 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="건강UP">
-<meta name="description" content="스쿼트 자동 카운트, 계단 오르기 고도 측정, Wall Sit 세트·타이머 — 진행 상태를 은은한 배경 밴드로 구분한 오프라인 운동 트래커 (화이트·다크 글래스)">
-<title>건강UP v2.7 (2026-12-07) · 계단 수동 완료</title>
+<meta name="description" content="스쿼트 자동 카운트, 계단 오르기 고도 측정, Wall Sit 세트·타이머 — 진행 상태를 은은한 배경 밴드로 구분한 오프라인 운동 트래커 (화이트·다크 글래스). v2.8은 구글 로그인으로 진도율 동기화·클라우드 백업을 안전하게 연결합니다.">
+<title>건강UP v2.8 (2026-12-07) · 클라우드 로그인 보안</title>
 <style>
   /* ============================================================
      건강UP v2.1 · 화이트 글래스(기본) / 다크 글래스 테마
@@ -208,6 +208,27 @@
   .icon-btn:active{ background:var(--glass-3); transform:scale(.94); }
   .icon-btn svg{ width:19px; height:19px; }
   #btnTheme{ font-size:16px; }
+
+  /* ---------------- v2.8 · 클라우드 로그인 배너 ---------------- */
+  .auth-bar{
+    display:flex; align-items:center; gap:9px; margin:0 2px 12px; padding:8px 9px 8px 11px;
+    border-radius:16px; background:var(--acc-soft); border:1px solid var(--acc-line);
+  }
+  .auth-bar[hidden]{ display:none; }
+  .auth-bar p{ flex:1 1 auto; min-width:0; font-size:10.5px; font-weight:700; line-height:1.4; color:var(--acc-text); }
+  .auth-bar p b{ font-weight:800; }
+  .auth-chip{
+    flex:0 0 auto; display:inline-flex; align-items:center; gap:5px; height:30px; padding:0 10px 0 6px;
+    border:0; border-radius:999px; font-size:11px; font-weight:800; color:#fff; letter-spacing:-.01em;
+    background:linear-gradient(96deg,#10B981 0%,#2563EB 100%);
+    box-shadow:0 6px 14px rgba(37,99,235,.26); transition:transform .16s ease;
+  }
+  .auth-chip:active{ transform:scale(.95); }
+  .auth-chip .gwrap{ width:19px; height:19px; border-radius:50%; background:#fff; display:grid; place-items:center; flex:0 0 auto; }
+  .auth-chip .gwrap svg{ width:12px; height:12px; display:block; }
+  html[data-theme="dark"] .auth-bar{ background:rgba(56,189,248,.12); border-color:rgba(56,189,248,.3); }
+  html[data-theme="dark"] .auth-bar p{ color:#7DD3FC; }
+  .auth-chip.signed{ background:var(--ok-soft); color:var(--ok-text); box-shadow:none; }
 
   /* ---------------- 공통 글래스 카드 ---------------- */
   .card, .hero, .bcard, .ex, .stats-card, .cal-card{
@@ -970,7 +991,7 @@
   <header class="top">
     <div class="brand">
       <h1>건강UP</h1>
-      <span class="ver-chip" title="앱 버전 v2.7 (2026-12-07)">v2.7 · 12/07</span>
+      <span class="ver-chip" title="앱 버전 v2.8 (2026-12-07)">v2.8 · 12/07</span>
     </div>
     <div class="top-actions">
       <div class="date-pill" id="todayLabel">오늘</div>
@@ -980,6 +1001,14 @@
       </button>
     </div>
   </header>
+
+  <div class="auth-bar" id="authBar" hidden>
+    <p><b>동기화 로그인</b>하면 진도율 알림과 클라우드 백업이 이어져요</p>
+    <button type="button" class="auth-chip" id="btnAuthChip" aria-label="Google 계정으로 로그인">
+      <span class="gwrap" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span>
+      <span>동기화 로그인</span>
+    </button>
+  </div>
 
   <main>
     <div id="bkHint"></div>
@@ -1225,6 +1254,9 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="fileInput" accept="application/json,.json" hidden>
 
+<!-- v2.8 · Firebase Web SDK (compat). 불러오지 못해도 아래 앱은 로컬 저장으로 그대로 동작합니다. -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" crossorigin="anonymous"></script>
 <script>
 (function(){
   "use strict";
@@ -1254,8 +1286,12 @@
     upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 20h16"/></svg>',
     trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 13h10l1-13"/></svg>',
     reset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>',
-    cloud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6 9.5 3.5 3.5 0 0 0 7 18Z"/><path d="M12 10v5"/><path d="m9.6 12.6 2.4 2.4 2.4-2.4"/></svg>'
+    cloud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6 9.5 3.5 3.5 0 0 0 7 18Z"/><path d="M12 10v5"/><path d="m9.6 12.6 2.4 2.4 2.4-2.4"/></svg>',
+    logout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="m10 8-4 4 4 4"/><path d="M6 12h9"/></svg>'
   };
+
+  /* v2.8: 구글 ‘G’ 마크(로그인 버튼) */
+  var GOOGLE_G = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 
   function defaults(){
     return {
@@ -1398,9 +1434,190 @@
   }
   function todayKey(){ return ymd(new Date()); }
 
+  /* ==================================================================
+     v2.8 · Firebase Authentication (Google 로그인)
+     - RTDB 보안 규칙이 켜져 있어 today.json·backup.json 은 로그인한 ID 토큰 필요
+     - SDK를 못 불러오거나 오프라인이어도 앱은 로컬 저장만으로 100% 동작한다
+     ================================================================== */
+  var FB_CONFIG = {
+    apiKey: "AIzaSyCTRbphcJvgGaNpy3JXtJZLNZuyL6mg1Rw",
+    authDomain: "health-up-21148.firebaseapp.com",
+    databaseURL: "https://health-up-21148-default-rtdb.firebaseio.com",
+    projectId: "health-up-21148",
+    storageBucket: "health-up-21148.firebasestorage.app",
+    messagingSenderId: "159824522590",
+    appId: "1:159824522590:web:e9e0dd91774d4c7d2df3cf"
+  };
+  var FB_ALLOWED = ["weejm73@gmail.com", "indowee@gmail.com"];
+  var fbAuth = null;
+  var fbBoot = "idle";        /* idle · ready · sdkmissing */
+  var fbLoginBusy = false;
+
+  function fbInit(){
+    if(fbBoot === "ready") return fbAuth;
+    if(typeof firebase === "undefined" || !firebase || typeof firebase.initializeApp !== "function"){
+      fbBoot = "sdkmissing";
+      return null;
+    }
+    try{
+      if(!firebase.apps || !firebase.apps.length) firebase.initializeApp(FB_CONFIG);
+      fbAuth = firebase.auth();
+      fbBoot = "ready";
+    }catch(err){
+      fbAuth = null;
+      fbBoot = "sdkmissing";
+    }
+    return fbAuth;
+  }
+
+  function fbSignedIn(){ return !!(fbAuth && fbAuth.currentUser); }
+
+  function fbEmail(){
+    var u = fbAuth && fbAuth.currentUser;
+    return (u && u.email) ? String(u.email) : "";
+  }
+
+  /* 매 요청 직전에 최신 ID 토큰을 받아 온다(만료되면 SDK가 자동 갱신) */
+  function fbToken(){
+    if(!fbAuth || !fbAuth.currentUser) return Promise.resolve(null);
+    return fbAuth.currentUser.getIdToken().then(function(t){ return t || null; }).catch(function(){ return null; });
+  }
+
+  function fbAuthed(url, token){
+    if(!token) return url;
+    return url + (url.indexOf("?") >= 0 ? "&" : "?") + "auth=" + encodeURIComponent(token);
+  }
+
+  /* 로그인 칩·설정 시트의 계정 표시를 현재 상태로 맞춘다 */
+  function authPaint(){
+    var signed = fbSignedIn();
+    var bar = $("authBar");
+    if(bar) bar.hidden = signed || fbBoot !== "ready";
+
+    var who = $("authWho");
+    if(who){
+      who.textContent = signed
+        ? fbEmail()
+        : (fbBoot === "sdkmissing" ? "오프라인 · 로컬 저장 중" : "로그인 필요 · 로컬 저장 중");
+    }
+    var btn = $("btnAuth");
+    if(btn){
+      btn.innerHTML = signed
+        ? ICON.logout + "로그아웃"
+        : GOOGLE_G + "Google 로그인<small>허용 계정 2개</small>";
+      btn.classList.toggle("danger", false);
+    }
+    var hint = $("authHint");
+    if(hint){
+      hint.innerHTML = signed
+        ? "연결됨 · 진도율 동기화와 클라우드 전체 백업이 이 계정으로 함께 저장돼요."
+        : (fbBoot === "sdkmissing"
+            ? "Firebase를 불러오지 못했어요. 오프라인에서는 기록이 이 기기에만 저장되고, 다음에 열 때 다시 시도해요."
+            : "운동 기록은 항상 이 기기에 먼저 저장돼요. 로그인해야만 기기를 바꿔도 이어져요.");
+    }
+  }
+
+  function fbAllowedEmail(em){
+    return FB_ALLOWED.indexOf(String(em || "").toLowerCase()) >= 0;
+  }
+
+  function fbOnSignedIn(user){
+    var em = String((user && user.email) || "").toLowerCase();
+    syncLastKey = "";
+    syncRetry = 0;
+    syncState = "wait";
+    cloudState = "wait";
+    if(em && !fbAllowedEmail(em)){
+      syncState = "denied";
+      cloudState = "denied";
+      toast("연결됐지만 ‘" + em + "’ 계정은 Firebase에 접근 권한이 없음 수 있어요");
+    }else{
+      toast(em ? em + " 계정으로 연결했어요" : "구글 계정으로 연결했어요");
+      haptic(12);
+      /* 이 기기에 기록이 있을 때만 올린다 — 빈 기기가 클라우드/오늘 기록을 덮지 않도록 */
+      if(hasRecords()){
+        syncPending = true;
+        syncSend();
+        cloudPending = true;
+        cloudPush();
+      }else{
+        syncState = "on";
+        cloudState = "on";
+      }
+    }
+    syncPaint(); cloudPaint(); authPaint();
+  }
+
+  function fbOnSignedOut(){
+    syncState = "login";
+    cloudState = "login";
+    syncPending = false;
+    cloudPending = false;
+    syncLastKey = "";
+    syncPaint(); cloudPaint(); authPaint();
+  }
+
+  async function fbLogin(){
+    if(fbBoot === "sdkmissing" || !fbInit()){
+      toast("Firebase를 불러오지 못했어요. 인터넷 연결을 확인한 뒤 새로고침해 주세요");
+      return;
+    }
+    if(fbLoginBusy) return;
+    fbLoginBusy = true;
+    var provider = new firebase.auth.GoogleAuthProvider();
+    try{ provider.setCustomParameters({ prompt: "select_account" }); }catch(err){}
+    try{
+      await fbAuth.signInWithPopup(provider);
+    }catch(err){
+      var code = (err && err.code) || "";
+      if(code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request"){
+        return;   /* 그냥 닫은 것 — 조용히 종료 */
+      }
+      if(code === "auth/unauthorized-domain"){
+        toast("이 주소에서는 구글 로그인이 아직 허용되지 않았어요");
+        return;
+      }
+      /* 팝업 차단 · 모바일 인앱 브라우저 등 → 같은 탭 리다이렉트로 대체 */
+      try{
+        await fbAuth.signInWithRedirect(provider);
+        return;
+      }catch(err2){
+        toast("구글 로그인을 시작할 수 없어요. Chrome이나 Safari에서 열어 주세요");
+      }
+    }finally{
+      fbLoginBusy = false;
+    }
+  }
+
+  async function fbLogout(){
+    if(!fbAuth){ return; }
+    try{
+      await fbAuth.signOut();
+      toast("로그아웃했어요 · 기록은 이 기기에 계속 저장돼요");
+    }catch(err){
+      toast("로그아웃하지 못했어요");
+    }
+  }
+
+  /* 리다이렉트 로그인 복귀 · 로그인 상태 감지 */
+  function fbWatch(){
+    if(!fbAuth) return;
+    try{
+      fbAuth.getRedirectResult().catch(function(err){
+        var code = (err && err.code) || "";
+        if(code && code !== "auth/no-auth-event") toast("구글 로그인 결과를 받지 못했어요 (" + code + ")");
+      });
+    }catch(err){}
+    fbAuth.onAuthStateChanged(function(user){
+      if(user) fbOnSignedIn(user);
+      else fbOnSignedOut();
+    });
+  }
+
   /* ------------------------------------------------------------------
      v1.4 · 알림용 오늘 진도율 동기화
      개인정보 없이 오늘의 진행 수치만 Firebase Realtime Database에 PUT.
+     v2.8: 로그인한 계정의 ID 토큰(?auth=)을 붙여 보낸다.
      실패해도 앱 동작에는 영향이 없다.
      ------------------------------------------------------------------ */
   var SYNC_URL = "https://health-up-21148-default-rtdb.firebaseio.com/healthup/today.json";
@@ -1409,9 +1626,15 @@
   var syncPending = false;
   var syncLastKey = "";
   var syncRetry = 0;
-  var syncState = "on";       /* on · wait */
+  var syncState = "login";    /* on · wait · login · denied */
 
   function syncStateText(){
+    if(!fbSignedIn()){
+      return (fbBoot === "sdkmissing")
+        ? "알림용 진도율 동기화: <b>로컬 저장 중</b> (Firebase를 불러오지 못함)"
+        : "알림용 진도율 동기화: <b>로그인 필요</b> · 기록은 이 기기에 저장 중";
+    }
+    if(syncState === "denied") return "알림용 진도율 동기화: <b>이 계정에는 권한이 없어요</b>";
     return (syncState === "on")
       ? "알림용 진도율 동기화: <b>활성화</b>"
       : "알림용 진도율 동기화: 전송 대기(자동 재시도)";
@@ -1459,6 +1682,12 @@
     if(!syncReady) return;
     if(syncTimer){ clearTimeout(syncTimer); syncTimer = null; }
     if(!syncPending) return;
+    /* v2.8: 비로그인·권한 없는 계정에서는 401 반복 없이 조용히 건너뛴다 */
+    if(!fbSignedIn()){
+      syncPending = false;
+      syncState = "login"; syncPaint();
+      return;
+    }
     syncPending = false;
     var p, body, key;
     try{
@@ -1468,8 +1697,15 @@
     }catch(err){ return; }
     if(key === syncLastKey) return;   /* 수치가 그대로면 다시 보내지 않는다 */
     syncLastKey = key;
-    try{
-      fetch(SYNC_URL, {
+    fbToken().then(function(token){
+      if(!token){
+        syncLastKey = "";
+        syncState = fbSignedIn() ? "wait" : "login";
+        syncPaint();
+        syncScheduleRetry();
+        return;
+      }
+      return fetch(fbAuthed(SYNC_URL, token), {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: body,
@@ -1478,17 +1714,20 @@
       }).then(function(res){
         if(res && res.ok){
           syncState = "on"; syncRetry = 0; syncPaint();
+        }else if(res && (res.status === 401 || res.status === 403)){
+          syncLastKey = "";
+          syncState = "denied"; syncPaint();   /* 재시도해도 같으니 반복하지 않는다 */
         }else{
+          syncLastKey = "";
           syncState = "wait"; syncPaint();
           syncScheduleRetry();
         }
       }).catch(function(){
+        syncLastKey = "";
         syncState = "wait"; syncPaint();
         syncScheduleRetry();
       });
-    }catch(err){
-      syncState = "wait"; syncPaint();
-    }
+    });
   }
 
   function syncScheduleRetry(){
@@ -2039,7 +2278,7 @@
   var BK_DAYS = 14;
   var cloudTimer = null;
   var cloudPending = false;
-  var cloudState = "idle";
+  var cloudState = "login";   /* on · wait · login · denied */
 
   function stampGet(k){
     try{ return parseInt(localStorage.getItem(k), 10) || 0; }catch(err){ return 0; }
@@ -2108,6 +2347,12 @@
   }
 
   function cloudStateText(){
+    if(!fbSignedIn()){
+      return (fbBoot === "sdkmissing")
+        ? "클라우드 전체 백업: <b>로컬 저장 중</b> (Firebase를 불러오지 못함)"
+        : "클라우드 전체 백업: <b>로그인 필요</b> · 기록은 이 기기에 저장 중";
+    }
+    if(cloudState === "denied") return "클라우드 전체 백업: <b>이 계정에는 권한이 없어요</b>";
     if(cloudState === "on") return "클라우드 전체 백업: <b>자동 저장 중</b>";
     if(cloudState === "wait") return "클라우드 전체 백업: 전송 대기(연결되면 다시 시도)";
     return "클라우드 전체 백업: <b>자동 저장</b> · 기기를 바꿔도 복원할 수 있어요";
@@ -2127,48 +2372,64 @@
 
   function cloudPush(){
     if(!cloudPending) return;
+    /* v2.8: 로그인 전에는 네트워크 요청을 만들지 않는다(401 반복 금지) */
+    if(!fbSignedIn()){
+      cloudPending = false;
+      cloudState = "login"; cloudPaint();
+      return;
+    }
     cloudPending = false;
     var body;
     try{
       body = JSON.stringify({ app: "workout-tracker", version: 1, savedAt: new Date().toISOString(), data: state });
     }catch(err){ return; }
-    try{
-      fetch(BACKUP_URL, {
+    fbToken().then(function(token){
+      if(!token){ cloudState = fbSignedIn() ? "wait" : "login"; cloudPaint(); return; }
+      return fetch(fbAuthed(BACKUP_URL, token), {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: body,
         cache: "no-store",
         keepalive: true
       }).then(function(res){
-        cloudState = (res && res.ok) ? "on" : "wait";
+        if(res && res.ok){ cloudState = "on"; }
+        else if(res && (res.status === 401 || res.status === 403)){ cloudState = "denied"; }
+        else { cloudState = "wait"; cloudPending = true; }
         cloudPaint();
       }).catch(function(){
         cloudState = "wait";
         cloudPending = true;
         cloudPaint();
       });
-    }catch(err){
-      cloudState = "wait";
-      cloudPaint();
-    }
+    });
   }
 
-  function cloudRestore(){
+  async function cloudRestore(){
+    if(!fbSignedIn()){
+      toast("구글 로그인 후에 클라우드 백업을 복원할 수 있어요");
+      authPaint();
+      return;
+    }
     toast("클라우드 백업을 확인하는 중…");
-    fetch(BACKUP_URL + "?t=" + Date.now(), { cache: "no-store" })
-      .then(function(res){ return (res && res.ok) ? res.json() : null; })
-      .then(async function(parsed){
-        if(!parsed || !parsed.data){ toast("클라우드에 저장된 백업이 아직 없어요"); return; }
-        var when = parsed.savedAt ? String(parsed.savedAt).slice(0, 10) : "저장 시각 미상";
-        var ok = await askConfirm("클라우드에서 복원할까요?", "클라우드 전체 백업(" + when + ")으로 이 기기의 운동 목록과 기록을 덮어씁니다.", "복원");
-        if(!ok) return;
-        if(!applyRestorePayload(parsed)){ toast("클라우드 백업 형식이 올바르지 않아요"); return; }
-        save();
-        closeSheet();
-        renderAll();
-        toast("클라우드 백업을 복원했어요");
-      })
-      .catch(function(){ toast("클라우드에 연결할 수 없어요. 잠시 뒤 다시 시도해 주세요"); });
+    try{
+      var token = await fbToken();
+      if(!token){ toast("로그인이 만료됐어요. 다시 로그인해 주세요"); return; }
+      var res = await fetch(fbAuthed(BACKUP_URL + "?t=" + Date.now(), token), { cache: "no-store" });
+      if(res && (res.status === 401 || res.status === 403)){ toast("이 계정에는 클라우드 백업 접근 권한이 없어요"); return; }
+      if(!res || !res.ok){ toast("클라우드에 연결할 수 없어요. 잠시 뒤 다시 시도해 주세요"); return; }
+      var parsed = await res.json();
+      if(!parsed || !parsed.data){ toast("클라우드에 저장된 백업이 아직 없어요"); return; }
+      var when = parsed.savedAt ? String(parsed.savedAt).slice(0, 10) : "저장 시각 미상";
+      var ok = await askConfirm("클라우드에서 복원할까요?", "클라우드 전체 백업(" + when + ")으로 이 기기의 운동 목록과 기록을 덮어씁니다.", "복원");
+      if(!ok) return;
+      if(!applyRestorePayload(parsed)){ toast("클라우드 백업 형식이 올바르지 않아요"); return; }
+      save();
+      closeSheet();
+      renderAll();
+      toast("클라우드 백업을 복원했어요");
+    }catch(err){
+      toast("클라우드에 연결할 수 없어요. 잠시 뒤 다시 시도해 주세요");
+    }
   }
 
   /* v2.6: 일반 운동 세트 사이 휴식 바 (스쿼트 카드의 휴식 블록과 같은 휴식 초 사용) */
@@ -2324,6 +2585,7 @@
   $("btnAddTop").addEventListener("click", function(){ openExSheet(null); });
   $("btnAdd").addEventListener("click", function(){ openExSheet(null); });
   $("btnSettings").addEventListener("click", openSettings);
+  $("btnAuthChip").addEventListener("click", fbLogin);   /* v2.8: 상단 로그인 칩 */
   $("btnTheme").addEventListener("click", function(){
     setTheme(state.set.theme === "dark" ? "light" : "dark");
     haptic(8);
@@ -3758,6 +4020,11 @@
           toggleRow("타이머 완료 시 자동 체크", "끝나면 Wall Sit 다음 세트를 체크", "autoCheck", state.set.autoCheck) +
           '<p class="hint">스쿼트 센서 감지음과 계단 목표 달성음도 위 알림음·진동 설정을 따릅니다.</p>' +
         "</div>" +
+        '<div class="group"><div class="group-title">클라우드 로그인</div>' +
+          '<div class="row"><div><b id="authWho">로그인 필요 · 로컬 저장 중</b><span class="sub">진도율 자동 알림과 클라우드 백업은 보안을 위해 로그인한 계정만 쓸 수 있어요 (weejm73 / indowee)</span></div></div>' +
+          '<button class="list-btn" id="btnAuth">' + GOOGLE_G + "Google 로그인</button>" +
+          '<p class="hint" id="authHint">운동 기록은 항상 이 기기에 먼저 저장돼요. 로그인하면 기기를 바꿔도 이어져요.</p>' +
+        "</div>" +
         '<div class="group"><div class="group-title">데이터</div>' +
           '<button class="list-btn" id="btnExport">' + ICON.download + "JSON 백업 내려받기</button>" +
           '<button class="list-btn" id="btnCloud">' + ICON.cloud + "클라우드에서 복원<small>전체 기록</small></button>" +
@@ -3769,9 +4036,18 @@
           '<p class="hint" id="cloudHint">' + cloudStateText() + '</p>' +
           '<p class="hint" id="syncHint">' + syncStateText() + '</p>' +
         "</div>" +
-        '<div class="ver-foot">버전 <b>v2.7</b> (2026-12-07) · 계단 수동 완료</div>' +
+        '<div class="ver-foot">버전 <b>v2.8</b> (2026-12-07) · 클라우드 로그인 보안</div>' +
       "</div>";
     openSheet(html, "settings");
+    authPaint();
+    syncPaint();
+    cloudPaint();
+
+    var authBtn = $("btnAuth");
+    if(authBtn) authBtn.addEventListener("click", function(){
+      if(fbSignedIn()) fbLogout();
+      else fbLogin();
+    });
 
     var seg = $("themeSeg");
     seg.addEventListener("click", function(ev){
@@ -3985,6 +4261,11 @@
       if(typeof daySt.curM === "number") state.st.curM = Math.max(state.st.curM, daySt.curM);
     }
     renderAll();
+    /* v2.8: 로그인 상태 복원(리다이렉트 복귀 포함) — 실패해도 앱은 로컬로 동작 */
+    if(fbInit()) fbWatch();
+    authPaint();
+    syncPaint();
+    cloudPaint();
     /* v1.1에서 없앤 스쿼트 모드 키가 저장소에 남아 있으면 한 번 정리해 쓴다 */
     if(legacyCleanup || themeMigrated) save();
     /* 첫 화면 그리기가 끝난 뒤부터 사용자 변경을 동기화한다 */
