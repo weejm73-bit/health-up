@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="건강UP">
 <meta name="description" content="스쿼트 자동 카운트, 계단 오르기 고도 측정, Wall Sit 세트·타이머 — 진행 상태를 은은한 배경 밴드로 구분한 오프라인 운동 트래커 (화이트·다크 글래스)">
-<title>건강UP v2.5 (2026-12-07) · 아령·Wall Sit 동기화</title>
+<title>건강UP v2.6 (2026-12-07) · 아령 무게·휴식일·백업</title>
 <style>
   /* ============================================================
      건강UP v2.1 · 화이트 글래스(기본) / 다크 글래스 테마
@@ -73,6 +73,9 @@
     --c50-bg:#D1FAE5; --c50-bd:#6EE7B7; --c50-fg:#047857;
     --c75-bg:#FEF3C7; --c75-bd:#FCD34D; --c75-fg:#92400E;
     --c100-bg:#10B981; --c100-bd:#10B981; --c100-fg:#FFFFFF;
+
+    /* v2.6: 휴식일 (회색-파랑 톤) */
+    --rest-bg:#DFE8F5; --rest-bd:#A9BFD9; --rest-fg:#33557F;
   }
   html[data-theme="dark"]{
     --bg:#080A0F;
@@ -127,6 +130,9 @@
     --c50-bg:rgba(45,212,191,.16); --c50-bd:rgba(45,212,191,.34); --c50-fg:#A7F3E6;
     --c75-bg:rgba(205,255,69,.16); --c75-bd:rgba(205,255,69,.34); --c75-fg:#E6FFA0;
     --c100-bg:#CDFF45; --c100-bd:#CDFF45; --c100-fg:#0B1002;
+
+    /* v2.6: 휴식일 (회색-파랑 톤) */
+    --rest-bg:rgba(133,166,207,.26); --rest-bd:rgba(150,182,219,.5); --rest-fg:#D6E4F6;
   }
 
   *, *::before, *::after{ box-sizing:border-box; }
@@ -793,6 +799,122 @@
   .confirm-actions{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:18px; }
   .confirm-actions .btn{ height:44px; }
 
+  /* ============================================================
+     v2.6 · 휴식일 · 누적 마일스톤 · 백업 · 일반 운동 휴식 바
+     ============================================================ */
+  /* 오늘을 휴식일로 지정하는 히어로 칩 */
+  .pill.rest-btn{
+    border:1px solid var(--line-2); background:var(--glass-2); color:var(--muted);
+    padding:0 10px; cursor:pointer; transition:background .15s, color .15s, border-color .15s, transform .1s;
+  }
+  .pill.rest-btn:active{ transform:scale(.96); }
+  .pill.rest-btn.on{
+    background:var(--rest-bg); border-color:var(--rest-bd); color:var(--rest-fg); box-shadow:none;
+  }
+
+  /* 달력·주간 스트립 휴식일 표시 */
+  .cal-cell.rest{
+    background:var(--rest-bg); border-color:var(--rest-bd); color:var(--rest-fg);
+    font-weight:800; box-shadow:none;
+  }
+  .cal-cell.rest::after{
+    content:""; position:absolute; left:50%; bottom:5px; transform:translateX(-50%);
+    width:5px; height:5px; border-radius:50%; background:var(--rest-fg); opacity:.65;
+  }
+  .cal-cell.rest.today{ box-shadow:inset 0 0 0 2px var(--acc); }
+  .cal-cell.rest.sel:not(.today){ box-shadow:inset 0 0 0 2px var(--ink); }
+  .cal-legend .lg.rest i{ background:var(--rest-bg); border-color:var(--rest-bd); }
+  .wtile.rest{ background:var(--rest-bg); border-color:var(--rest-bd); }
+  .wtile.rest b, .wtile.rest .wday{ color:var(--rest-fg); }
+  .tag.rest{ background:var(--rest-bg); color:var(--rest-fg); border:1px solid var(--rest-bd); }
+
+  /* 날짜 상세의 휴식일 토글 */
+  .dd-foot{ display:flex; justify-content:flex-end; margin-top:9px; }
+  .dd-rest{
+    height:29px; padding:0 11px; border-radius:9px; border:1px solid var(--line-2);
+    background:var(--glass-2); color:var(--muted); font-size:10.5px; font-weight:800;
+  }
+  .dd-rest:active{ background:var(--glass-3); }
+  .dd-rest.on{ background:var(--rest-bg); border-color:var(--rest-bd); color:var(--rest-fg); }
+
+  /* 누적 마일스톤·최고 기록 그리드 */
+  .mile-grid{ grid-column:1 / -1; display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:4px; }
+  .mile{
+    background:var(--acc-soft); border:1px solid var(--acc-line); border-radius:11px;
+    padding:7px 4px 6px; text-align:center; min-width:0;
+  }
+  .mile span{
+    display:block; font-size:8.5px; font-weight:800; color:var(--muted);
+    letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .mile b{
+    display:block; margin-top:2px; font-size:14px; font-weight:800; line-height:1.15;
+    letter-spacing:-.03em; color:var(--ink); font-variant-numeric:tabular-nums;
+  }
+  .mile b i{ font-style:normal; }
+  .mile b em{ font-style:normal; font-size:9px; font-weight:800; color:var(--muted); margin-left:1px; }
+  .mile u{
+    display:block; margin-top:1px; font-size:8.5px; font-weight:800; color:var(--muted);
+    text-decoration:none; font-variant-numeric:tabular-nums;
+  }
+
+  /* 운동 목록의 무게·메모 */
+  .ex-note{
+    font-size:9.5px; font-weight:700; color:var(--faint); margin-top:2px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+
+  /* 백업 권장 힌트 · 설정 버지 배지 */
+  #bkHint:empty{ display:none; }
+  .bk-hint{
+    display:flex; align-items:center; gap:10px; margin:0 0 12px;
+    padding:10px 12px; border-radius:14px;
+    background:var(--acc-soft); border:1px solid var(--acc-line);
+  }
+  .bk-hint .bk-ico{ flex:0 0 auto; font-size:15px; line-height:1; }
+  .bk-hint p{ flex:1; min-width:0; font-size:10.5px; line-height:1.5; font-weight:700; color:var(--ink-2); }
+  .bk-hint b{ color:var(--acc-text); }
+  .bk-hint button{
+    flex:0 0 auto; height:31px; padding:0 11px; border-radius:10px;
+    border:1px solid var(--acc-line); background:var(--glass); color:var(--acc-text);
+    font-size:11px; font-weight:800;
+  }
+  #btnSettings{ position:relative; }
+  #btnSettings.bk::after{
+    content:""; position:absolute; top:7px; right:7px; width:7px; height:7px;
+    border-radius:50%; background:var(--danger); box-shadow:0 0 0 2px var(--bg);
+  }
+
+  /* 일반 운동 세트 사이 휴식 바 (화면 아래·탭바 위) */
+  .rest-bar{
+    position:fixed; left:16px; right:16px; bottom:calc(74px + var(--safe-b)); z-index:44;
+    max-width:448px; margin:0 auto; padding:9px 11px 10px;
+    display:flex; align-items:center; gap:9px;
+    border-radius:15px; background:var(--sheet-bg); border:1px solid var(--acc-line);
+    box-shadow:0 10px 26px rgba(15,23,42,.16);
+    backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+  }
+  html[data-theme="dark"] .rest-bar{ box-shadow:0 12px 26px rgba(0,0,0,.5); }
+  .rest-bar .rb-info{ flex:1; min-width:0; }
+  .rest-bar .rb-top{
+    display:flex; align-items:baseline; justify-content:space-between; gap:8px;
+    font-size:10px; font-weight:800; color:var(--muted);
+  }
+  .rest-bar .rb-top b{ font-size:13.5px; color:var(--acc-text); font-variant-numeric:tabular-nums; }
+  .rest-bar .rb-track{ height:6px; border-radius:99px; background:var(--glass-3); margin-top:6px; overflow:hidden; }
+  .rest-bar .rb-track i{
+    display:block; height:100%; width:100%; border-radius:99px;
+    background:linear-gradient(90deg,var(--acc-2),var(--acc)); transition:width .2s linear;
+  }
+  .rest-bar .rb-actions{ display:flex; gap:5px; flex:0 0 auto; }
+  .rest-bar button{
+    height:34px; padding:0 9px; border-radius:10px; border:1px solid var(--acc-line);
+    background:var(--acc-soft); color:var(--acc-text); font-size:10.5px; font-weight:800; white-space:nowrap;
+  }
+  .rest-bar button:active{ background:var(--glass-3); }
+  body.resting .toast{ bottom:calc(146px + var(--safe-b)); }
+  body.resting .wake-pill{ display:none; }
+
   @media (max-width:360px){
     .app{ padding-left:12px; padding-right:12px; }
     .bento{ gap:12px; }
@@ -827,7 +949,7 @@
   <header class="top">
     <div class="brand">
       <h1>건강UP</h1>
-      <span class="ver-chip" title="앱 버전 v2.5 (2026-12-07)">v2.5 · 12/07</span>
+      <span class="ver-chip" title="앱 버전 v2.6 (2026-12-07)">v2.6 · 12/07</span>
     </div>
     <div class="top-actions">
       <div class="date-pill" id="todayLabel">오늘</div>
@@ -839,6 +961,7 @@
   </header>
 
   <main>
+    <div id="bkHint"></div>
     <section class="hero" id="today" aria-label="오늘 진행률">
       <div class="ring-wrap">
         <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
@@ -859,6 +982,7 @@
         <p id="heroSub">센서와 타이머로 오늘 세트를 하나씩 채워 보세요.</p>
         <div class="chips-row">
           <span class="pill hot" id="streakChip" title="연속 달성일"><span aria-hidden="true">🔥</span><span id="streakChipText">0일</span></span>
+          <button type="button" class="pill rest-btn" id="btnRestToday" aria-pressed="false" title="오늘을 휴식일로 지정">🌿 휴식일</button>
           <span class="pill blue">스쿼트 <b id="heroSqReps">0</b>회</span>
           <span class="pill blue">계단 <b id="heroStairM">0</b>m</span>
         </div>
@@ -1013,6 +1137,14 @@
         <div><b id="statBest">0</b><span>최고 기록</span></div>
       </div>
       <div class="week" id="weekStrip" aria-label="최근 7일"></div>
+      <div class="mile-grid" id="mileGrid" aria-label="누적 기록과 최고 기록">
+        <div class="mile"><span>누적 세트</span><b><i id="mileSets">0</i><em>세트</em></b></div>
+        <div class="mile"><span>누적 스쿼트</span><b><i id="mileSquat">0</i><em>회</em></b></div>
+        <div class="mile"><span>계단 상승</span><b><i id="mileStair">0</i><em>m</em></b><u id="mileFloors">0층</u></div>
+        <div class="mile"><span>Wall Sit</span><b><i id="mileWall">0</i><em>세트</em></b></div>
+        <div class="mile"><span>최장 연속</span><b><i id="mileBest">0</i><em>일</em></b></div>
+        <div class="mile"><span>휴식일</span><b><i id="mileRest">0</i><em>일</em></b></div>
+      </div>
     </section>
 
     <section class="cal-card card" id="calCard" aria-label="월간 달성 달력">
@@ -1029,6 +1161,7 @@
         <span class="lg c50" title="50~74% 달성"><i></i>50%</span>
         <span class="lg c75" title="75~99% 달성"><i></i>75%</span>
         <span class="lg c100" title="전체 달성 · 100%"><i></i>100%</span>
+        <span class="lg rest" title="휴식일 · 연속 달성 유지"><i></i>휴식</span>
       </div>
       <div class="day-detail" id="dayDetail"></div>
     </section>
@@ -1056,6 +1189,16 @@
   <div class="grab"></div>
   <div id="sheetInner"></div>
 </section>
+<div class="rest-bar" id="restBar" hidden role="status" aria-live="off" aria-label="휴식 타이머">
+  <div class="rb-info">
+    <div class="rb-top"><span>휴식 중</span><b><span id="restBarLeft">60</span>초</b></div>
+    <div class="rb-track"><i id="restBarFill"></i></div>
+  </div>
+  <div class="rb-actions">
+    <button type="button" id="restBarSkip">건너뛰기</button>
+    <button type="button" id="restBarAdd">+30초</button>
+  </div>
+</div>
 <div class="wake-pill" id="wakePill" role="status" aria-live="polite"><i aria-hidden="true"></i>화면 켜짐 유지</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="fileInput" accept="application/json,.json" hidden>
@@ -1088,7 +1231,8 @@
     download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg>',
     upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 20h16"/></svg>',
     trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 13h10l1-13"/></svg>',
-    reset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>'
+    reset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>',
+    cloud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6 9.5 3.5 3.5 0 0 0 7 18Z"/><path d="M12 10v5"/><path d="m9.6 12.6 2.4 2.4 2.4-2.4"/></svg>'
   };
 
   function defaults(){
@@ -1106,6 +1250,7 @@
         sound: true,
         vibrate: true,
         autoCheck: true,
+        restOn: true,
         theme: "light",
         themeV: 2
       },
@@ -1136,11 +1281,19 @@
   var themeMigrated = false;   /* v2.1: 예전(다크 기본) 저장값을 화이트 글래스로 한 번만 옮김 */
 
   function normEx(e){
+    /* v2.6: 무게(kg)·메모는 선택 값 — 비어 있으면 표시하지 않는다 */
+    var kg = (e && e.kg !== undefined && e.kg !== null) ? String(e.kg).replace(/[^0-9.]/g, "").slice(0, 6) : "";
+    if(kg){
+      var kn = parseFloat(kg);
+      kg = (isFinite(kn) && kn > 0) ? String(Math.round(kn * 100) / 100) : "";
+    }
     return {
       id: String(e.id || ("ex-" + Math.random().toString(36).slice(2, 8))),
       name: String(e.name || "운동").slice(0, 40),
       target: String(e.target || "").slice(0, 24),
-      sets: clamp(parseInt(e.sets, 10) || 3, 1, 12)
+      sets: clamp(parseInt(e.sets, 10) || 3, 1, 12),
+      kg: kg,
+      memo: String(e.memo || "").slice(0, 40)
     };
   }
 
@@ -1332,9 +1485,11 @@
 
   document.addEventListener("visibilitychange", function(){
     if(document.hidden && syncPending) syncSend();
+    if(document.hidden && cloudPending) cloudPush();
   });
   window.addEventListener("pagehide", function(){
     if(syncPending) syncSend();
+    if(cloudPending) cloudPush();
   });
 
   function save(){
@@ -1346,6 +1501,7 @@
       renderStorageWarn();
     }
     syncQueue();
+    cloudQueue();
   }
 
   function ensureDay(key){
@@ -1372,9 +1528,15 @@
     return d;
   }
 
+  /* v2.6: 휴식일 — 스트릭을 끊지 않고, 일수에도 더하지 않는다 */
+  function isRestDay(key){
+    var d = state.days[key];
+    return !!(d && typeof d === "object" && d.rest === true);
+  }
+
   function dayStat(key){
     var d = state.days[key];
-    var empty = { done:0, total:0, doneSets:0, totalSets:0, complete:false, exists:false, items:[] };
+    var empty = { done:0, total:0, doneSets:0, totalSets:0, complete:false, exists:false, items:[], rest:isRestDay(key) };
     if(!d) return empty;
     var isToday = (key === currentDay);
     var list = [];
@@ -1398,35 +1560,52 @@
     return {
       done: done, total: total, doneSets: doneSets, totalSets: totalSets,
       complete: total > 0 && done === total && totalSets > 0,
-      exists: totalSets > 0, items: items
+      exists: totalSets > 0, items: items, rest: isRestDay(key)
     };
   }
 
   function streakCount(){
     var d = new Date();
-    if(!dayStat(ymd(d)).complete) d.setDate(d.getDate() - 1);
+    var key = ymd(d);
+    if(!dayStat(key).complete && !isRestDay(key)) d.setDate(d.getDate() - 1);
     var n = 0;
     for(var i = 0; i < 3650; i++){
-      if(dayStat(ymd(d)).complete){ n++; d.setDate(d.getDate() - 1); }
+      var k = ymd(d);
+      if(isRestDay(k)){ d.setDate(d.getDate() - 1); continue; }   /* 휴식일: 끊지도, 세지도 않음 */
+      if(dayStat(k).complete){ n++; d.setDate(d.getDate() - 1); }
       else break;
     }
     return n;
   }
 
   function allStats(){
-    var keys = Object.keys(state.days).filter(function(k){ return dayStat(k).complete; }).sort();
-    var best = 0, cur = 0, prev = null;
+    var keys = Object.keys(state.days).sort();
+    var best = 0, totalDays = 0, restDays = 0;
     keys.forEach(function(k){
-      var t = parseYmd(k).getTime();
-      if(prev !== null && (t - prev) === 86400000) cur++; else cur = 1;
-      if(cur > best) best = cur;
-      prev = t;
+      if(isRestDay(k)) restDays++;
+      else if(dayStat(k).complete) totalDays++;
     });
+    /* 최장 스트릭: 기록이 있는 첫날부터 오늘까지 하루씩 보며, 휴식일은 건너뛴다 */
+    if(keys.length){
+      var start = parseYmd(keys[0]);
+      var end = new Date();
+      var d = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+      var cur = 0, guard = 0;
+      while(d.getTime() <= end.getTime() && guard < 4000){
+        guard++;
+        var k = ymd(d);
+        if(isRestDay(k)){ /* 휴식일  건너뜀 */ }
+        else if(dayStat(k).complete){ cur++; if(cur > best) best = cur; }
+        else cur = 0;
+        d.setDate(d.getDate() + 1);
+      }
+    }
     var ym = ymd(new Date()).slice(0, 7);
     return {
       best: best,
-      totalDays: keys.length,
-      monthCount: keys.filter(function(k){ return k.slice(0, 7) === ym; }).length
+      totalDays: totalDays,
+      restDays: restDays,
+      monthCount: keys.filter(function(k){ return !isRestDay(k) && dayStat(k).complete && k.slice(0, 7) === ym; }).length
     };
   }
 
@@ -1476,6 +1655,13 @@
 
   function renderHero(){
     var st = dayStat(currentDay);
+    var restToday = isRestDay(currentDay);
+    var restBtn = $("btnRestToday");
+    if(restBtn){
+      restBtn.classList.toggle("on", restToday);
+      restBtn.setAttribute("aria-pressed", restToday ? "true" : "false");
+      restBtn.title = restToday ? "오늘 휴식일 해제" : "오늘을 휴식일로 지정";
+    }
     var p = st.totalSets ? (st.doneSets / st.totalSets) : 0;
     var ring = $("progRing");
     if(ring){
@@ -1487,7 +1673,12 @@
     $("progSetsTotal").textContent = st.totalSets;
     var left = Math.max(0, st.totalSets - st.doneSets);
     var title, sub;
-    if(st.complete && st.total){
+    if(restToday){
+      title = "오늘은 휴식일 🌿";
+      sub = st.complete
+        ? "운동도 모두 채웠지만, 연속 달성에는 휴식일로 남겨 두었어요."
+        : "쉬어 가는 날도 연속 달성이 끊기지 않아요. 운동하려면 휴식일 버튼을 한 번 더 누르세요.";
+    }else if(st.complete && st.total){
       title = "오늘 목표 달성 🎉";
       sub = "오늘 세트를 모두 채웠어요. 기록을 남기고 내일도 이어가요.";
     }else if(st.doneSets === 0){
@@ -1589,13 +1780,17 @@
           (on ? ICON.check : "") + "<span>" + (j + 1) + "</span></button>";
       }
       var tool = toolInfo(e);
+      /* v2.6: 목표 옆에 무게를 붙여 `40회 · 6kg`처럼 보여 준다 */
+      var targetText = e.target ? esc(e.target) : "";
+      if(e.kg) targetText += (targetText ? " · " : "") + esc(e.kg) + "kg";
       return '<article class="ex' + (all ? " done" : "") + '" data-id="' + esc(e.id) + '">' +
         '<button class="l-ico" data-act="edit" aria-label="' + esc(e.name) + ' 수정">' + pictoSvg(exPictoKey(e.name, e.id)) + '</button>' +
         '<div class="ex-title">' +
-          '<div class="ex-name">' + esc(e.name) + (e.target ? '<span class="ex-target">' + esc(e.target) + '</span>' : "") + '</div>' +
+          '<div class="ex-name">' + esc(e.name) + (targetText ? '<span class="ex-target">' + targetText + '</span>' : "") + '</div>' +
           '<div class="ex-meta"><span class="ex-count">' + doneN + " / " + e.sets + " 세트</span>" +
             (tool ? ' · <button class="linkbtn" data-act="' + tool.act + '">' + tool.label + '</button>' : "") +
           "</div>" +
+          (e.memo ? '<div class="ex-note">' + esc(e.memo) + "</div>" : "") +
         "</div>" +
         '<div class="l-right">' +
           '<div class="chips">' + chips + "</div>" +
@@ -1682,9 +1877,10 @@
       var cls = "wtile";
       var band = ratioBand(st);
       if(band !== "none") cls += " " + band;
+      if(isRestDay(key)) cls += " rest";
       if(key === currentDay) cls += " today";
       var wd = ["일","월","화","수","목","금","토"][d.getDay()];
-      week.push('<div class="' + cls + '" title="' + key + ' ' + st.done + "/" + st.total + ' 완료"><span class="wday">' + wd + '</span><b>' + d.getDate() + '</b></div>');
+      week.push('<div class="' + cls + '" title="' + key + (isRestDay(key) ? ' 휴식일' : " " + st.done + "/" + st.total + ' 완료') + '"><span class="wday">' + wd + '</span><b>' + d.getDate() + '</b></div>');
     }
     $("weekStrip").innerHTML = week.join("");
 
@@ -1705,10 +1901,11 @@
       var cls = "cal-cell";
       if(future) cls += " future";
       else cls += " " + ratioBand(st);
+      if(isRestDay(key)) cls += " rest";
       if(key === currentDay) cls += " today";
       if(key === selectedDay) cls += " sel";
       var pct = st.totalSets ? Math.round(st.doneSets / st.totalSets * 100) : 0;
-      html += '<button class="' + cls + '" data-day="' + key + '"' + (future ? " disabled" : "") + ' aria-label="' + key + " " + st.done + "개 완료 " + pct + "퍼센트" + (st.complete ? " 전체 달성" : "") + '">' + d + '</button>';
+      html += '<button class="' + cls + '" data-day="' + key + '"' + (future ? " disabled" : "") + ' aria-label="' + key + (isRestDay(key) ? " 휴식일" : " " + st.done + "개 완료 " + pct + "퍼센트" + (st.complete ? " 전체 달성" : "")) + '">' + d + '</button>';
     }
     $("calGrid").innerHTML = html;
     renderDayDetail();
@@ -1719,20 +1916,67 @@
     var label = p[1] + "월 " + p[2] + "일";
     var st = dayStat(selectedDay);
     var dayRec = state.days[selectedDay];
+    var rest = isRestDay(selectedDay);
     var stairM = (dayRec && dayRec.st && typeof dayRec.st.m === "number") ? dayRec.st.m : 0;
     var stairTag = stairM > 0 ? '<span class="tag on">계단 ' + (Math.round(stairM * 10) / 10) + 'm · ' + (Math.round(stairM / 3 * 10) / 10) + '층</span>' : "";
+    var restTag = rest ? '<span class="tag rest">🌿 휴식일</span>' : "";
+    /* v2.6: 선택한 날을 휴식일로 지정/해제 */
+    var foot = '<div class="dd-foot"><button type="button" class="dd-rest' + (rest ? " on" : "") +
+      '" data-rest-toggle="' + selectedDay + '" aria-pressed="' + (rest ? "true" : "false") + '">' +
+      (rest ? "휴식일 해제" : "휴식일로 지정") + "</button></div>";
     if(!st.exists || st.totalSets === 0){
-      $("dayDetail").innerHTML = "<b>" + label + "</b> · " + (stairM > 0 ? "계단 기록" : "기록이 없습니다") +
-        (stairTag ? '<div class="dd-tags">' + stairTag + "</div>" : "");
+      $("dayDetail").innerHTML = "<b>" + label + "</b> · " + (rest ? "휴식일" : (stairM > 0 ? "계단 기록" : "기록이 없습니다")) +
+        ((restTag || stairTag) ? '<div class="dd-tags">' + restTag + stairTag + "</div>" : "") + foot;
       return;
     }
     var tags = st.items.map(function(it){
       return '<span class="tag' + (it.complete ? " on" : "") + '">' + esc(it.name) + " " + it.done + "/" + it.sets + "</span>";
     }).join("") + stairTag;
     $("dayDetail").innerHTML =
-      '<div class="dd-head"><b>' + label + (st.complete ? " · 전체 달성 🎉" : "") + '</b>' +
+      '<div class="dd-head"><b>' + label + (rest ? " · 휴식일 🌿" : (st.complete ? " · 전체 달성 🎉" : "")) + '</b>' +
       "<span>" + st.done + "/" + st.total + " 운동 · " + st.doneSets + "/" + st.totalSets + " 세트</span></div>" +
-      '<div class="dd-tags">' + tags + "</div>";
+      '<div class="dd-tags">' + restTag + tags + "</div>" + foot;
+  }
+
+  /* v2.6: 누적 완료 세트·스쿼트·계단·Wall Sit (휴식일 포함하지 않음) */
+  function cumStats(){
+    var sets = 0, squat = 0, stair = 0, wall = 0, restDays = 0;
+    Object.keys(state.days).forEach(function(k){
+      var d = state.days[k];
+      if(!d || typeof d !== "object") return;
+      if(d.rest === true) restDays++;
+      var names = {};
+      Object.keys(d.s || {}).forEach(function(id){ names[id] = (d.s[id] && d.s[id].n) || ""; });
+      if(k === currentDay) state.ex.forEach(function(e){ names[e.id] = e.name; });
+      Object.keys(d.c || {}).forEach(function(id){
+        var arr = d.c[id];
+        if(!Array.isArray(arr)) return;
+        var dn = 0;
+        for(var i = 0; i < arr.length; i++) if(arr[i] === true) dn++;
+        sets += dn;
+        if(exPictoKey(names[id] || "", id) === "wall") wall += dn;
+      });
+      Object.keys(d.rp || {}).forEach(function(id){
+        if(exPictoKey(names[id] || "", id) === "squat") squat += (parseInt(d.rp[id], 10) || 0);
+      });
+      if(d.st && typeof d.st.m === "number") stair += d.st.m;
+    });
+    /* 아직 세트로 확정되지 않은 이번 세트 횟수도 오늘 기록에 포함 */
+    if(state.sq && state.sq.curDate === currentDay) squat += (parseInt(state.sq.curRep, 10) || 0);
+    return { sets: sets, squat: squat, stair: Math.round(stair * 10) / 10, wall: wall, restDays: restDays };
+  }
+
+  function renderMile(){
+    if(!$("mileSets")) return;
+    var c = cumStats();
+    var a = allStats();
+    $("mileSets").textContent = c.sets;
+    $("mileSquat").textContent = c.squat;
+    $("mileStair").textContent = c.stair;
+    $("mileFloors").textContent = "" + (Math.round(c.stair / 3 * 10) / 10) + "층";
+    $("mileWall").textContent = c.wall;
+    $("mileBest").textContent = a.best;
+    $("mileRest").textContent = c.restDays;
   }
 
   function renderStorageWarn(){
@@ -1742,6 +1986,210 @@
       '<div class="storage-warn">이 브라우저에서 저장소를 쓸 수 없어 기록이 이번 화면에만 남습니다. 설정에서 JSON 백업을 활용해 주세요.</div>';
   }
 
+  /* ================= v2.6 휴식일 ================= */
+  function toggleRestDay(key){
+    key = key || currentDay;
+    if(key > currentDay){ toast("미래 날짜는 휴식일로 지정할 수 없어요"); return; }
+    if(!state.days[key] || typeof state.days[key] !== "object") state.days[key] = { c:{}, s:{}, u:0 };
+    var d = state.days[key];
+    if(d.rest){
+      delete d.rest;
+      /* 기록이 없는 과거 날짜는 빈 항목으로 남기지 않는다(오늘은 세트 칸 때문에 그대로 둔다) */
+      if(key !== currentDay && !Object.keys(d.c || {}).length && !Object.keys(d.s || {}).length &&
+         !Object.keys(d.rp || {}).length && !(d.st && d.st.m)) delete state.days[key];
+      save();
+      renderAll();
+      toast("휴식일을 해제했어요");
+    }else{
+      d.rest = true;
+      d.u = Date.now();
+      save();
+      renderAll();
+      toast(key === currentDay ? "오늘을 휴식일로 표시했어요 🌿 연속 달성이 유지돼요" : "휴식일로 표시했어요 🌿");
+    }
+    haptic(10);
+  }
+
+  /* ================= v2.6 기록 유실 방지 (백업 리마인드 · 클라우드 전체 백업) ================= */
+  var BK_KEY = KEY + ".backupAt";
+  var FIRST_KEY = KEY + ".first";
+  var BACKUP_URL = "https://health-up-21148-default-rtdb.firebaseio.com/healthup/backup.json";
+  var BK_DAYS = 14;
+  var cloudTimer = null;
+  var cloudPending = false;
+  var cloudState = "idle";
+
+  function stampGet(k){
+    try{ return parseInt(localStorage.getItem(k), 10) || 0; }catch(err){ return 0; }
+  }
+  function stampSet(k, v){
+    try{ localStorage.setItem(k, String(v)); }catch(err){}
+  }
+
+  function hasRecords(){
+    var keys = Object.keys(state.days);
+    for(var i = 0; i < keys.length; i++){
+      if(dayHasRecord(state.days[keys[i]])) return true;
+    }
+    return false;
+  }
+
+  function dayHasRecord(d){
+    if(!d || typeof d !== "object") return false;
+    if(d.rest === true) return true;
+    if(d.st && typeof d.st.m === "number" && d.st.m > 0) return true;
+    if(d.rp && Object.keys(d.rp).length) return true;
+    var cs = d.c || {};
+    for(var id in cs){
+      if(!Object.prototype.hasOwnProperty.call(cs, id)) continue;
+      var arr = cs[id];
+      if(Array.isArray(arr) && arr.indexOf(true) >= 0) return true;
+    }
+    return false;
+  }
+
+  /* 가장 이른 기록 날짜(ms) — 백업 이력이 없을 때 기산점 */
+  function earliestRecordTime(){
+    var keys = Object.keys(state.days).sort();
+    for(var i = 0; i < keys.length; i++){
+      if(dayHasRecord(state.days[keys[i]])) return parseYmd(keys[i]).getTime();
+    }
+    return 0;
+  }
+
+  /* 마지막 백업(없으면 첫 기록·첫 사용) 후 지난 일수 */
+  function backupAgeDays(){
+    var base = stampGet(BK_KEY) || earliestRecordTime() || stampGet(FIRST_KEY) || Date.now();
+    return Math.floor((Date.now() - base) / 86400000);
+  }
+
+  function backupDue(){
+    if(!hasRecords()) return false;
+    return backupAgeDays() >= BK_DAYS;
+  }
+
+  function renderBackup(){
+    var btn = $("btnSettings");
+    var due = backupDue();
+    if(btn) btn.classList.toggle("bk", due);
+    var host = $("bkHint");
+    if(!host) return;
+    if(!due){ host.innerHTML = ""; return; }
+    var last = stampGet(BK_KEY);
+    var days = backupAgeDays();
+    var msg = last
+      ? "마지막 JSON 백업이 <b>" + days + "일 전</b>이에요. 기기를 바꾸거나 캐시를 지우면 기록이 사라질 수 있어요."
+      : "기록이 쌓였는데 <b>백업 파일이 아직 없어요</b>. 한 번만 내려받아 두면 안전해요.";
+    host.innerHTML = '<div class="bk-hint"><span class="bk-ico" aria-hidden="true">🗂️</span>' +
+      "<p>" + msg + "</p>" +
+      '<button type="button" id="bkNow">지금 백업</button></div>';
+  }
+
+  function cloudStateText(){
+    if(cloudState === "on") return "클라우드 전체 백업: <b>자동 저장 중</b>";
+    if(cloudState === "wait") return "클라우드 전체 백업: 전송 대기(연결되면 다시 시도)";
+    return "클라우드 전체 백업: <b>자동 저장</b> · 기기를 바꿔도 복원할 수 있어요";
+  }
+  function cloudPaint(){
+    var el = $("cloudHint");
+    if(el) el.innerHTML = cloudStateText();
+  }
+
+  /* 전체 state를 4초 디바운스로 healthup/backup.json 에 올린다(오늘 진도율 동기화는 그대로 유지) */
+  function cloudQueue(){
+    if(!syncReady) return;
+    cloudPending = true;
+    if(cloudTimer) clearTimeout(cloudTimer);
+    cloudTimer = setTimeout(function(){ cloudTimer = null; cloudPush(); }, 4000);
+  }
+
+  function cloudPush(){
+    if(!cloudPending) return;
+    cloudPending = false;
+    var body;
+    try{
+      body = JSON.stringify({ app: "workout-tracker", version: 1, savedAt: new Date().toISOString(), data: state });
+    }catch(err){ return; }
+    try{
+      fetch(BACKUP_URL, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: body,
+        cache: "no-store",
+        keepalive: true
+      }).then(function(res){
+        cloudState = (res && res.ok) ? "on" : "wait";
+        cloudPaint();
+      }).catch(function(){
+        cloudState = "wait";
+        cloudPending = true;
+        cloudPaint();
+      });
+    }catch(err){
+      cloudState = "wait";
+      cloudPaint();
+    }
+  }
+
+  function cloudRestore(){
+    toast("클라우드 백업을 확인하는 중…");
+    fetch(BACKUP_URL + "?t=" + Date.now(), { cache: "no-store" })
+      .then(function(res){ return (res && res.ok) ? res.json() : null; })
+      .then(async function(parsed){
+        if(!parsed || !parsed.data){ toast("클라우드에 저장된 백업이 아직 없어요"); return; }
+        var when = parsed.savedAt ? String(parsed.savedAt).slice(0, 10) : "저장 시각 미상";
+        var ok = await askConfirm("클라우드에서 복원할까요?", "클라우드 전체 백업(" + when + ")으로 이 기기의 운동 목록과 기록을 덮어씁니다.", "복원");
+        if(!ok) return;
+        if(!applyRestorePayload(parsed)){ toast("클라우드 백업 형식이 올바르지 않아요"); return; }
+        save();
+        closeSheet();
+        renderAll();
+        toast("클라우드 백업을 복원했어요");
+      })
+      .catch(function(){ toast("클라우드에 연결할 수 없어요. 잠시 뒤 다시 시도해 주세요"); });
+  }
+
+  /* v2.6: 일반 운동 세트 사이 휴식 바 (스쿼트 카드의 휴식 블록과 같은 휴식 초 사용) */
+  var restBar = { on:false, total:0, endAt:0, iv:null };
+
+  function restBarStart(sec){
+    sec = parseInt(sec, 10) || 0;
+    if(sec <= 0) return;
+    restBar.on = true;
+    restBar.total = sec * 1000;
+    restBar.endAt = Date.now() + restBar.total;
+    var el = $("restBar");
+    if(el) el.hidden = false;
+    document.body.classList.add("resting");
+    if(restBar.iv) clearInterval(restBar.iv);
+    restBar.iv = setInterval(restBarTick, 200);
+    restBarTick();
+  }
+
+  function restBarTick(){
+    if(!restBar.on) return;
+    var left = Math.max(0, restBar.endAt - Date.now());
+    var l = $("restBarLeft");
+    if(l) l.textContent = Math.ceil(left / 1000);
+    var f = $("restBarFill");
+    if(f) f.style.width = (restBar.total ? (left / restBar.total * 100) : 0) + "%";
+    if(left <= 0) restBarEnd(true);
+  }
+
+  function restBarEnd(announce){
+    if(!restBar.on) return;
+    restBar.on = false;
+    if(restBar.iv){ clearInterval(restBar.iv); restBar.iv = null; }
+    var el = $("restBar");
+    if(el) el.hidden = true;
+    document.body.classList.remove("resting");
+    if(announce){
+      beep();
+      haptic([80, 60, 120]);
+      toast("휴식 끝! 다음 세트 시작 💪");
+    }
+  }
+
   function renderAll(){
     applyTheme();
     renderHeader();
@@ -1749,12 +2197,14 @@
     renderList();
     renderWall();
     renderHistory();
+    renderMile();
     renderSq();
     renderStairs();
     renderTimerBadge();
     renderPresets();
     updateTimer();
     renderStorageWarn();
+    renderBackup();
   }
 
   /* ---------------- actions ---------------- */
@@ -1778,6 +2228,10 @@
     }
     d.u = Date.now();
     save();
+    /* v2.6: 일반 운동 세트를 하나 체크하면 화면 아래 휴식 바가 돌아간다 */
+    if(act === "set" && arr[i] === true && !isSensorExercise(e) && state.set.restOn && state.sq.restSec > 0){
+      restBarStart(state.sq.restSec);
+    }
     syncCard(e.id);
     renderHero();
     renderSq();
@@ -1842,6 +2296,14 @@
     toast(state.set.theme === "dark" ? "다크 글래스로 바꿨어요 🌙" : "화이트 글래스로 바꿨어요 ☀️");
   });
 
+  /* v2.6: 오늘을 휴식일로 / 백업 권장 힌트의 지금 백업 */
+  var restTodayBtn = $("btnRestToday");
+  if(restTodayBtn) restTodayBtn.addEventListener("click", function(){ toggleRestDay(currentDay); });
+  var bkHost = $("bkHint");
+  if(bkHost) bkHost.addEventListener("click", function(ev){
+    if(ev.target.closest("#bkNow")) exportData();
+  });
+
   var tabs = document.querySelectorAll(".tab");
   Array.prototype.forEach.call(tabs, function(tab){
     tab.addEventListener("click", function(){
@@ -1867,11 +2329,17 @@
     selectedDay = b.getAttribute("data-day");
     renderCalendar();
   });
+  /* v2.6: 선택한 날의 휴식일 지정/해제 */
+  $("dayDetail").addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-rest-toggle]");
+    if(!b) return;
+    toggleRestDay(b.getAttribute("data-rest-toggle"));
+  });
 
   /* ---------------- timer ---------------- */
   /* v2.0: performance.now가 아니라 벽시계(Date.now) 기준. 일시정지까지 누적한 elapsedMs + 이번 구간 경과로 남은 시간을 구해,
      다른 앱에 다녀온 사이 흐른 시간도 복귀 즉시 반영한다 */
-  var timer = { total: state.set.timer, remaining: state.set.timer, running: false, elapsedMs: 0, startedAt: 0, iv: null };
+  var timer = { total: state.set.timer, remaining: state.set.timer, running: false, elapsedMs: 0, startedAt: 0, iv: null, warned5: false };
 
   function timerElapsedMs(){
     return timer.elapsedMs + (timer.running ? Math.max(0, Date.now() - timer.startedAt) : 0);
@@ -1980,6 +2448,15 @@
     updateSqRest();
     toast("휴식 30초 추가");
   });
+  /* v2.6: 일반 운동 휴식 바 */
+  $("restBarSkip").addEventListener("click", function(){ restBarEnd(false); });
+  $("restBarAdd").addEventListener("click", function(){
+    if(!restBar.on) return;
+    restBar.endAt += 30000;
+    restBar.total += 30000;
+    restBarTick();
+    toast("휴식 30초 추가");
+  });
 
   /* ---------------- stair altimeter events ---------------- */
   $("stairStart").addEventListener("click", function(){
@@ -2009,7 +2486,17 @@
     if(!timer.running) return;
     timerCalcRemaining();
     if(timer.remaining <= 0){ finishTimer(); return; }
+    timerWarn();
     updateTimer();
+  }
+
+  /* v2.6: 종료 5초 전 예고 진동 — 화면을 보지 않고도 끝을 알 수 있다 */
+  function timerWarn(){
+    if(timer.remaining > 5){ timer.warned5 = false; return; }
+    if(!timer.warned5){
+      timer.warned5 = true;
+      haptic([60, 60, 60]);
+    }
   }
 
   /* v2.0: 다른 앱에 다녀오거나 화면이 다시 보일 때 실제 흐른 시간으로 즉시 다시 계산 */
@@ -2017,6 +2504,7 @@
     if(!timer.running) return;
     timerCalcRemaining();
     if(timer.remaining <= 0){ finishTimer(); return; }
+    timerWarn();
     updateTimer();
   }
 
@@ -2208,6 +2696,8 @@
     }
     state.sq.curRep += n;
     save(); renderSq();
+    /* v2.6: 5회·10회 단위마다 짧은 더블 진동 — 화면을 보지 않아도 세어진다 */
+    if(state.sq.curRep % 5 === 0) haptic([40, 50, 40]);
     bumpSqRep();
   }
 
@@ -2264,10 +2754,10 @@
     var done = sqDoneSets();
     if(done >= e.sets){
       beep();
-      haptic([60, 70, 60, 70, 140]);
+      haptic([120, 60, 120, 60, 260]);   /* v2.6: 마지막 세트 완료 진동 */
       toast("🎉 스쿼트 " + e.sets + "세트 완료! 오늘 " + sqTotalReps() + "회");
     }else{
-      haptic(25);
+      haptic([90, 50, 90, 50, 220]);   /* v2.6: 세트 목표 달성 완료 진동 */
       toast((idx + 1) + "세트 체크 · " + rep + "회 (오늘 " + sqTotalReps() + "회)");
       sqStartRest();
     }
@@ -2976,6 +3466,8 @@
       '<div class="sheet-body">' +
         '<label class="field"><span>운동 이름</span><input class="input" id="exName" maxlength="40" placeholder="예: 플랭크" value="' + esc(e ? e.name : "") + '" enterkeyhint="done"></label>' +
         '<label class="field"><span>목표 (횟수·시간)</span><input class="input" id="exTarget" maxlength="24" placeholder="예: 30회, 1분" value="' + esc(e ? e.target : "") + '"></label>' +
+        '<label class="field"><span>무게 (kg · 선택)</span><input class="input" id="exKg" inputmode="decimal" maxlength="6" placeholder="예: 6" value="' + esc(e ? (e.kg || "") : "") + '"></label>' +
+        '<label class="field"><span>메모 (선택)</span><input class="input" id="exMemo" maxlength="40" placeholder="예: 자세 천천히" value="' + esc(e ? (e.memo || "") : "") + '"></label>' +
         '<div class="row" style="margin:6px 2px 14px"><div><b>세트 수</b><span class="sub">1–12세트까지 설정할 수 있어요</span></div>' +
           '<div class="stepper"><button type="button" id="setMinus" aria-label="세트 줄이기">−</button><output id="exSets">' + (e ? e.sets : 3) + '</output><button type="button" id="setPlus" aria-label="세트 늘리기">+</button></div>' +
         "</div>" +
@@ -3017,13 +3509,27 @@
   function saveExercise(id, sets){
     var name = $("exName").value.trim();
     var target = $("exTarget").value.trim();
+    /* v2.6: 무게(kg)·메모는 선택 — 무게는 숫자만 받고 빈 값이면 지운다 */
+    var kgEl = $("exKg"), memoEl = $("exMemo");
+    var kgRaw = kgEl ? String(kgEl.value).replace(",", ".").trim() : "";
+    var kg = "";
+    if(kgRaw){
+      var kn = parseFloat(kgRaw);
+      if(!isFinite(kn) || kn <= 0 || kn > 500){
+        toast("무게는 0보다 큰 숫자(kg)로 입력해 주세요");
+        if(kgEl) kgEl.focus();
+        return;
+      }
+      kg = String(Math.round(kn * 10) / 10);
+    }
+    var memo = memoEl ? memoEl.value.trim().slice(0, 40) : "";
     if(!name){ toast("운동 이름을 입력해 주세요"); $("exName").focus(); return; }
     if(id){
       var e = null;
       for(var i = 0; i < state.ex.length; i++) if(state.ex[i].id === id) e = state.ex[i];
-      if(e){ e.name = name; e.target = target; e.sets = sets; }
+      if(e){ e.name = name; e.target = target; e.sets = sets; e.kg = kg; e.memo = memo; }
     }else{
-      state.ex.push({ id: "ex-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: name, target: target, sets: sets });
+      state.ex.push({ id: "ex-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: name, target: target, sets: sets, kg: kg, memo: memo });
     }
     ensureDay(currentDay);
     save();
@@ -3039,6 +3545,11 @@
   }
 
   function openSettings(){
+    var due = backupDue();
+    var lastBk = stampGet(BK_KEY);
+    var bkInfo = lastBk
+      ? "마지막 JSON 백업: <b>" + new Date(lastBk).toLocaleDateString("ko-KR") + "</b>"
+      : "JSON 백업 이력이 아직 없어요";
     var html =
       '<div class="sheet-head"><h3>설정</h3><button class="icon-btn" data-close aria-label="닫기">' + ICON.close + "</button></div>" +
       '<div class="sheet-body">' +
@@ -3051,12 +3562,16 @@
           '<div class="row"><div><b>세트당 목표</b><span class="sub">10–100회, 5회 단위</span></div>' +
             '<div class="stepper"><button type="button" id="sqTargetMinus" aria-label="목표 횟수 줄이기">−</button><output id="sqTargetOut">' + state.sq.targetReps + '</output><button type="button" id="sqTargetPlus" aria-label="목표 횟수 늘리기">+</button></div>' +
           "</div>" +
-          '<div class="row" style="margin-top:14px;display:block"><div><b>세트 사이 휴식</b><span class="sub">휴식 중에는 자동 카운트를 잠시 멈춰요</span></div>' +
+          '<p class="hint">목표 횟수는 스쿼트 카운터에 바로 반영됩니다. 세트 수는 운동 카드의 ‘수정’에서 바꿀 수 있어요.</p>' +
+        "</div>" +
+        '<div class="group"><div class="group-title">휴식 타이머</div>' +
+          '<div class="row" style="display:block"><div><b>세트 사이 휴식</b><span class="sub">스쿼트 카드와 일반 운동이 같은 시간을 써요</span></div>' +
             '<div class="chips" id="sqRestChips" style="margin-top:9px">' +
               [0, 30, 60, 90].map(function(sec){ return '<button class="chip' + (state.sq.restSec === sec ? " on" : "") + '" data-sqrest="' + sec + '">' + (sec ? sec + "초" : "끄기") + "</button>"; }).join("") +
             "</div>" +
           "</div>" +
-          '<p class="hint">목표 횟수는 스쿼트 카운터에 바로 반영됩니다. 세트 수는 운동 카드의 ‘수정’에서 바꿀 수 있어요.</p>' +
+          '<div style="margin-top:14px">' + toggleRow("일반 운동에도 휴식 타이머", "아령 등 세트를 체크하면 화면 아래 휴식 바가 돌아가요", "restOn", state.set.restOn) + "</div>" +
+          '<p class="hint">스쿼트는 카드 안에서, 아령 등 다른 운동은 화면 아래 휴식 바로 쉬어요. 휴식 중에는 스쿼트 자동 카운트가 잠시 멈춥니다.</p>' +
         "</div>" +
         '<div class="group"><div class="group-title">Wall Sit 타이머</div>' +
           '<div class="row"><div><b>기본 시간</b><span class="sub">5–600초, 프리셋·타이머에 바로 반영</span></div>' +
@@ -3065,19 +3580,22 @@
         "</div>" +
         '<div class="group"><div class="group-title">알림</div>' +
           toggleRow("알림음", "타이머 완료 시 Web Audio 비프음", "sound", state.set.sound) +
-          toggleRow("진동", "완료 시 짧게 3번 울림 (Android)", "vibrate", state.set.vibrate) +
+          toggleRow("진동", "5·10회마다·완료 시·종료 5초 전에 울려요 (Android)", "vibrate", state.set.vibrate) +
           toggleRow("타이머 완료 시 자동 체크", "끝나면 Wall Sit 다음 세트를 체크", "autoCheck", state.set.autoCheck) +
           '<p class="hint">스쿼트 센서 감지음과 계단 목표 달성음도 위 알림음·진동 설정을 따릅니다.</p>' +
         "</div>" +
         '<div class="group"><div class="group-title">데이터</div>' +
           '<button class="list-btn" id="btnExport">' + ICON.download + "JSON 백업 내려받기</button>" +
+          '<button class="list-btn" id="btnCloud">' + ICON.cloud + "클라우드에서 복원<small>전체 기록</small></button>" +
           '<button class="list-btn" id="btnImport">' + ICON.upload + "백업 파일에서 복원<small>덮어쓰기</small></button>" +
           '<button class="list-btn" id="btnResetToday">' + ICON.reset + "오늘 체크만 초기화</button>" +
           '<button class="list-btn danger" id="btnResetAll">' + ICON.trash + "모든 기록 삭제</button>" +
           '<p class="hint">모든 기록은 이 브라우저(localStorage)에 저장됩니다. 백업 파일은 다른 기기·브라우저로 옮길 수 있어요.</p>' +
+          '<p class="hint' + (due ? " warn" : "") + '">' + (due ? "⚠️ " : "") + bkInfo + " · " + BK_DAYS + "일마다 백업을 권장해요.</p>" +
+          '<p class="hint" id="cloudHint">' + cloudStateText() + '</p>' +
           '<p class="hint" id="syncHint">' + syncStateText() + '</p>' +
         "</div>" +
-        '<div class="ver-foot">버전 <b>v2.5</b> (2026-12-07) · 아령·Wall Sit 동기화</div>' +
+        '<div class="ver-foot">버전 <b>v2.6</b> (2026-12-07) · 무게·휴식일·백업</div>' +
       "</div>";
     openSheet(html, "settings");
 
@@ -3121,6 +3639,8 @@
     });
 
     $("btnExport").addEventListener("click", exportData);
+    var cloudBtn = $("btnCloud");
+    if(cloudBtn) cloudBtn.addEventListener("click", cloudRestore);
     $("btnImport").addEventListener("click", function(){ $("fileInput").click(); });
     $("btnResetToday").addEventListener("click", async function(){
       var ok = await askConfirm("오늘 체크를 초기화할까요?", "오늘 체크한 세트가 모두 풀립니다. 지난 날짜 기록은 그대로 남아요.", "초기화");
@@ -3163,6 +3683,7 @@
     t.classList.toggle("on", state.set[key]);
     t.setAttribute("aria-checked", state.set[key] ? "true" : "false");
     if(key === "autoCheck") renderTimerBadge();
+    if(key === "restOn" && !state.set.restOn) restBarEnd(false);
     if(key === "sound" && state.set.sound){ ensureAudio(); beep(); }
   }
 
@@ -3179,10 +3700,38 @@
       a.click();
       a.remove();
       setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+      stampSet(BK_KEY, Date.now());   /* v2.6: 마지막 백업 시각 기록 → 백업 권장 배지 해제 */
+      renderBackup();
       toast("백업 파일을 내려받았어요");
     }catch(err){
       toast("백업 파일을 만들 수 없어요");
     }
+  }
+
+  /* v2.6: 파일 백업과 클라우드 백업이 함께 쓰는 복원 적용 */
+  function applyRestorePayload(parsed){
+    var data = parsed && parsed.data ? parsed.data : parsed;
+    if(!data || !Array.isArray(data.ex) || typeof data.days !== "object") return false;
+    var base = defaults();
+    state = Object.assign(base, data);
+    state.ex = data.ex.map(normEx);
+    state.days = data.days || {};
+    state.set = Object.assign(defaults().set, data.set || {});
+    state.set.timer = clamp(parseInt(state.set.timer, 10) || 60, 5, 600);
+    state.set.theme = (state.set.theme === "dark") ? "dark" : "light";
+    state.sq = normSq(data.sq, todayKey());
+    state.st = normStairs(data.st, todayKey());
+    currentDay = todayKey();
+    selectedDay = currentDay;
+    calCursor = new Date();
+    ensureDay(currentDay);
+    timer.total = state.set.timer;
+    timer.remaining = state.set.timer;
+    timer.running = false;
+    timer.elapsedMs = 0;
+    stopTimerInterval();
+    wakeSync();
+    return true;
   }
 
   $("fileInput").addEventListener("change", function(){
@@ -3199,25 +3748,7 @@
       }
       var ok = await askConfirm("백업을 복원할까요?", "지금 이 기기의 운동 목록과 기록을 백업 파일 내용으로 덮어씁니다.", "복원");
       if(!ok){ $("fileInput").value = ""; return; }
-      var base = defaults();
-      state = Object.assign(base, data);
-      state.ex = data.ex.map(normEx);
-      state.days = data.days || {};
-      state.set = Object.assign(defaults().set, data.set || {});
-      state.set.timer = clamp(parseInt(state.set.timer, 10) || 60, 5, 600);
-      state.set.theme = (state.set.theme === "dark") ? "dark" : "light";
-      state.sq = normSq(data.sq, todayKey());
-      state.st = normStairs(data.st, todayKey());
-      currentDay = todayKey();
-      selectedDay = currentDay;
-      calCursor = new Date();
-      ensureDay(currentDay);
-      timer.total = state.set.timer;
-      timer.remaining = state.set.timer;
-      timer.running = false;
-      timer.elapsedMs = 0;
-      stopTimerInterval();
-      wakeSync();
+      if(!applyRestorePayload(parsed)){ toast("이 앱의 백업 파일이 아니에요"); $("fileInput").value = ""; return; }
       save();
       closeSheet();
       renderAll();
@@ -3270,6 +3801,7 @@
       }
     });
     window.addEventListener("focus", tick);
+    if(!stampGet(FIRST_KEY)) stampSet(FIRST_KEY, Date.now());   /* v2.6: 백업 리마인드 기준점 */
     state.sq = normSq(state.sq, currentDay);
     state.st = normStairs(state.st, currentDay);
     ensureDay(currentDay);
