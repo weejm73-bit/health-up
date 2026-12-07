@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="건강UP">
 <meta name="description" content="스쿼트 자동 카운트, 계단 오르기 고도 측정, Wall Sit 세트·타이머 — 진행 상태를 은은한 배경 밴드로 구분한 오프라인 운동 트래커 (화이트·다크 글래스)">
-<title>건강UP v2.6 (2026-12-07) · 아령 무게·휴식일·백업</title>
+<title>건강UP v2.7 (2026-12-07) · 계단 수동 완료</title>
 <style>
   /* ============================================================
      건강UP v2.1 · 화이트 글래스(기본) / 다크 글래스 테마
@@ -391,6 +391,26 @@
   .b-target .stepper{ padding:3px; border-radius:13px; gap:0; }
   .b-target .stepper button{ width:42px; height:38px; font-size:19px; border-radius:10px; }
   .b-target .stepper output{ min-width:36px; font-size:16px; }
+
+  /* ============================================================
+     v2.7 · 계단 수동 완료 (1세트 + 1세트당 목표 고도)
+     ============================================================ */
+  .b-manual{
+    width:100%; height:44px; margin-top:8px; border-radius:13px;
+    display:flex; align-items:center; justify-content:center; gap:7px; padding:0 10px;
+    border:1px solid var(--acc-line); background:var(--acc-soft); color:var(--acc-text);
+    font-size:14.5px; font-weight:800; letter-spacing:-.02em;
+    transition:transform .1s ease, background .15s ease, opacity .15s ease;
+  }
+  .b-manual b{
+    font-size:13px; font-weight:800; font-variant-numeric:tabular-nums; padding:2px 8px;
+    border-radius:999px; background:var(--acc); color:var(--acc-ink); line-height:1.35;
+  }
+  .b-manual:active{ transform:scale(.97); background:rgba(37,99,235,.16); }
+  html[data-theme="dark"] .b-manual:active{ background:rgba(56,189,248,.22); }
+  .b-manual:disabled{ opacity:.5; transform:none; cursor:default; }
+  .b-manual.on{ background:var(--ok); border-color:var(--ok); color:var(--c100-fg); }
+  .b-manual.on b{ background:rgba(255,255,255,.24); color:inherit; }
   .b-msg{
     font-size:11.5px; line-height:1.5; font-weight:600; color:var(--muted);
     margin-top:12px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;
@@ -929,6 +949,7 @@
     .setdot{ width:28px; height:28px; min-width:28px; border-radius:8px; font-size:11.5px; }
     .b-btn{ height:43px; font-size:14.5px; }
     .b-quick button{ height:40px; font-size:14.5px; }
+    .b-manual{ height:42px; font-size:13.5px; }
     .hero{ padding:16px 14px; gap:12px; }
     .ring-wrap, .ring{ width:92px; height:92px; }
     .tmain{ grid-template-columns:94px 1fr; gap:9px; }
@@ -949,7 +970,7 @@
   <header class="top">
     <div class="brand">
       <h1>건강UP</h1>
-      <span class="ver-chip" title="앱 버전 v2.6 (2026-12-07)">v2.6 · 12/07</span>
+      <span class="ver-chip" title="앱 버전 v2.7 (2026-12-07)">v2.7 · 12/07</span>
     </div>
     <div class="top-actions">
       <div class="date-pill" id="todayLabel">오늘</div>
@@ -1058,8 +1079,9 @@
           <div><span>기준</span><b id="stairBase">–</b></div>
         </div>
         <button type="button" class="b-btn" id="stairStart">측정 시작</button>
+        <button type="button" class="b-manual" id="stairManual"><span id="stairManualLbl">1세트 수동 완료</span> <b id="stairManualAdd">+30m</b></button>
         <div class="b-target">
-          <span>목표</span>
+          <span>1세트 목표</span>
           <div class="stepper"><button type="button" id="stairMinus" aria-label="목표 미터 줄이기">−</button><output id="stairTargetM">30</output><button type="button" id="stairPlus" aria-label="목표 미터 늘리기">+</button></div>
         </div>
         <div class="stair-motion" id="stairMotion" hidden aria-live="off">
@@ -1071,7 +1093,7 @@
           <div class="sm-foot"><span id="stairStepInfo">GPS 고도로 상승을 측정해요</span><span>강도 <b id="stairMotionVal">0.0</b></span></div>
         </div>
         <p class="b-msg" id="stairMsg">측정을 시작하면 GPS 고도로 오른 높이를 세어 드려요.</p>
-        <p class="b-note" id="stairSub">목표 30m를 채우면 세트가 자동 체크돼요</p>
+        <p class="b-note" id="stairSub">목표 30m를 채우면 세트가 자동 체크되고, 손으로 완료해도 세트마다 30m가 더해져요</p>
       </section>
 
       <section class="bcard" id="wallCard" data-set-ex="ex-wall" aria-label="Wall Sit 세트와 타이머">
@@ -2213,9 +2235,21 @@
     return null;
   }
 
+  /* v2.7: 계단 고도계가 담당하는 운동인지 (이름을 바꿔도 id로 찾는다) */
+  function isStairExercise(e){
+    var s = stairsExercise();
+    return !!(e && s && s.id === e.id);
+  }
+
   /* 목록 카드·벤토 카드가 함께 쓰는 세트 체크 토글 */
   function toggleSets(e, act, i){
     if(!e) return;
+    /* v2.7: 계단은 손으로 세트를 채우면 1세트당 목표 고도도 오늘 누적에 함께 더한다 */
+    if(isStairExercise(e) && (act === "set" || act === "all")){
+      if(act === "set") stairManualToggle(e, i);
+      else stairManualAll(e);
+      return;
+    }
     var d = ensureDay(currentDay);
     var arr = d.c[e.id] || (d.c[e.id] = []);
     var wasAll = e.sets > 0 && arr.filter(function(v){ return v === true; }).length === e.sets;
@@ -2471,6 +2505,8 @@
     state.st.targetM = clamp(state.st.targetM + 5, 5, 300);
     save(); renderStairs(); haptic(6);
   });
+  var stairManualBtn = $("stairManual");
+  if(stairManualBtn) stairManualBtn.addEventListener("click", stairManualNext);
 
   function pauseTimer(){
     if(!timer.running){ stopTimerInterval(); return; }
@@ -3077,6 +3113,133 @@
     renderDayDetail();
   }
 
+  /* ================= v2.7 계단 수동 완료 =================
+     센서·GPS 없이도 세트를 손으로 채울 수 있게 한다. 손으로 채운 세트는
+     1세트당 목표 고도(targetM)를 오늘 누적(st.m)에 더하고, 세트 점을 다시 눌러
+     해제하면 손으로 더했던 만큼만 되돌린다(센서로 잰 고도는 건드리지 않는다). */
+  function stairManualAdded(idx){
+    var d = state.days[currentDay];
+    var v = (d && Array.isArray(d.stM)) ? parseFloat(d.stM[idx]) : 0;
+    return (isFinite(v) && v > 0) ? v : 0;
+  }
+
+  function stairFirstUndone(e, arr){
+    for(var i = 0; i < e.sets; i++) if(arr[i] !== true) return i;
+    return -1;
+  }
+
+  /* 세트 하나를 손으로 완료/해제. { changed, delta }를 돌려준다 */
+  function stairManualApply(e, idx, on){
+    var st = state.st;
+    if(!e || idx < 0 || idx >= e.sets) return { changed:false, delta:0 };
+    var d = ensureDay(currentDay);
+    var arr = d.c[e.id] || (d.c[e.id] = []);
+    if(!Array.isArray(d.stM)) d.stM = [];
+    if(on){
+      if(arr[idx] === true) return { changed:false, delta:0 };
+      var add = st.targetM;
+      /* 지금 세트에 센서로 이미 오른 고도가 있으면 남은 만큼만 채워 두 번 세지 않는다 */
+      if(idx === stairFirstUndone(e, arr) && st.curM > 0)
+        add = Math.max(0, st.targetM - st.curM);
+      add = Math.round(add * 100) / 100;
+      arr[idx] = true;
+      d.stM[idx] = add;
+      if(add > 0) st.m = Math.round((st.m + add) * 100) / 100;
+      st.curM = 0;                       /* 세트가 끝났으니 이번 세트 진행 고도는 초기화 */
+      d.stDone = true;
+      d.u = Date.now();
+      d.st = { m: st.m, curM: 0 };
+      return { changed:true, delta:add };
+    }
+    if(arr[idx] !== true) return { changed:false, delta:0 };
+    var back = stairManualAdded(idx);
+    arr[idx] = false;
+    d.stM[idx] = 0;
+    if(back > 0) st.m = Math.max(0, Math.round((st.m - back) * 100) / 100);
+    st.curM = Math.min(st.curM, st.targetM);
+    d.u = Date.now();
+    d.st = { m: st.m, curM: st.curM };
+    return { changed:true, delta:-back };
+  }
+
+  function stairAfterManual(){
+    save();
+    renderStairs();
+    renderSq();
+    renderHero();
+    renderHistory();
+    renderMile();
+    renderDayDetail();
+    renderCalendar();
+  }
+
+  /* 카드의 `수동 완료` 버튼 — 아직 안 한 다음 세트 하나를 채운다 */
+  function stairManualNext(){
+    var e = stairsExercise();
+    if(!e){ haptic(20); toast("운동 목록에 계단 오르기를 추가하면 세트를 손으로 기록할 수 있어요"); return; }
+    var d = ensureDay(currentDay);
+    var arr = d.c[e.id] || [];
+    var idx = stairFirstUndone(e, arr);
+    if(idx < 0){
+      haptic(20);
+      toast("오늘 " + e.sets + "세트를 모두 완료했어요 · 더 하려면 운동 카드에서 세트를 늘려요");
+      return;
+    }
+    var r = stairManualApply(e, idx, true);
+    if(!r.changed) return;
+    stairAfterManual();
+    var doneN = stairSetsDone();
+    var all = doneN >= e.sets;
+    haptic(all ? [60, 70, 60, 70, 140] : 25);
+    if(all) beep();
+    var todayM = Math.round(state.st.m * 10) / 10;
+    if(all){
+      toast("🎉 계단 " + e.sets + "세트 완료! 오늘 " + todayM + "m · " + stairFloors() + "층");
+    }else{
+      toast((idx + 1) + "세트 수동 완료 " + (r.delta > 0 ? "+" + r.delta + "m" : "(이번 세트 고도는 이미 채워짐)") + " · 오늘 " + todayM + "m");
+    }
+  }
+
+  /* 세트 점을 직접 눌렀을 때 — 완료/해제 양쪽 모두 목표 고도를 일관되게 맞춘다 */
+  function stairManualToggle(e, idx){
+    if(!e) return;
+    var d = ensureDay(currentDay);
+    var arr = d.c[e.id] || [];
+    var on = arr[idx] !== true;
+    var r = stairManualApply(e, idx, on);
+    if(!r.changed) return;
+    stairAfterManual();
+    var doneN = stairSetsDone();
+    var all = doneN >= e.sets;
+    var todayM = Math.round(state.st.m * 10) / 10;
+    haptic(all && on ? [60, 70, 60, 70, 140] : (on ? 25 : 8));
+    if(on && all) beep();
+    if(on){
+      toast(all
+        ? "🎉 계단 " + e.sets + "세트 완료! 오늘 " + todayM + "m · " + stairFloors() + "층"
+        : (idx + 1) + "세트 수동 완료 " + (r.delta > 0 ? "+" + r.delta + "m" : "(이번 세트 고도는 이미 채워짐)") + " · 오늘 " + todayM + "m");
+    }else{
+      toast((idx + 1) + "세트 완료 취소" + (r.delta < 0 ? " " + r.delta + "m" : "") + " · 오늘 " + todayM + "m");
+    }
+  }
+
+  /* 전체 체크(목록 카드의 `전체`) — 세트마다 목표 고도를 맞춰 더하고, 해제하면 되돌린다 */
+  function stairManualAll(e){
+    if(!e) return;
+    var d = ensureDay(currentDay);
+    var arr = d.c[e.id] || [];
+    var wasAll = arr.filter(function(v){ return v === true; }).length === e.sets;
+    var changed = false;
+    for(var i = 0; i < e.sets; i++){
+      if(wasAll){ if(arr[i] === true && stairManualApply(e, i, false).changed) changed = true; }
+      else if(arr[i] !== true && stairManualApply(e, i, true).changed) changed = true;
+    }
+    if(!changed) return;
+    stairAfterManual();
+    haptic(wasAll ? 8 : 25);
+    toast(wasAll ? "계단 세트 완료를 모두 취소했어요" : "계단 " + e.sets + "세트 완료 · 오늘 " + (Math.round(state.st.m * 10) / 10) + "m");
+  }
+
   function renderStairs(){
     if(!$("stairCard")) return;
     var st = state.st;
@@ -3104,11 +3267,22 @@
     $("stairPct").textContent = Math.round(p * 100) + "%";
     $("stairRing").setAttribute("stroke-dashoffset", (SQ_RING_C * (1 - p)).toFixed(1));
     if(!e){
-      $("stairSub").textContent = "운동 목록에 계단 오르기를 추가하면 세트가 자동 체크돼요";
+      $("stairSub").textContent = "운동 목록에 계단 오르기를 추가하면 세트를 기록할 수 있어요";
     }else if(allDone){
       $("stairSub").textContent = "오늘 " + totalSets + "세트 완료! 더 하려면 운동 카드에서 세트를 늘려요";
     }else{
-      $("stairSub").textContent = "목표 " + t + "m를 채우면 " + (done + 1) + "세트가 자동 체크돼요";
+      $("stairSub").textContent = "목표 " + t + "m를 채우면 자동 체크 · 손으로 완료해도 세트마다 " + t + "m가 더해져요";
+    }
+    /* v2.7: 수동 완료 버튼 상태 — 다음 세트 번호와 1세트당 목표 고도를 함께 보여 준다 */
+    var manualBtn = $("stairManual");
+    if(manualBtn){
+      var lblEl = $("stairManualLbl");
+      var addEl = $("stairManualAdd");
+      manualBtn.disabled = !e || allDone;
+      manualBtn.classList.toggle("on", !!e && allDone);
+      if(lblEl) lblEl.textContent = !e ? "수동 완료" : (allDone ? "오늘 " + totalSets + "세트 완료" : (done + 1) + "세트 수동 완료");
+      if(addEl) addEl.textContent = (!e || allDone) ? "✓" : "+" + t + "m";
+      manualBtn.setAttribute("aria-label", !e ? "계단 세트 수동 완료" : (allDone ? "오늘 계단 세트를 모두 완료함" : "" + (done + 1) + "세트를 손으로 완료하고 오늘 고도에 " + t + "m 더하기"));
     }
     $("stairTargetM").textContent = t;
     $("stairAlt").textContent = (typeof st.alt === "number") ? st.alt.toFixed(1) + "m" : "–";
@@ -3595,7 +3769,7 @@
           '<p class="hint" id="cloudHint">' + cloudStateText() + '</p>' +
           '<p class="hint" id="syncHint">' + syncStateText() + '</p>' +
         "</div>" +
-        '<div class="ver-foot">버전 <b>v2.6</b> (2026-12-07) · 무게·휴식일·백업</div>' +
+        '<div class="ver-foot">버전 <b>v2.7</b> (2026-12-07) · 계단 수동 완료</div>' +
       "</div>";
     openSheet(html, "settings");
 
