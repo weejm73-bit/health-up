@@ -8,8 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="건강UP">
-<meta name="description" content="스쿼트 자동 카운트, 계단 오르기 고도 측정, Wall Sit 세트·타이머 — 진행 상태를 은은한 배경 밴드로 구분한 오프라인 운동 트래커 (화이트·다크 글래스). v2.10은 카드·버튼 테두리를 또렷하게 다듬고, 운동 순서를 직접 바꿀 수 있습니다. v2.11은 운동 카드 배경에 운동별 픽토그램을 은은하게 깔았습니다.">
-<title>건강UP v2.11 (2026-12-08) · 운동 카드 배경 픽토그램</title>
+<meta name="description" content="스쿼트 자동 카운트, 계단 오르기 고도 측정, Wall Sit 세트·타이머 — 진행 상태를 은은한 배경 밴드로 구분한 오프라인 운동 트래커 (화이트·다크 글래스). v2.10은 카드·버튼 테두리를 또렷하게 다듬고, 운동 순서를 직접 바꿀 수 있습니다. v2.11은 운동 카드 배경에 운동별 픽토그램을 은은하게 깔았습니다. v2.12는 카드 제목에 실제 운동명을 그대로 보여 주고, 연필 수정 버튼을 어디서나 한 번에 누를 수 있게 고쳤습니다.">
+<title>건강UP v2.12 (2026-12-08) · 운동명·수정 버튼 수정</title>
 <style>
   /* ============================================================
      건강UP v2.1 · 화이트 글래스(기본) / 다크 글래스 테마
@@ -336,13 +336,17 @@
     display:flex; align-items:center; gap:9px; min-width:0; line-height:1.15;
   }
   .b-title .dot{ width:7px; height:7px; border-radius:50%; background:var(--acc); box-shadow:0 0 0 4px var(--acc-soft); flex:0 0 auto; }
-  .b-title span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  /* v2.12: 긴 운동 이름도 잘리지 않고 줄바꿈해서 다 보이게 */
+  .b-title span{ overflow:visible; text-overflow:clip; white-space:normal; overflow-wrap:anywhere; }
+  /* v2.12: 연필 — 최소 36x36 터치 영역, 색은 --ink-2로 또렷하게(한 번에 눌리게) */
   .b-edit{
-    flex:0 0 auto; width:28px; height:28px; padding:0; border:0; background:transparent;
-    color:var(--faint); display:grid; place-items:center; border-radius:9px; margin-left:1px;
+    flex:0 0 auto; width:36px; height:36px; min-width:36px; min-height:36px; padding:0;
+    border:1px solid var(--bd-2); background:var(--glass-2);
+    color:var(--ink-2); display:grid; place-items:center; border-radius:11px; margin-left:1px;
+    transition:background .15s, color .15s, transform .08s;
   }
-  .b-edit:active{ background:var(--glass-3); color:var(--ink-2); }
-  .b-edit svg{ width:15px; height:15px; }
+  .b-edit:active{ background:var(--glass-3); color:var(--title-ink); transform:scale(.94); }
+  .b-edit svg{ width:16px; height:16px; }
   .b-side{ display:flex; align-items:center; gap:8px; flex:0 0 auto; margin-left:auto; }
   .tbadge{
     flex:0 0 auto; font-size:11.5px; font-weight:800; padding:3px 9px; border-radius:999px;
@@ -550,7 +554,7 @@
 
   /* ---------------- 운동 목록 (글래스 리스트 카드) ---------------- */
   .ex{
-    display:flex; align-items:center; gap:11px;
+    display:flex; align-items:center; gap:11px; flex-wrap:wrap;
     padding:12px 13px; margin-bottom:9px; border-radius:20px;
     background-image:var(--ex-tint);
     transition:border-color .2s, box-shadow .2s;
@@ -590,11 +594,15 @@
   .l-ico:active{ background:var(--line); }
   .l-ico svg{ width:26px; height:26px; display:block; opacity:.9; }
   .ex.done .l-ico{ color:var(--ok-text); border-color:var(--ok-line); background:var(--ok-soft); }
-  .ex-title{ min-width:0; flex:1; }
+  .ex-title{ min-width:0; flex:1 1 0; }
+  /* v2.12: 운동명 + 연필을 한 줄에 — 이름은 줄바꿈해서 끝까지 보여 주고 연필은 오른쪽에 고정 */
+  .ex-head{ display:flex; align-items:flex-start; gap:6px; }
   .ex-name{
+    flex:1 1 auto; min-width:0;
     font-size:17px; font-weight:900; letter-spacing:-.038em; line-height:1.25; color:var(--title-ink);
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    white-space:normal; overflow-wrap:anywhere; word-break:break-word;
   }
+  .ex .b-edit{ width:36px; height:36px; min-width:36px; min-height:36px; margin:-7px -4px 0 0; }
   .ex-target{
     font-size:12px; font-weight:800; color:var(--ink-2); margin-left:5px;
     font-variant-numeric:tabular-nums;
@@ -605,8 +613,13 @@
     background:none; border:0; padding:0; color:var(--acc-text);
     font-size:10.5px; font-weight:800; text-decoration:underline; text-underline-offset:2px;
   }
-  .l-right{ display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex:0 0 auto; }
-  .chips{ display:flex; flex-wrap:wrap; gap:5px; justify-content:flex-end; }
+  /* v2.12: 세트 칩과 [전체]는 운동명 아래 자기 줄로 — 세트가 많아도 이름 자리를 먹지 않는다 */
+  .l-right{
+    flex:1 0 100%; width:100%; max-width:none; min-width:0;
+    display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:8px;
+    margin-top:2px; padding-left:53px;
+  }
+  .chips{ display:flex; flex-wrap:wrap; gap:5px; justify-content:flex-start; flex:1 1 auto; min-width:0; }
   .chip{
     min-height:30px; padding:0 10px; border-radius:9px; border:2px solid var(--bd-2);
     background:var(--glass-2); color:var(--ink-2);
@@ -1084,7 +1097,7 @@
   <header class="top">
     <div class="brand">
       <h1>건강UP</h1>
-      <span class="ver-chip" title="앱 버전 v2.11 (2026-12-08)">v2.11 · 12/08</span>
+      <span class="ver-chip" title="앱 버전 v2.12 (2026-12-08)">v2.12 · 12/08</span>
     </div>
     <div class="top-actions">
       <div class="date-pill" id="todayLabel">오늘</div>
@@ -1147,7 +1160,7 @@
       <section class="bcard active" id="sqCard" data-set-ex="ex-squat" aria-label="스쿼트 카운터">
         <div class="b-progress">
         <div class="b-head">
-          <div class="b-title"><i class="dot" aria-hidden="true"></i><span>스쿼트 센서</span>
+          <div class="b-title"><i class="dot" aria-hidden="true"></i><span><b id="sqName">스쿼트</b></span>
             <button class="b-edit" data-act="edit" aria-label="스쿼트 운동 설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19.5 8.5a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m14 6 4 4"/></svg></button>
           </div>
           <div class="b-side">
@@ -1188,7 +1201,7 @@
       <section class="bcard" id="stairCard" data-set-ex="ex-stairs" aria-label="계단 오르기 고도계">
         <div class="b-progress">
         <div class="b-head">
-          <div class="b-title"><i class="dot" aria-hidden="true"></i><span>계단 고도</span>
+          <div class="b-title"><i class="dot" aria-hidden="true"></i><span><b id="stairName">계단 오르기</b></span>
             <button class="b-edit" data-act="edit" aria-label="계단 오르기 운동 설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19.5 8.5a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m14 6 4 4"/></svg></button>
           </div>
           <div class="b-side">
@@ -2204,7 +2217,10 @@
         '<div class="picto" aria-hidden="true" data-picto="' + pk + '">' + pictoSvg(pk) + '</div>' +
         '<button class="l-ico" data-act="edit" aria-label="' + esc(e.name) + ' 수정">' + pictoSvg(pk) + '</button>' +
         '<div class="ex-title">' +
-          '<div class="ex-name">' + esc(e.name) + (targetText ? '<span class="ex-target">' + targetText + '</span>' : "") + '</div>' +
+          '<div class="ex-head">' +
+            '<div class="ex-name">' + esc(e.name) + (targetText ? '<span class="ex-target">' + targetText + '</span>' : "") + '</div>' +
+            '<button class="b-edit" data-act="edit" aria-label="' + esc(e.name) + ' 운동 설정" title="운동 수정">' + ICON.edit + '</button>' +
+          '</div>' +
           '<div class="ex-meta"><span class="ex-count">' + doneN + " / " + e.sets + " 세트</span>" +
             (tool ? ' · <button class="linkbtn" data-act="' + tool.act + '">' + tool.label + '</button>' : "") +
           "</div>" +
@@ -2343,6 +2359,10 @@
     var all = e.sets > 0 && doneN === e.sets;
     $("wallName").textContent = e.name;
     $("wallTarget").textContent = e.target ? "(" + e.target + ")" : "";
+    /* v2.12: 연필·카드 aria-label도 실제 운동명으로 */
+    card.setAttribute("aria-label", e.name + " 세트와 타이머");
+    var wallEditBtn = card.querySelector(".b-edit");
+    if(wallEditBtn) wallEditBtn.setAttribute("aria-label", e.name + " 운동 설정");
     $("wallSetsDone").textContent = doneN;
     $("wallSetsTotal").textContent = e.sets;
     var host = $("wallSets");
@@ -2841,6 +2861,16 @@
     if(act === "edit"){ openExSheet(id); return; }
   });
 
+  /* v2.12: 센서 카드(스쿼트·계단·Wall Sit)가 지금 담당하는 실제 운동 — 고정 ID 대신 카드 id로 찾는다.
+     운동 ID가 기본값(ex-squat 등)과 달라도 세트 체크·수정이 제대로 동작하게 한다. */
+  function cardExerciseFor(host){
+    if(!host) return null;
+    if(host.id === "sqCard") return squatExercise();
+    if(host.id === "stairCard") return stairsExercise();
+    if(host.id === "wallCard") return wallExercise();
+    return findExercise(host.getAttribute("data-set-ex"));
+  }
+
   /* 센서 카드(스쿼트·계단·Wall Sit)의 세트 점 체크 + v2.9 순서 이동 버튼 */
   var routineEl = $("routine");
   if(routineEl){
@@ -2857,11 +2887,16 @@
       if(!btn) return;
       var host = btn.closest("[data-set-ex]");
       if(!host) return;
-      var e = findExercise(host.getAttribute("data-set-ex"));
+      var e = cardExerciseFor(host);
       var act = btn.getAttribute("data-act");
+      if(!e){
+        /* v2.12: 담당 운동이 없거나 지워졌으면 엉뚱한 ‘운동 추가’ 시트를 열지 않고 안내만 한다 */
+        if(act === "edit" || act === "set" || act === "all") toast("이 카드에 연결된 운동이 없어요 — 아래 ‘+ 운동 추가’로 넣어 주세요");
+        return;
+      }
       if(act === "set") toggleSets(e, "set", parseInt(btn.getAttribute("data-i"), 10));
       else if(act === "all") toggleSets(e, "all");
-      else if(act === "edit") openExSheet(host.getAttribute("data-set-ex"));
+      else if(act === "edit") openExSheet(e.id);
     });
   }
 
@@ -3524,6 +3559,16 @@
   function renderSq(){
     if(!$("sqCard")) return;
     var e = squatExercise();
+    /* v2.12: 카드 제목은 state.ex의 실제 운동명을 그대로 (수정하면 바로 바뀐다) */
+    var sqLabel = e ? e.name : "스쿼트";
+    var sqNameEl = $("sqName");
+    if(sqNameEl && sqNameEl.textContent !== sqLabel) sqNameEl.textContent = sqLabel;
+    var sqCardEl = $("sqCard");
+    if(sqCardEl){
+      sqCardEl.setAttribute("aria-label", sqLabel + " 카운터");
+      var sqEditBtn = sqCardEl.querySelector(".b-edit");
+      if(sqEditBtn) sqEditBtn.setAttribute("aria-label", sqLabel + " 운동 설정");
+    }
     var t = state.sq.targetReps;
     var done = sqDoneSets();
     var totalSets = e ? e.sets : 0;
@@ -3791,6 +3836,16 @@
     if(!$("stairCard")) return;
     var st = state.st;
     var e = stairsExercise();
+    /* v2.12: 카드 제목은 state.ex의 실제 운동명을 그대로 (수정하면 바로 바뀐다) */
+    var stairLabel = e ? e.name : "계단 오르기";
+    var stairNameEl = $("stairName");
+    if(stairNameEl && stairNameEl.textContent !== stairLabel) stairNameEl.textContent = stairLabel;
+    var stairCardEl = $("stairCard");
+    if(stairCardEl){
+      stairCardEl.setAttribute("aria-label", stairLabel + " 고도계");
+      var stairEditBtn = stairCardEl.querySelector(".b-edit");
+      if(stairEditBtn) stairEditBtn.setAttribute("aria-label", stairLabel + " 운동 설정");
+    }
     var t = st.targetM;
     var totalSets = e ? e.sets : 0;
     var done = stairSetsDone();
@@ -4318,7 +4373,7 @@
           '<p class="hint" id="cloudHint">' + cloudStateText() + '</p>' +
           '<p class="hint" id="syncHint">' + syncStateText() + '</p>' +
         "</div>" +
-        '<div class="ver-foot">버전 <b>v2.11</b> (2026-12-08) · 운동 카드 배경 픽토그램</div>' +
+        '<div class="ver-foot">버전 <b>v2.12</b> (2026-12-08) · 운동명·수정 버튼 수정</div>' +
       "</div>";
     openSheet(html, "settings");
     authPaint();
