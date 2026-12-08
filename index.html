@@ -8,8 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="건강UP">
-<meta name="description" content="스쿼트 자동 카운트, 계단 오르기 고도 측정, Wall Sit 세트·타이머 — 진행 상태를 은은한 배경 밴드로 구분한 오프라인 운동 트래커 (화이트·다크 글래스). v2.8은 구글 로그인으로 진도율 동기화·클라우드 백업을 안전하게 연결합니다.">
-<title>건강UP v2.8 (2026-12-07) · 클라우드 로그인 보안</title>
+<meta name="description" content="스쿼트 자동 카운트, 계단 오르기 고도 측정, Wall Sit 세트·타이머 — 진행 상태를 은은한 배경 밴드로 구분한 오프라인 운동 트래커 (화이트·다크 글래스). v2.9는 측정 버튼을 차분한 톤으로 다듬고, 운동 순서를 직접 바꿀 수 있습니다.">
+<title>건강UP v2.9 (2026-12-08) · 버튼 톤다운·순서 편집</title>
 <style>
   /* ============================================================
      건강UP v2.1 · 화이트 글래스(기본) / 다크 글래스 테마
@@ -38,9 +38,13 @@
     --acc-text:#1D4ED8;
     --grad-a:#10B981;
     --grad-b:#2563EB;
-    --btn-grad:linear-gradient(96deg,#10B981 0%,#2563EB 100%);
+    /* v2.9: 측정·시작 버튼 톤다운 — 뮤트 슬레이트-틸 (원색 그라데이션·글로우 제거) */
+    --btn-grad:linear-gradient(180deg,#5D7C87 0%,#47636E 100%);
     --btn-ink:#FFFFFF;
-    --btn-shadow:0 8px 18px rgba(37,99,235,.26);
+    --btn-brd:rgba(41,60,68,.34);
+    --btn-shadow:0 2px 6px rgba(24,42,52,.16);
+    --btn-stop:linear-gradient(180deg,#8A5B54 0%,#744843 100%);
+    --btn-stop-brd:rgba(96,56,50,.36);
     --ok:#10B981;
     --ok-soft:#D1FAE5;
     --ok-line:#6EE7B7;
@@ -96,9 +100,13 @@
     --acc-text:#7DD3FC;
     --grad-a:#CDFF45;
     --grad-b:#38BDF8;
-    --btn-grad:linear-gradient(96deg,#CDFF45 0%,#38BDF8 100%);
-    --btn-ink:#08121A;
-    --btn-shadow:0 8px 20px rgba(56,189,248,.18);
+    /* v2.9: 다크 모드도 같은 뮤트 톤 (형광 라임→시안 그라데이션 제거) */
+    --btn-grad:linear-gradient(180deg,#3F5C59 0%,#34504D 100%);
+    --btn-ink:#E4F1ED;
+    --btn-brd:rgba(150,188,181,.30);
+    --btn-shadow:0 2px 8px rgba(0,0,0,.38);
+    --btn-stop:linear-gradient(180deg,#5C3B37 0%,#4B302D 100%);
+    --btn-stop-brd:rgba(158,106,98,.34);
     --ok:#CDFF45;
     --ok-soft:rgba(205,255,69,.14);
     --ok-line:rgba(205,255,69,.34);
@@ -286,7 +294,11 @@
   .pill.hot{ box-shadow:0 2px 8px rgba(16,185,129,.16); }
 
   /* ---------------- 1열 풀와이드 센서·타이머 카드 (v2.3 · 균형 잡힌 글씨) ---------------- */
-  .bento{ display:grid; grid-template-columns:1fr; gap:14px; margin-bottom:16px; }
+  /* v2.9: 센서 카드와 목록 카드가 한 줄로 이어져 운동 순서를 그대로 따른다
+     (#exList 는 display:contents 로 부모 그리드의 항목이 된다) */
+  .routine{ display:grid; grid-template-columns:1fr; gap:12px; }
+  .routine > #exList{ display:contents; }
+  .routine > #exList > .ex{ margin-bottom:0; }
   .bcard{
     --acc:#2563EB;
     --pad-x:16px; --pad-t:16px;
@@ -387,16 +399,19 @@
 
   /* 하단: 큰 메인 버튼 + 보조 컨트롤 */
   .b-btn{
-    width:100%; height:45px; margin-top:14px; border-radius:14px; border:0;
+    width:100%; height:45px; margin-top:14px; border-radius:14px; border:1px solid var(--btn-brd);
     background:var(--btn-grad); color:var(--btn-ink);
     font-size:15px; font-weight:800; letter-spacing:-.02em;
-    box-shadow:var(--btn-shadow); transition:transform .1s ease, filter .1s ease;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.13), var(--btn-shadow);
+    transition:transform .1s ease, filter .1s ease, box-shadow .15s ease;
   }
-  .b-btn:active{ transform:scale(.97); filter:brightness(.96); }
+  .b-btn:active{ transform:scale(.985); filter:brightness(.93); }
+  .b-btn:disabled{ opacity:.48; box-shadow:none; filter:none; cursor:default; }
   .b-btn.danger-ghost, .b-btn.measuring-stop{
-    background:#EF4444; color:#fff; box-shadow:0 8px 18px rgba(239,68,68,.32);
+    background:var(--btn-stop); color:#fff; border-color:var(--btn-stop-brd);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12), var(--btn-shadow);
   }
-  .b-btn.danger-ghost:active, .b-btn.measuring-stop:active{ background:#DC2626; }
+  .b-btn.danger-ghost:active, .b-btn.measuring-stop:active{ filter:brightness(.9); }
   .b-quick{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:8px; }
   .b-quick button{
     height:42px; border-radius:12px; border:1px solid var(--acc-line); background:var(--acc-soft);
@@ -404,7 +419,8 @@
   }
   .b-quick button:active{ background:rgba(37,99,235,.18); }
   html[data-theme="dark"] .b-quick button:active{ background:rgba(56,189,248,.24); }
-  .b-quick button.sq-plus{ background:var(--acc); border-color:var(--acc); color:var(--acc-ink); }
+  /* v2.9: +1 도 채도 높은 채움 대신 다른 보조 버튼과 같은 은은한 톤 */
+  .b-quick button.sq-plus{ background:var(--acc-soft); border-color:var(--acc-line); color:var(--acc-text); }
   .b-quick button.sq-reset{ background:transparent; border-color:var(--line-2); color:var(--muted); font-size:14px; }
   .b-quick button.sq-reset:active{ background:var(--glass-3); color:var(--ink-2); }
   .b-target{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:8px; }
@@ -425,7 +441,7 @@
   }
   .b-manual b{
     font-size:13px; font-weight:800; font-variant-numeric:tabular-nums; padding:2px 8px;
-    border-radius:999px; background:var(--acc); color:var(--acc-ink); line-height:1.35;
+    border-radius:999px; background:var(--acc-line); color:var(--acc-text); line-height:1.35;
   }
   .b-manual:active{ transform:scale(.97); background:rgba(37,99,235,.16); }
   html[data-theme="dark"] .b-manual:active{ background:rgba(56,189,248,.22); }
@@ -479,6 +495,47 @@
     font-size:11.5px; font-weight:800; box-shadow:var(--shadow-sm);
   }
   .add-btn:active{ background:var(--glass-3); }
+
+  /* ---------------- v2.9 · 운동 순서 편집 ---------------- */
+  .head-tools{ display:flex; align-items:center; gap:6px; flex:0 0 auto; }
+  .order-btn{
+    height:30px; padding:0 10px; border-radius:10px; display:inline-flex; align-items:center; gap:4px;
+    border:1px solid var(--line-2); background:var(--glass); color:var(--ink-2);
+    font-size:11.5px; font-weight:800; box-shadow:var(--shadow-sm);
+    transition:background .15s, color .15s, border-color .15s;
+  }
+  .order-btn svg{ width:13px; height:13px; }
+  .order-btn:active{ background:var(--glass-3); }
+  .order-btn[aria-pressed="true"]{ background:var(--ink-2); border-color:var(--ink-2); color:#fff; }
+  html[data-theme="dark"] .order-btn[aria-pressed="true"]{ background:var(--acc-soft); border-color:var(--acc-line); color:var(--acc-text); }
+  .order-hint{
+    margin:-4px 2px 10px; padding:7px 10px; border-radius:11px;
+    background:var(--acc-soft); border:1px solid var(--acc-line);
+    font-size:10.5px; font-weight:700; line-height:1.45; color:var(--acc-text);
+  }
+  .order-hint b{ font-weight:800; }
+  .routine.editing > .bcard, .routine.editing > #exList > .ex{ border-color:var(--acc-line); }
+
+  /* 카드 안 이동 막대: [순서 n] … [▲ 위] [▼ 아래] */
+  .mvbar{ display:flex; align-items:center; gap:6px; margin:10px 0 0; }
+  .mvbar .mvlbl{
+    margin-right:auto; font-size:10px; font-weight:800; letter-spacing:.04em;
+    color:var(--muted); font-variant-numeric:tabular-nums;
+  }
+  .mvbtn{
+    width:58px; height:36px; border-radius:11px; display:inline-flex; align-items:center; justify-content:center; gap:3px;
+    border:1px solid var(--line-2); background:var(--glass-2); color:var(--ink-2);
+    font-size:11.5px; font-weight:800; padding:0;
+    transition:background .15s, transform .08s, opacity .15s;
+  }
+  .mvbtn svg{ width:13px; height:13px; }
+  .mvbtn:active{ background:var(--glass-3); transform:scale(.96); }
+  .mvbtn:disabled{ opacity:.32; cursor:default; transform:none; }
+  /* 목록 카드(가로형)에서는 왼쪽에 팔호로 두어 제목 영역을 가리지 않는다 */
+  .routine.editing > #exList > .ex > .mvbar{ flex-direction:column; gap:4px; margin:0; flex:0 0 auto; }
+  .routine.editing > #exList > .ex > .mvbar .mvlbl{ display:none; }
+  .routine.editing > #exList > .ex > .mvbar .mvbtn{ width:40px; height:29px; font-size:0; gap:0; }
+  .routine.editing > #exList > .ex > .mvbar .mvbtn svg{ width:14px; height:14px; }
 
   /* ---------------- 운동 목록 (글래스 리스트 카드) ---------------- */
   .ex{
@@ -545,6 +602,7 @@
     display:flex; align-items:center; justify-content:center; gap:6px;
   }
   .add-row:active{ background:var(--glass-2); }
+  .routine + .add-row{ margin-top:10px; }
 
   /* ---------------- 진행 상태 / 측정 영역 구분 (v2.3) ---------------- */
   .zone-sep{
@@ -776,7 +834,7 @@
     background:var(--glass-2); color:var(--ink); font-size:14px; font-weight:800;
     display:inline-flex; align-items:center; justify-content:center; gap:6px;
   }
-  .btn.primary{ background:var(--btn-grad); border-color:transparent; color:var(--btn-ink); box-shadow:var(--btn-shadow); }
+  .btn.primary{ background:var(--btn-grad); border-color:var(--btn-brd); color:var(--btn-ink); box-shadow:inset 0 1px 0 rgba(255,255,255,.12), var(--btn-shadow); }
   .btn.wide{ width:100%; margin-top:10px; }
   .btn.ghost{ background:transparent; color:var(--ink-2); }
   .btn.danger{ background:#DC2626; border-color:#DC2626; color:#fff; }
@@ -958,7 +1016,7 @@
 
   @media (max-width:360px){
     .app{ padding-left:12px; padding-right:12px; }
-    .bento{ gap:12px; }
+    .routine{ gap:11px; }
     .bcard{ --pad-x:13px; --pad-t:15px; padding:var(--pad-t) var(--pad-x) 14px; }
     .b-title{ font-size:14px; }
     .b-num b{ font-size:33px; }
@@ -991,7 +1049,7 @@
   <header class="top">
     <div class="brand">
       <h1>건강UP</h1>
-      <span class="ver-chip" title="앱 버전 v2.8 (2026-12-07)">v2.8 · 12/07</span>
+      <span class="ver-chip" title="앱 버전 v2.9 (2026-12-08)">v2.9 · 12/08</span>
     </div>
     <div class="top-actions">
       <div class="date-pill" id="todayLabel">오늘</div>
@@ -1039,7 +1097,18 @@
       </div>
     </section>
 
-    <section class="bento" aria-label="센서·타이머 운동">
+    <div class="sec-head first" id="routineHead">
+      <h2>오늘의 운동 <em id="exCount">4개</em></h2>
+      <div class="head-tools">
+        <button type="button" class="order-btn" id="btnOrder" aria-pressed="false" title="운동 순서 바꾸기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v16M5 7l3-3 3 3"/><path d="M16 20V4M13 17l3 3 3-3"/></svg>
+          <span id="btnOrderLbl">순서</span>
+        </button>
+        <button class="add-btn" id="btnAddTop">+ 추가</button>
+      </div>
+    </div>
+    <p class="order-hint" id="orderHint" hidden>카드의 <b>▲ 위</b> · <b>▼ 아래</b>로 순서를 바꾸면 바로 저장돼요. 다 바꾸면 <b>완료</b>를 누르세요.</p>
+    <section class="routine" id="routine" aria-label="오늘의 운동 카드">
       <section class="bcard active" id="sqCard" data-set-ex="ex-squat" aria-label="스쿼트 카운터">
         <div class="b-progress">
         <div class="b-head">
@@ -1164,13 +1233,10 @@
           <p class="b-note" id="timerSub">완료되면 진동·알림음, 다음 세트 자동 체크</p>
         </div>
       </section>
-    </section>
 
-    <div class="sec-head">
-      <h2>오늘의 운동 <em id="exCount">1개</em></h2>
-      <button class="add-btn" id="btnAddTop">+ 추가</button>
-    </div>
-    <section id="exList" aria-label="운동 목록"></section>
+      <!-- v2.9: 목록 카드는 display:contents 로 위 카드들과 같은 그리드에 놓인다 -->
+      <div id="exList"></div>
+    </section>
     <button class="add-row" id="btnAdd">+ 운동 추가</button>
 
     <div class="sec-head" id="history">
@@ -1337,6 +1403,7 @@
   var storageOk = true;
   var legacyCleanup = false;
   var themeMigrated = false;   /* v2.1: 예전(다크 기본) 저장값을 화이트 글래스로 한 번만 옮김 */
+  var orderMigrated = false;   /* v2.9: 예전 화면 순서(스쿼트→계단→Wall Sit→목록)를 순서 데이터로 한 번만 옮김 */
 
   function normEx(e){
     /* v2.6: 무게(kg)·메모는 선택 값 — 비어 있으면 표시하지 않는다 */
@@ -1353,6 +1420,25 @@
       kg: kg,
       memo: String(e.memo || "").slice(0, 40)
     };
+  }
+
+  /* v2.9: 이번 버전 전까지 화면 순서는 큰 카드(스쿼트→계단→Wall Sit) 고정 + 아래 목록 순서였다.
+     저장된 운동 순서를 그 화면 그대로 한 번만 옮겨, 업데이트 직후 카드가 뒤바뀌지 않게 한다. */
+  function migrateRoutineOrder(s){
+    if(!s || !s.set || s.set.ordV === 2 || !Array.isArray(s.ex)) return false;
+    var sensor = [], other = [];
+    s.ex.forEach(function(e){
+      if(toolInfo(e)) sensor.push(e); else other.push(e);
+    });
+    function rank(e){
+      var t = toolInfo(e);
+      if(!t) return 9;
+      return t.act === "counter" ? 0 : t.act === "stairs" ? 1 : 2;
+    }
+    sensor.sort(function(a, b){ return rank(a) - rank(b); });
+    s.ex = sensor.concat(other);
+    s.set.ordV = 2;
+    return true;
   }
 
   function normSq(sq, today){
@@ -1392,9 +1478,9 @@
     var base = defaults();
     try{
       var raw = localStorage.getItem(KEY);
-      if(!raw) return base;
+      if(!raw){ if(migrateRoutineOrder(base)) orderMigrated = true; return base; }
       var p = JSON.parse(raw);
-      if(!p || typeof p !== "object") return base;
+      if(!p || typeof p !== "object"){ if(migrateRoutineOrder(base)) orderMigrated = true; return base; }
       var s = Object.assign({}, base, p);
       s.ex = (Array.isArray(p.ex) && p.ex.length) ? p.ex.map(normEx) : base.ex;
       s.days = (p.days && typeof p.days === "object") ? p.days : {};
@@ -1414,9 +1500,11 @@
         var hasStairs = s.ex.some(function(e){ return e.id === "ex-stairs" || /계단|stair/i.test(e.name); });
         if(!hasStairs) s.ex.push({ id: "ex-stairs", name: "계단 오르기", target: "30m", sets: 1 });
       }
+      if(migrateRoutineOrder(s)) orderMigrated = true;
       return s;
     }catch(err){
       storageOk = false;
+      if(migrateRoutineOrder(base)) orderMigrated = true;
       return base;
     }
   }
@@ -2091,12 +2179,108 @@
       "</article>";
     }).join("");
     if(!rows.length){
-      html = '<div class="empty">' + (state.ex.length
+      html = '<div class="empty" style="order:9999">' + (state.ex.length
         ? '위 카드에서 관리하는 운동만 있어요.<br>직접 체크할 운동은 “+ 운동 추가”로 넣을 수 있어요.'
         : '운동이 아직 없어요.<br>아래 “+ 운동 추가”로 시작해 보세요.') + '</div>';
     }
     $("exList").innerHTML = html;
-    $("exCount").textContent = rows.length + "개";
+    $("exCount").textContent = state.ex.length + "개";
+    /* v2.9: state.ex 순서를 화면 배치에 반영하고, 편집 모드면 이동 버튼을 다시 그린다 */
+    applyRoutineOrder();
+    refreshMoveBars();
+  }
+
+  /* v2.9: 이 운동을 담당하는 큰 카드(스쿼트·계단·Wall Sit)가 있으면 그 엘리먼트를 돌려준다 */
+  function routineCardFor(e){
+    if(!e) return null;
+    var s = squatExercise();
+    if(s && s.id === e.id) return $("sqCard");
+    var st = stairsExercise();
+    if(st && st.id === e.id) return $("stairCard");
+    var w = wallExercise();
+    if(w && w.id === e.id) return $("wallCard");
+    return null;
+  }
+
+  /* v2.9: 운동 순서(state.ex) → CSS order. 큰 카드와 목록 카드가 한 그리드에 있으므로 순서대로 이어진다 */
+  function applyRoutineOrder(){
+    var list = $("exList");
+    var byId = {};
+    if(list){
+      Array.prototype.forEach.call(list.children, function(el){
+        var id = el.getAttribute("data-id");
+        if(id) byId[id] = el;
+      });
+    }
+    var used = {};
+    state.ex.forEach(function(e, i){
+      var el = routineCardFor(e) || byId[e.id];
+      if(el){ el.style.order = String(i); used[el.id] = true; }
+    });
+    /* 담당 운동이 지워진 카드(예: 스쿼트 미추가)는 순서 틈에 끼어들지 않게 맨 뒤로 보낸다 */
+    ["sqCard", "stairCard", "wallCard"].forEach(function(id){
+      var el = $(id);
+      if(el && !used[id] && !el.hidden) el.style.order = "900";
+    });
+  }
+
+  /* ---------------- v2.9 · 운동 순서 편집 모드 ---------------- */
+  var orderMode = false;
+
+  function setOrderMode(on){
+    orderMode = !!on;
+    var routine = $("routine");
+    if(routine) routine.classList.toggle("editing", orderMode);
+    var b = $("btnOrder");
+    if(b){
+      b.setAttribute("aria-pressed", orderMode ? "true" : "false");
+      b.title = orderMode ? "순서 편집 끝내기" : "운동 순서 바꾸기";
+    }
+    var lbl = $("btnOrderLbl");
+    if(lbl) lbl.textContent = orderMode ? "완료" : "순서";
+    var hint = $("orderHint");
+    if(hint) hint.hidden = !orderMode;
+    refreshMoveBars();
+    if(orderMode){
+      var head = $("routineHead");
+      if(head) head.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  /* 편집 모드일 때만 각 카드에 [▲ 위] [▼ 아래] 막대를 끼워 넣는다 */
+  function refreshMoveBars(){
+    var routine = $("routine");
+    if(!routine) return;
+    Array.prototype.forEach.call(routine.querySelectorAll(".mvbar"), function(n){
+      if(n.parentNode) n.parentNode.removeChild(n);
+    });
+    if(!orderMode) return;
+    var list = $("exList");
+    var byId = {};
+    if(list){
+      Array.prototype.forEach.call(list.children, function(el){
+        var id = el.getAttribute("data-id");
+        if(id) byId[id] = el;
+      });
+    }
+    var last = state.ex.length - 1;
+    state.ex.forEach(function(e, i){
+      var el = routineCardFor(e) || byId[e.id];
+      if(!el || el.hidden) return;
+      var bar = document.createElement("div");
+      bar.className = "mvbar";
+      bar.setAttribute("data-mv-for", e.id);
+      bar.innerHTML = '<span class="mvlbl">순서 ' + (i + 1) + '</span>' +
+        '<button type="button" class="mvbtn" data-mv="up" aria-label="' + esc(e.name) + ' 위로 옮기기"' + (i === 0 ? " disabled" : "") + ">" + ICON.up + "위</button>" +
+        '<button type="button" class="mvbtn" data-mv="down" aria-label="' + esc(e.name) + ' 아래로 옮기기"' + (i === last ? " disabled" : "") + ">" + ICON.down + "아래</button>";
+      if(el.classList.contains("bcard")){
+        var prog = el.querySelector(".b-progress");
+        if(prog) prog.insertAdjacentElement("afterend", bar);
+        else el.insertBefore(bar, el.firstChild);
+      }else{
+        el.insertBefore(bar, el.firstChild);
+      }
+    });
   }
 
   /* Wall Sit: 진행 상태(세트)와 타이머를 한 카드에서 그린다 */
@@ -2597,10 +2781,18 @@
     if(act === "edit"){ openExSheet(id); return; }
   });
 
-  /* 벤토 측정 카드(스쿼트·계단)의 세트 점 체크 */
-  var bentoEl = document.querySelector(".bento");
-  if(bentoEl){
-    bentoEl.addEventListener("click", function(ev){
+  /* 센서 카드(스쿼트·계단·Wall Sit)의 세트 점 체크 + v2.9 순서 이동 버튼 */
+  var routineEl = $("routine");
+  if(routineEl){
+    routineEl.addEventListener("click", function(ev){
+      var mv = ev.target.closest("[data-mv]");
+      if(mv){
+        var bar = mv.closest(".mvbar");
+        var mvEx = bar ? findExercise(bar.getAttribute("data-mv-for")) : null;
+        if(!mvEx || mv.disabled) return;
+        moveExercise(mvEx, mv.getAttribute("data-mv") === "up" ? -1 : 1, true);
+        return;
+      }
       var btn = ev.target.closest("[data-act]");
       if(!btn) return;
       var host = btn.closest("[data-set-ex]");
@@ -2612,6 +2804,8 @@
       else if(act === "edit") openExSheet(host.getAttribute("data-set-ex"));
     });
   }
+
+  $("btnOrder").addEventListener("click", function(){ setOrderMode(!orderMode); haptic(8); });
 
   $("btnAddTop").addEventListener("click", function(){ openExSheet(null); });
   $("btnAdd").addEventListener("click", function(){ openExSheet(null); });
@@ -3896,18 +4090,15 @@
   /* ---------------- exercise editor ---------------- */
   var editingId = null;
 
-  /* 센서 운동(벤토 카드)과 직접 체크 운동은 화면 위치가 달라, 같은 묶음 안에서만 순서를 바꾼다 */
+  /* v2.9: 화면 순서는 state.ex 순서를 그대로 따른다 — 센서 카드(스쿼트·계단·Wall Sit)와 목록 카드 사이도 자유롭게 이동 */
   function moveTargetIndex(e, delta){
     var idx = state.ex.indexOf(e);
     if(idx < 0) return -1;
-    var sensor = isSensorExercise(e);
-    for(var i = idx + delta; i >= 0 && i < state.ex.length; i += delta){
-      if(isSensorExercise(state.ex[i]) === sensor) return i;
-    }
-    return -1;
+    var to = idx + delta;
+    return (to >= 0 && to < state.ex.length) ? to : -1;
   }
 
-  function moveExercise(e, delta){
+  function moveExercise(e, delta, inline){
     var idx = state.ex.indexOf(e);
     var to = moveTargetIndex(e, delta);
     if(idx < 0 || to < 0) return;
@@ -3916,10 +4107,10 @@
     var d = state.days[currentDay];
     if(d) d.s = {};
     save();
-    closeSheet();
+    if(!inline) closeSheet();
     renderAll();
     haptic(6);
-    toast(delta < 0 ? "위로 옮겼어요" : "아래로 옮겼어요");
+    if(!inline) toast(delta < 0 ? "위로 옮겼어요" : "아래로 옮겼어요");
   }
 
   function openExSheet(id){
@@ -3939,7 +4130,7 @@
           '<div class="stepper"><button type="button" id="setMinus" aria-label="세트 줄이기">−</button><output id="exSets">' + (e ? e.sets : 3) + '</output><button type="button" id="setPlus" aria-label="세트 늘리기">+</button></div>' +
         "</div>" +
         (isNew ? "" :
-          '<div class="row" style="margin:2px 2px 14px"><div><b>목록 순서</b><span class="sub">같은 목록 안에서 위·아래로 옮겨요</span></div>' +
+          '<div class="row" style="margin:2px 2px 14px"><div><b>목록 순서</b><span class="sub">화면에 보이는 순서를 위·아래로 옮겨요</span></div>' +
             '<div class="seg"><button type="button" id="exUp" aria-label="위로 이동"' + (moveTargetIndex(e, -1) < 0 ? " disabled" : "") + '>↑ 위로</button>' +
             '<button type="button" id="exDown" aria-label="아래로 이동"' + (moveTargetIndex(e, 1) < 0 ? " disabled" : "") + '>↓ 아래로</button></div>' +
           "</div>") +
@@ -4067,7 +4258,7 @@
           '<p class="hint" id="cloudHint">' + cloudStateText() + '</p>' +
           '<p class="hint" id="syncHint">' + syncStateText() + '</p>' +
         "</div>" +
-        '<div class="ver-foot">버전 <b>v2.8</b> (2026-12-07) · 클라우드 로그인 보안</div>' +
+        '<div class="ver-foot">버전 <b>v2.9</b> (2026-12-08) · 버튼 톤다운·순서 편집</div>' +
       "</div>";
     openSheet(html, "settings");
     authPaint();
@@ -4202,6 +4393,7 @@
     state.set.theme = (state.set.theme === "dark") ? "dark" : "light";
     state.sq = normSq(data.sq, todayKey());
     state.st = normStairs(data.st, todayKey());
+    migrateRoutineOrder(state);   /* v2.9: 옛 백업이면 화면 순서를 그대로 옮긴다 */
     currentDay = todayKey();
     selectedDay = currentDay;
     calCursor = new Date();
@@ -4298,7 +4490,7 @@
     syncPaint();
     cloudPaint();
     /* v1.1에서 없앤 스쿼트 모드 키가 저장소에 남아 있으면 한 번 정리해 쓴다 */
-    if(legacyCleanup || themeMigrated) save();
+    if(legacyCleanup || themeMigrated || orderMigrated) save();
     /* 첫 화면 그리기가 끝난 뒤부터 사용자 변경을 동기화한다 */
     syncReady = true;
     setInterval(tick, 1000);
