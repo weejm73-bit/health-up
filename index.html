@@ -8,8 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="건강UP">
-<meta name="description" content="스쿼트 자동 카운트, 계단 오르기 고도 측정, Wall Sit 세트·타이머 — 진행 상태를 은은한 배경 밴드로 구분한 오프라인 운동 트래커 (화이트·다크 글래스). v2.10은 카드·버튼 테두리를 또렷하게 다듬고, 운동 순서를 직접 바꿀 수 있습니다.">
-<title>건강UP v2.10 (2026-12-08) · 테두리 시인성 강화</title>
+<meta name="description" content="스쿼트 자동 카운트, 계단 오르기 고도 측정, Wall Sit 세트·타이머 — 진행 상태를 은은한 배경 밴드로 구분한 오프라인 운동 트래커 (화이트·다크 글래스). v2.10은 카드·버튼 테두리를 또렷하게 다듬고, 운동 순서를 직접 바꿀 수 있습니다. v2.11은 운동 카드 배경에 운동별 픽토그램을 은은하게 깔았습니다.">
+<title>건강UP v2.11 (2026-12-08) · 운동 카드 배경 픽토그램</title>
 <style>
   /* ============================================================
      건강UP v2.1 · 화이트 글래스(기본) / 다크 글래스 테마
@@ -31,6 +31,8 @@
     --bd-2:rgba(15,23,42,.30);
     --ink:#0F172A;
     --ink-2:#334155;
+    /* v2.11: 운동명 대비 — 밴드·픽토그램 위에서도 또렷하게 */
+    --title-ink:#080E1C;
     --muted:#64748B;
     --faint:#94A3B8;
     --acc:#2563EB;
@@ -96,6 +98,8 @@
     --bd-2:rgba(255,255,255,.32);
     --ink:#F5F8FC;
     --ink-2:#CBD5E1;
+    /* v2.11: 운동명 대비 */
+    --title-ink:#FFFFFF;
     --muted:#8B98AC;
     --faint:#5C6878;
     --acc:#38BDF8;
@@ -326,10 +330,10 @@
     box-shadow:0 0 0 1px var(--acc-line), var(--shadow);
   }
   /* 상단: 제목·연필(좌) / 세트 뱃지·세트 점(우) */
-  .b-head{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 10px; }
+  .b-head{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px 12px; }
   .b-title{
-    font-size:15px; font-weight:800; letter-spacing:-.03em; color:var(--ink);
-    display:flex; align-items:center; gap:8px; min-width:0;
+    font-size:18px; font-weight:900; letter-spacing:-.045em; color:var(--title-ink);
+    display:flex; align-items:center; gap:9px; min-width:0; line-height:1.15;
   }
   .b-title .dot{ width:7px; height:7px; border-radius:50%; background:var(--acc); box-shadow:0 0 0 4px var(--acc-soft); flex:0 0 auto; }
   .b-title span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -554,6 +558,30 @@
   .ex.done{ border-color:var(--ok-line); }
   html[data-theme="light"] .ex.done{ background-image:linear-gradient(150deg, rgba(209,250,229,.55), rgba(255,255,255,.85) 70%); }
   html[data-theme="dark"] .ex.done{ background-image:linear-gradient(150deg, rgba(205,255,69,.07), rgba(255,255,255,.045) 70%); }
+
+  /* ---------------- v2.11 · 운동 카드 배경 픽토그램 워터마크 ----------------
+     v1.3~v2.0에서 쓰던 4종 픽토그램(스쿼트·계단·Wall Sit·아령) SVG를 각 운동 카드 배경에 은은하게 깐다.
+     카드 내용은 모두 z-index 1로 올리고, 픽토그램은 z-index 0 + pointer-events:none — 글자·버튼을 가리지 않는다. */
+  .bcard, .ex{ position:relative; overflow:hidden; }
+  .picto{
+    position:absolute; z-index:0; pointer-events:none; user-select:none;
+    color:#0F172A; opacity:.06; display:block;
+  }
+  .picto svg{ display:block; width:100%; height:100%; }
+  /* 스쿼트·계단: 측정 숫자와 진행 링 사이의 빈 자리 — 측정 줄(.b-val)에 붙여 순서 편집 등 레이아웃 변화에도 따라간다 */
+  #sqCard .b-val, #stairCard .b-val{ position:relative; }
+  #sqCard .b-val > .picto{ left:50%; right:auto; top:-22px; width:150px; height:150px; transform:translateX(-50%); }
+  #stairCard .b-val > .picto{ left:50%; right:auto; top:-20px; width:106px; height:106px; transform:translateX(-50%); }
+  /* Wall Sit: 타이머 링 안쪽에 — v1.4 타이머 카드와 같은 자리 */
+  #wallCard .tzone{ position:relative; overflow:hidden; }
+  #wallCard .tzone > .picto{ left:12px; right:auto; top:18px; width:104px; height:104px; opacity:.075; }
+  /* 목록 카드: 오른쪽 세트 버튼 뒤에 작게 */
+  .ex > .picto{ left:auto; right:20px; top:50%; width:68px; height:68px; transform:translateY(-50%); opacity:.05; }
+  .bcard > *:not(.picto), .ex > *:not(.picto), #wallCard .tzone > *:not(.picto),
+  #sqCard .b-val > *:not(.picto), #stairCard .b-val > *:not(.picto){ position:relative; z-index:1; }
+  html[data-theme="dark"] .picto{ color:#E8F1FF; opacity:.07; }
+  html[data-theme="dark"] .ex > .picto{ opacity:.055; }
+  html[data-theme="dark"] #wallCard .tzone > .picto{ opacity:.09; }
   .l-ico{
     width:42px; height:42px; border-radius:13px; flex:0 0 auto; padding:0;
     background:var(--glass-3); border:2px solid var(--bd);
@@ -564,14 +592,14 @@
   .ex.done .l-ico{ color:var(--ok-text); border-color:var(--ok-line); background:var(--ok-soft); }
   .ex-title{ min-width:0; flex:1; }
   .ex-name{
-    font-size:14px; font-weight:800; letter-spacing:-.025em; line-height:1.3; color:var(--ink);
+    font-size:17px; font-weight:900; letter-spacing:-.038em; line-height:1.25; color:var(--title-ink);
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
   .ex-target{
-    font-size:10.5px; font-weight:800; color:var(--muted); margin-left:4px;
+    font-size:12px; font-weight:800; color:var(--ink-2); margin-left:5px;
     font-variant-numeric:tabular-nums;
   }
-  .ex-meta{ font-size:10.5px; color:var(--muted); font-weight:700; margin-top:3px; font-variant-numeric:tabular-nums; }
+  .ex-meta{ font-size:11px; color:var(--muted); font-weight:700; margin-top:4px; font-variant-numeric:tabular-nums; }
   .ex-count{ display:inline; }
   .linkbtn{
     background:none; border:0; padding:0; color:var(--acc-text);
@@ -627,7 +655,7 @@
     100%{ box-shadow:0 0 0 22px rgba(37,99,235,0), 0 0 0 1px rgba(37,99,235,0) inset; }
   }
   .bcard.timer-on{ border-color:var(--acc); box-shadow:0 0 0 1px var(--acc-line), var(--shadow); }
-  .b-title em{ font-style:normal; font-size:11.5px; font-weight:700; color:var(--muted); letter-spacing:-.01em; }
+  .b-title em{ font-style:normal; font-size:12.5px; font-weight:800; color:var(--ink-2); letter-spacing:-.01em; }
 
   /* ---------------- Wall Sit 통합 카드의 타이머 존 ---------------- */
   .tzone{
@@ -1056,7 +1084,7 @@
   <header class="top">
     <div class="brand">
       <h1>건강UP</h1>
-      <span class="ver-chip" title="앱 버전 v2.10 (2026-12-08)">v2.10 · 12/08</span>
+      <span class="ver-chip" title="앱 버전 v2.11 (2026-12-08)">v2.11 · 12/08</span>
     </div>
     <div class="top-actions">
       <div class="date-pill" id="todayLabel">오늘</div>
@@ -2170,8 +2198,11 @@
       /* v2.6: 목표 옆에 무게를 붙여 `40회 · 6kg`처럼 보여 준다 */
       var targetText = e.target ? esc(e.target) : "";
       if(e.kg) targetText += (targetText ? " · " : "") + esc(e.kg) + "kg";
+      /* v2.11: 카드 배경에 그 운동의 픽토그램을 은은한 워터마크로 (이름·id 키워드로 고르고, 모르는 운동은 fit) */
+      var pk = exPictoKey(e.name, e.id);
       return '<article class="ex' + (all ? " done" : "") + '" data-id="' + esc(e.id) + '">' +
-        '<button class="l-ico" data-act="edit" aria-label="' + esc(e.name) + ' 수정">' + pictoSvg(exPictoKey(e.name, e.id)) + '</button>' +
+        '<div class="picto" aria-hidden="true" data-picto="' + pk + '">' + pictoSvg(pk) + '</div>' +
+        '<button class="l-ico" data-act="edit" aria-label="' + esc(e.name) + ' 수정">' + pictoSvg(pk) + '</button>' +
         '<div class="ex-title">' +
           '<div class="ex-name">' + esc(e.name) + (targetText ? '<span class="ex-target">' + targetText + '</span>' : "") + '</div>' +
           '<div class="ex-meta"><span class="ex-count">' + doneN + " / " + e.sets + " 세트</span>" +
@@ -2695,11 +2726,33 @@
     }
   }
 
+  /* v2.11: 큰 카드(스쿼트·계단·Wall Sit) 배경 픽토그램 — 카드마다 한 번만 채운다 */
+  function paintCardPictos(){
+    /* [카드 id, 픽토그램 키, 픽토그램을 넣을 자식 선택자] — Wall Sit는 타이머 영역, 스쿼트·계단은 측정 줄 */
+    [['sqCard', 'squat', '.b-val'], ['stairCard', 'stairs', '.b-val'], ['wallCard', 'wall', '.tzone']].forEach(function(pair){
+      var card = $(pair[0]);
+      if(!card) return;
+      var host = (pair[2] && card.querySelector(pair[2])) || card;
+      var el = card.querySelector('.picto');
+      if(!el){
+        el = document.createElement('div');
+        el.className = 'picto';
+        el.setAttribute('aria-hidden', 'true');
+      }
+      if(el.parentNode !== host) host.insertBefore(el, host.firstChild);
+      if(el.getAttribute('data-picto') !== pair[1] || !el.firstChild){
+        el.setAttribute('data-picto', pair[1]);
+        el.innerHTML = pictoSvg(pair[1]);
+      }
+    });
+  }
+
   function renderAll(){
     applyTheme();
     renderHeader();
     renderHero();
     renderList();
+    paintCardPictos();
     renderWall();
     renderHistory();
     renderMile();
@@ -4265,7 +4318,7 @@
           '<p class="hint" id="cloudHint">' + cloudStateText() + '</p>' +
           '<p class="hint" id="syncHint">' + syncStateText() + '</p>' +
         "</div>" +
-        '<div class="ver-foot">버전 <b>v2.10</b> (2026-12-08) · 테두리 시인성 강화</div>' +
+        '<div class="ver-foot">버전 <b>v2.11</b> (2026-12-08) · 운동 카드 배경 픽토그램</div>' +
       "</div>";
     openSheet(html, "settings");
     authPaint();
