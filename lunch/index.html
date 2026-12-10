@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>오늘 점심</title>
+<meta name="description" content="오늘 뭐 먹지 · 점심 기록장 미니앱 바로가기" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#3182f6" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="오늘 점심" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+<link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+<style>
+  :root{
+    --bg:#0f141c;
+    --blue:#3182f6;
+    --blue-hover:#4593fc;
+    --green:#12b886;
+    --text:#f8fafc;
+    --muted:#94a3b8;
+    --hint:#64748b;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;
+    min-height:100svh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:calc(36px + env(safe-area-inset-top)) 24px calc(30px + env(safe-area-inset-bottom));
+    text-align:center;
+    color:var(--text);
+    background:
+      radial-gradient(120% 70% at 50% -12%, rgba(49,130,246,.22) 0%, rgba(49,130,246,0) 58%),
+      radial-gradient(90% 55% at 50% 108%, rgba(18,184,134,.14) 0%, rgba(18,184,134,0) 60%),
+      var(--bg);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    font-feature-settings:"tnum";
+  }
+  .wrap{width:100%;max-width:360px}
+  .tile{
+    width:104px;height:104px;margin:0 auto 24px;border-radius:26px;
+    display:grid;place-items:center;
+    background:#ffffff;
+    box-shadow:0 18px 42px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.6);
+    animation:rise .55s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .tile img{width:88px;height:88px;object-fit:contain;border-radius:20px}
+  h1{margin:0 0 7px;font-size:27px;font-weight:800;letter-spacing:-.6px}
+  .sub{margin:0;color:var(--muted);font-size:13.5px;letter-spacing:-.1px}
+  .stops{margin:6px 0 0;color:var(--hint);font-size:12px;letter-spacing:-.1px}
+  .status{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    margin:28px 0 18px;min-height:18px;color:var(--muted);font-size:13px;letter-spacing:-.1px;
+  }
+  .spinner{
+    width:14px;height:14px;border-radius:50%;flex:none;
+    border:2px solid rgba(49,130,246,.28);border-top-color:var(--blue);
+    animation:spin .8s linear infinite;
+  }
+  .status.ready .spinner{border-color:rgba(255,255,255,.14);border-top-color:var(--muted);animation:none}
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;padding:17px 18px;border-radius:18px;
+    background:var(--blue);color:#ffffff;text-decoration:none;
+    font-size:16.5px;font-weight:800;letter-spacing:-.3px;
+    box-shadow:0 12px 28px rgba(49,130,246,.36);
+    transition:transform .12s ease, background-color .15s ease;
+  }
+  .btn:active{transform:scale(.97);background:var(--blue-hover)}
+  .hint{margin:18px 0 0;color:var(--hint);font-size:12px;line-height:1.55;word-break:keep-all}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes rise{from{opacity:0;transform:translateY(12px) scale(.92)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tile" aria-hidden="true">
+    <img src="./icon-192.png" alt="오늘 점심" />
+  </div>
+  <h1>오늘 점심</h1>
+  <p class="sub">오늘 뭐 먹지 · 점심 기록장</p>
+  <p class="stops">구내식당 메뉴 · 을지로 맛집 · 점심 기록</p>
+
+  <div class="status" id="status" aria-live="polite">
+    <span class="spinner" aria-hidden="true"></span>
+    <span id="status-text">피클 앱으로 이동하는 중…</span>
+  </div>
+
+  <a class="btn" id="open-btn" href="pickle://mini-app?id=9d0b1feb-71b6-4cba-a11b-ef4cb7f271d6" role="button">
+    <span>피클에서 오늘 점심 열기</span>
+  </a>
+
+  <p class="hint">
+    앱이 자동으로 열리지 않으면 위 버튼을 한 번 눌러 주세요.<br />
+    <strong>홈 화면에 추가</strong>해 두면 다음부터는 아이콘만 누르면 바로 열립니다.
+  </p>
+</div>
+
+<script>
+(function(){
+  const target = "pickle://mini-app?id=9d0b1feb-71b6-4cba-a11b-ef4cb7f271d6";
+  const btn = document.getElementById("open-btn");
+  const st = document.getElementById("status");
+  const stText = document.getElementById("status-text");
+
+  function go(){
+    try {
+      window.location.replace(target);
+    } catch(e){
+      window.location.href = target;
+    }
+  }
+
+  if (!/[?&]noauto\b/.test(location.search)) {
+    setTimeout(go, 60);
+  }
+
+  setTimeout(function(){
+    if (st) st.classList.add("ready");
+    if (stText) stText.textContent = "자동으로 열리지 않으면 아래 버튼을 눌러 주세요";
+  }, 500);
+
+  document.body.addEventListener("click", function(e){
+    if (!e.target.closest("#open-btn")) go();
+  }, { passive: true });
+})();
+</script>
+</body>
+</html>
