@@ -8,8 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="건강UP">
-<meta name="description" content="스쿼트 자동 카운트, 계단 오르기 고도 측정, Wall Sit 세트·타이머 — 진행 상태를 은은한 배경 밴드로 구분한 오프라인 운동 트래커 (화이트·다크 글래스). v2.10은 카드·버튼 테두리를 또렷하게 다듬고, 운동 순서를 직접 바꿀 수 있습니다. v2.11은 운동 카드 배경에 운동별 픽토그램을 은은하게 깔았습니다. v2.12는 카드 제목에 실제 운동명을 그대로 보여 주고, 연필 수정 버튼을 어디서나 한 번에 누를 수 있게 고쳤습니다. v2.13은 계단 오르기 측정 중 움직임 감지 막대를 픽토그램이 계단을 올라가는 모션으로 바꿨습니다. v2.14는 계단 측정 중일 때 '측정 정지' 버튼 오른쪽 안쪽에 작은 사람이 제자리에서 무릎을 번갈아 들며 팔을 흔드는 움직임 모션을 두고, 하단 실시간 감지 박스를 없앴습니다.">
-<title>건강UP v2.14 (2026-12-10) · 계단 측정 버튼 제자리 움직임</title>
+<meta name="description" content="스쿼트 자동 카운트, 계단 오르기 고도 측정, Wall Sit 세트·타이머 — 진행 상태를 은은한 배경 밴드로 구분한 오프라인 운동 트래커 (화이트·다크 글래스). v2.10은 카드·버튼 테두리를 또렷하게 다듬고, 운동 순서를 직접 바꿀 수 있습니다. v2.11은 운동 카드 배경에 운동별 픽토그램을 은은하게 깔았습니다. v2.12는 카드 제목에 실제 운동명을 그대로 보여 주고, 연필 수정 버튼을 어디서나 한 번에 누를 수 있게 고쳤습니다. v2.13은 계단 오르기 측정 중 움직임 감지 막대를 픽토그램이 계단을 올라가는 모션으로 바꿨습니다. v2.14는 계단 측정 중일 때 '측정 정지' 버튼 오른쪽 안쪽에 작은 사람이 제자리에서 무릎을 번갈아 들며 팔을 흔드는 움직임 모션을 두고, 하단 실시간 감지 박스를 없앴습니다. v2.15는 그 모션 칸을 '측정 정지' 버튼에서 떼어 내 같은 줄 오른쪽의 독립 박스로 옮기고, 그 안에서 사람이 4단 계단을 한 단씩 밟고 올라갔다가 아래 단에서 다시 시작하게 바꿨습니다.">
+<title>건강UP v2.15 (2026-12-10) · 계단 모션 분리·계단 오르기</title>
 <style>
   /* ============================================================
      건강UP v2.1 · 화이트 글래스(기본) / 다크 글래스 테마
@@ -483,41 +483,52 @@
   .sq-rest-bar i{ display:block; height:100%; width:100%; background:var(--acc); }
   .sq-rest-actions{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .sq-rest-actions .btn{ height:40px; font-size:13.5px; padding:0 6px; border-radius:11px; }
-  /* ── v2.14: 계단 측정 중 '측정 정지' 버튼 안쪽 오른편 — 제자리 움직임 픽토그램 ──
-     v2.13의 하단 실시간 움직임 감지 박스(계단 5단)를 없애고, 작은 사람이 제자리에서
-     무릎을 번갈아 들며 팔을 흔드는 모션을 버튼 안에 둔다. 측정 중(measuring-stop)에만 보이고,
-     센서 움직임이 셀수록 한 걸음(--mr-dur)이 짧아지며, 신호가 끊기면 그 자리에 멈춘다(is-idle). */
-  #stairStart.has-march{ position:relative; display:flex; align-items:center; justify-content:center; }
-  #stairStart .btn-lbl{ position:relative; z-index:1; white-space:nowrap; }
-  #stairStart.measuring-stop{ padding-left:50px; padding-right:50px; }
-  .btn-march{
-    position:absolute; right:9px; top:50%; width:34px; height:34px; margin-top:-17px;
-    display:none; z-index:1; color:inherit; pointer-events:none;
-    --mr-dur:1.2s;
+  /* ── v2.15: 계단 측정 중 — '측정 정지' 버튼과 같은 줄, 오른쪽에 분리된 계단 오르기 모션 박스 ──
+     v2.14의 버튼 안쪽 제자리 걷기 픽토그램을 버튼에서 떼어 내 같은 줄 오른쪽의 독립 박스로 옮기고,
+     그 안에서 사람이 4단 계단을 한 단씩 밟고 올라가 꼭대기에서 사라졌다가 아래 단에서 다시 시작한다.
+     측정 중(측정 정지 상태)에만 보이고, 센서 움직임이 셀수록 한 단(--step-dur)이 짧아지며,
+     신호가 끊기면 그 자리에 멈춘다(is-idle). 대기 중에는 박스가 없어 '측정 시작'이 가로 전체를 쓴다. */
+  #stairCtrl{ display:flex; align-items:stretch; gap:9px; margin-top:14px; }
+  #stairCtrl #stairStart{ flex:1 1 auto; width:auto; min-width:0; margin-top:0; padding:0 12px; }
+  #stairStart .btn-lbl{ display:inline-block; white-space:nowrap; }
+  .stair-march{
+    position:relative; flex:0 0 88px; width:88px; display:none;
+    border-radius:14px; overflow:hidden;
+    border:2px solid var(--acc-line); background:var(--acc-soft); color:var(--acc-text);
+    --climb-dur:3.2s; --step-dur:1.07s;
   }
-  #stairStart.measuring-stop .btn-march{ display:block; }
-  .btn-march svg{ display:block; width:100%; height:100%; overflow:visible; }
-  .btn-march .mr-stair{ fill:none; stroke:currentColor; stroke-opacity:.55; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-  .btn-march .mr-line{ fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
-  .btn-march .mr-head{ fill:currentColor; stroke:none; }
-  .btn-march .mr-bob, .btn-march .mr-leg-a, .btn-march .mr-leg-b,
-  .btn-march .mr-arm-a, .btn-march .mr-arm-b{ transform-origin:0 0; animation-play-state:paused; }
-  .btn-march.marching .mr-bob{ animation:mrBob var(--mr-dur) ease-in-out infinite both; }
-  .btn-march.marching .mr-leg-a{ animation:mrLegFront var(--mr-dur) ease-in-out infinite both; }
-  .btn-march.marching .mr-arm-a{ animation:mrArmFront var(--mr-dur) ease-in-out infinite both; }
-  .btn-march.marching .mr-leg-b{ animation:mrLegBack var(--mr-dur) ease-in-out calc(var(--mr-dur) / -2) infinite both; }
-  .btn-march.marching .mr-arm-b{ animation:mrArmBack var(--mr-dur) ease-in-out calc(var(--mr-dur) / -2) infinite both; }
-  .btn-march.is-idle .mr-bob, .btn-march.is-idle .mr-leg-a, .btn-march.is-idle .mr-leg-b,
-  .btn-march.is-idle .mr-arm-a, .btn-march.is-idle .mr-arm-b{ animation-play-state:paused; }
-  /* 제자리 걷기: 두 다리가 번갈아 무릎을 들고, 팔은 다리와 반대로 교차해 흔들린다 */
-  @keyframes mrBob{ 0%,25%,50%,75%,100%{ transform:translateY(0); } 12.5%,62.5%{ transform:translateY(-1.1px); } }
-  @keyframes mrLegFront{ 0%,100%{ transform:rotate(0deg); } 50%{ transform:rotate(-22deg); } }
-  @keyframes mrLegBack{ 0%,100%{ transform:rotate(0deg); } 50%{ transform:rotate(22deg); } }
-  @keyframes mrArmFront{ 0%,100%{ transform:rotate(0deg); } 50%{ transform:rotate(17deg); } }
-  @keyframes mrArmBack{ 0%,100%{ transform:rotate(0deg); } 50%{ transform:rotate(-17deg); } }
+  #stairStart.measuring-stop + .stair-march{ display:block; }
+  /* svg는 절대 배치 — 박스 높이가 내용이 아니라 옆 버튼 높이를 그대로 따라간다 */
+  .stair-march svg{ position:absolute; left:4px; right:4px; top:3px; bottom:3px; display:block; overflow:visible; }
+  .stair-march .sm-stairs{ fill:none; stroke:currentColor; stroke-opacity:.5; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .stair-march .sm-line{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .stair-march .sm-head{ fill:currentColor; stroke:none; }
+  .stair-march .sm-move, .stair-march .sm-fade, .stair-march .sm-bob,
+  .stair-march .sm-leg-a, .stair-march .sm-leg-b,
+  .stair-march .sm-arm-a, .stair-march .sm-arm-b{ transform-origin:0 0; animation-play-state:paused; }
+  /* 계단 오르기: 4단을 한 단씩(step-end) 딛고, 꼭대기에서 사라졌다가 아래 단에서 다시 나타난다 */
+  .stair-march.climb-run .sm-move{ animation:smClimb var(--climb-dur) step-end infinite both; }
+  .stair-march.climb-run .sm-fade{ animation:smFade var(--climb-dur) linear infinite both; }
+  .stair-march.climb-run .sm-bob{ animation:smBob var(--step-dur) ease-in-out infinite both; }
+  .stair-march.climb-run .sm-leg-a, .stair-march.climb-run .sm-arm-b{ animation:smStride var(--step-dur) ease-in-out infinite both; }
+  .stair-march.climb-run .sm-leg-b, .stair-march.climb-run .sm-arm-a{ animation:smStrideBack var(--step-dur) ease-in-out infinite both; }
+  .stair-march.is-idle .sm-move, .stair-march.is-idle .sm-fade, .stair-march.is-idle .sm-bob,
+  .stair-march.is-idle .sm-leg-a, .stair-march.is-idle .sm-leg-b,
+  .stair-march.is-idle .sm-arm-a, .stair-march.is-idle .sm-arm-b{ animation-play-state:paused; }
+  @keyframes smClimb{
+    0%{ transform:translate(0px,0px); }
+    33.4%{ transform:translate(24px,-7px); }
+    66.7%,100%{ transform:translate(48px,-14px); }
+  }
+  @keyframes smFade{ 0%{ opacity:0; } 8%{ opacity:1; } 84%{ opacity:1; } 100%{ opacity:0; } }
+  @keyframes smBob{ 0%,100%{ transform:translateY(0); } 45%{ transform:translateY(-1.2px); } }
+  @keyframes smStride{ 0%,100%{ transform:rotate(-11deg); } 50%{ transform:rotate(11deg); } }
+  @keyframes smStrideBack{ 0%,100%{ transform:rotate(11deg); } 50%{ transform:rotate(-11deg); } }
   @media (prefers-reduced-motion: reduce){
-    .btn-march .mr-bob, .btn-march .mr-leg-a, .btn-march .mr-leg-b,
-    .btn-march .mr-arm-a, .btn-march .mr-arm-b{ animation:none !important; }
+    .stair-march .sm-move, .stair-march .sm-fade, .stair-march .sm-bob,
+    .stair-march .sm-leg-a, .stair-march .sm-leg-b,
+    .stair-march .sm-arm-a, .stair-march .sm-arm-b{ animation:none !important; }
+    .stair-march .sm-fade{ opacity:1; }
   }
   @keyframes stairDot{ 0%,100%{ box-shadow:0 0 0 3px var(--acc-soft); } 50%{ box-shadow:0 0 0 6px rgba(56,189,248,.08); } }
 
@@ -1123,7 +1134,7 @@
   <header class="top">
     <div class="brand">
       <h1>건강UP</h1>
-      <span class="ver-chip" title="앱 버전 v2.14 (2026-12-10)">v2.14 · 12/10</span>
+      <span class="ver-chip" title="앱 버전 v2.15 (2026-12-10)">v2.15 · 12/10</span>
     </div>
     <div class="top-actions">
       <div class="date-pill" id="todayLabel">오늘</div>
@@ -1250,7 +1261,11 @@
           <div><span>정확도</span><b id="stairAcc">–</b></div>
           <div><span>기준</span><b id="stairBase">–</b></div>
         </div>
-        <button type="button" class="b-btn has-march" id="stairStart"><span class="btn-lbl" id="stairStartLbl">측정 시작</span><span class="btn-march" id="stairMarch" aria-hidden="true"><svg viewBox="0 0 36 34" preserveAspectRatio="xMidYMid meet" focusable="false"><path class="mr-stair" d="M3 33.4 H9.4 V29.8 H15.6 V26.2 H32.6"/><g class="mr-bob"><circle class="mr-head" cx="21.4" cy="8" r="2.4"/><path class="mr-line" d="M21.4 12 V18.9"/><g transform="translate(21.4 14.6)"><g class="mr-arm-a"><path class="mr-line" d="M0 0 L2.4 2.9 L3.7 6.3"/></g></g><g transform="translate(21.4 14.6)"><g class="mr-arm-b"><path class="mr-line" d="M0 0 L-2.4 2.9 L-3.7 6.3"/></g></g><g transform="translate(21.4 18.9)"><g class="mr-leg-a"><path class="mr-line" d="M0 0 L1.4 3.8 L2.6 7.3"/></g></g><g transform="translate(21.4 18.9)"><g class="mr-leg-b"><path class="mr-line" d="M0 0 L-1.4 3.8 L-2.6 7.3"/></g></g></g></svg></span></button>
+        <!-- v2.15: '측정 정지'와 모션 박스를 같은 줄에 나란히 — 모션 박스는 측정 중에만 보인다 (계단 3단 · 한 단 = 24,7) -->
+        <div class="b-ctrl" id="stairCtrl">
+          <button type="button" class="b-btn" id="stairStart"><span class="btn-lbl" id="stairStartLbl">측정 시작</span></button>
+          <span class="stair-march" id="stairMarch" aria-hidden="true"><svg viewBox="0 0 84 40" preserveAspectRatio="xMidYMid meet" focusable="false"><path class="sm-stairs" d="M6 38 H30 V31 H54 V24 H78"/><g class="sm-move"><g class="sm-fade"><g transform="translate(17 38)"><g class="sm-bob"><circle class="sm-head" cx="3.3" cy="-18.3" r="2.5"/><path class="sm-line" d="M-0.5 -8 L2.4 -15.6"/><g transform="translate(2.4 -15.6)"><g class="sm-arm-a"><path class="sm-line" d="M0 0 L2.6 1.8 L4.6 -0.4"/></g></g><g transform="translate(2.4 -15.6)"><g class="sm-arm-b"><path class="sm-line" d="M0 0 L-2.6 1.6 L-4.4 -0.6"/></g></g><g transform="translate(-0.5 -8)"><g class="sm-leg-a"><path class="sm-line" d="M0 0 L2.4 3.4 L4.2 8"/></g></g><g transform="translate(-0.5 -8)"><g class="sm-leg-b"><path class="sm-line" d="M0 0 L-1.4 3.6 L-3.8 5.2"/></g></g></g></g></g></g></svg></span>
+        </div>
         <button type="button" class="b-manual" id="stairManual"><span id="stairManualLbl">1세트 수동 완료</span> <b id="stairManualAdd">+30m</b></button>
         <div class="b-target">
           <span>1세트 목표</span>
@@ -3623,9 +3638,9 @@
   var STAIR_STEP_TH = 1.6;        /* 움직임 게이지 기준 동적 가속도(m/s²) */
   var stairWatch = null;
   var stairMotion = null;
-  /* v2.14: '제자리 움직임' 모션 속도 단계 (0 빠름 ~ 4 느림) — 빨라질 땐 바로, 느려질 땐 천천히 바꿔 깜박임을 막는다 */
+  /* v2.15: 분리된 계단 오르기 모션 속도 단계 (0 빠름 ~ 4 느림) — 빨라질 땐 바로, 느려질 땐 천천히 바꿔 깜박임을 막는다 */
   var stairMarchStep = -1, stairMarchAt = 0;
-  var STAIR_MARCH_DURS = [0.58, 0.7, 0.84, 1, 1.2];
+  var STAIR_CLIMB_DURS = [1.6, 2.0, 2.4, 2.8, 3.2];
 
   function stairNow(){ return (window.performance && performance.now) ? performance.now() : Date.now(); }
 
@@ -3926,7 +3941,7 @@
     }
   }
 
-  /* ---- v1.6 / v2.14: 측정 중 움직임은 '측정 정지' 버튼 안 픽토그램의 속도로만 쓴다 (상승 미터는 GPS 고도로만) ---- */
+  /* ---- v1.6 / v2.15: 측정 중 움직임은 같은 줄 오른쪽 모션 박스의 계단 오르기 속도로만 쓴다 (상승 미터는 GPS 고도로만) ---- */
   function stairMotionPermission(){
     return new Promise(function(resolve){
       var D = window.DeviceMotionEvent;
@@ -3970,8 +3985,8 @@
     stairPaintMarch(since, sm.level);
   }
 
-  /* v2.14: '제자리 움직임' 모션 — 무릎을 번갈아 들 수록 빨라지고, 신호가 끊기면 그 자리에 멈춘다.
-     속도는 단계(0.58~1.2초)로만 바꾸고, 느려지는 쪽은 1.2초 이상 지났을 때만 바꿔 모션이 자주 되감기지 않게 한다. */
+  /* v2.15: 분리된 모션 박스의 계단 오르기 — 움직임이 셀수록 4단을 빠르게 오르고, 신호가 끊기면 그 자리에 멈춘다.
+     속도는 단계(1.6~3.2초)로만 바꾸고, 느려지는 쪽은 1.2초 이상 지났을 때만 바꿔 모션이 자주 되감기지 않게 한다. */
   function stairPaintMarch(since, level){
     var host = $("stairMarch");
     if(!host) return;
@@ -3982,9 +3997,10 @@
     if(stairMarchStep !== target && (stairMarchStep < 0 || target < stairMarchStep || now - stairMarchAt > 1200)){
       stairMarchStep = target;
       stairMarchAt = now;
-      var dur = STAIR_MARCH_DURS[target];
-      host.setAttribute("data-march", String(dur));
-      host.style.setProperty("--mr-dur", dur + "s");
+      var dur = STAIR_CLIMB_DURS[target];
+      host.setAttribute("data-climb", String(dur));
+      host.style.setProperty("--climb-dur", dur + "s");
+      host.style.setProperty("--step-dur", (dur / 3).toFixed(2) + "s");
     }
     /* 신호를 한 번도 못 받았으면 멈추지 않고 느리게 걷는다(자연스러운 대기).
        신호를 받다가 1.5초 이상 끊기면 그 자세로 서서 기다린다. */
@@ -3992,16 +4008,17 @@
     if(host.classList.contains("is-idle") !== idle) host.classList.toggle("is-idle", idle);
   }
 
-  /* 모션을 기본 자세부터 다시 시작 (측정을 새로 시작할 때) */
+  /* 모션을 첫 계단(아래 단)부터 다시 시작 (측정을 새로 시작할 때) */
   function stairMarchStart(){
     var host = $("stairMarch");
     if(!host) return;
     stairMarchStep = -1;                /* 새 측정은 느린 걸음부터 */
-    host.removeAttribute("data-march");
-    host.style.removeProperty("--mr-dur");
-    host.classList.remove("is-idle", "marching");
-    void host.offsetWidth;              /* 리플로 — 모션을 처음 순간부터 */
-    host.classList.add("marching");
+    host.removeAttribute("data-climb");
+    host.style.removeProperty("--climb-dur");
+    host.style.removeProperty("--step-dur");
+    host.classList.remove("is-idle", "climb-run");
+    void host.offsetWidth;              /* 리플로 — 계단 오르기를 아래 단부터 처음 순간부터 */
+    host.classList.add("climb-run");
   }
 
   function stairMotionTick(){
@@ -4053,7 +4070,7 @@
     var card = $("stairCard");
     if(card) card.classList.remove("measuring");
     var march = $("stairMarch");
-    if(march){ march.classList.remove("marching", "is-idle"); march.removeAttribute("data-march"); march.style.removeProperty("--mr-dur"); }
+    if(march){ march.classList.remove("climb-run", "is-idle"); march.removeAttribute("data-climb"); march.style.removeProperty("--climb-dur"); march.style.removeProperty("--step-dur"); }
     stairMarchStep = -1;
     save();
     renderStairs();
@@ -4073,7 +4090,7 @@
     state.st.alt = null;
     state.st.acc = null;
     state.st.altWarned = false;
-    stairMotionStart(gaugeOn);       /* 센서 움직임 — '측정 정지' 버튼 안 픽토그램 속도(표시용) */
+    stairMotionStart(gaugeOn);       /* 센서 움직임 — 같은 줄 오른쪽 모션 박스 속도(표시용) */
     wakeSync();
     var card = $("stairCard");
     if(card) card.classList.add("measuring");
@@ -4091,7 +4108,7 @@
       wakeSync();
       if(card) card.classList.remove("measuring");
       var march = $("stairMarch");
-      if(march){ march.classList.remove("marching", "is-idle"); march.removeAttribute("data-march"); march.style.removeProperty("--mr-dur"); }
+      if(march){ march.classList.remove("climb-run", "is-idle"); march.removeAttribute("data-climb"); march.style.removeProperty("--climb-dur"); march.style.removeProperty("--step-dur"); }
       save(); renderStairs();
       stairMsg("위치 기능을 시작할 수 없어요. 브라우저 설정에서 위치를 허용해 주세요.", true);
       return;
@@ -4413,7 +4430,7 @@
           '<p class="hint" id="cloudHint">' + cloudStateText() + '</p>' +
           '<p class="hint" id="syncHint">' + syncStateText() + '</p>' +
         "</div>" +
-        '<div class="ver-foot">버전 <b>v2.14</b> (2026-12-10) · 계단 측정 버튼 제자리 움직임</div>' +
+        '<div class="ver-foot">버전 <b>v2.15</b> (2026-12-10) · 계단 모션 분리·계단 오르기</div>' +
       "</div>";
     openSheet(html, "settings");
     authPaint();
