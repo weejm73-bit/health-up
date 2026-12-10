@@ -8,8 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="건강UP">
-<meta name="description" content="스쿼트 자동 카운트, 계단 오르기 고도 측정, Wall Sit 세트·타이머 — 진행 상태를 은은한 배경 밴드로 구분한 오프라인 운동 트래커 (화이트·다크 글래스). v2.10은 카드·버튼 테두리를 또렷하게 다듬고, 운동 순서를 직접 바꿀 수 있습니다. v2.11은 운동 카드 배경에 운동별 픽토그램을 은은하게 깔았습니다. v2.12는 카드 제목에 실제 운동명을 그대로 보여 주고, 연필 수정 버튼을 어디서나 한 번에 누를 수 있게 고쳤습니다. v2.13은 계단 오르기 측정 중 움직임 감지 막대를 픽토그램이 계단을 올라가는 모션으로 바꿨습니다. v2.14는 계단 측정 중일 때 '측정 정지' 버튼 오른쪽 안쪽에 작은 사람이 제자리에서 무릎을 번갈아 들며 팔을 흔드는 움직임 모션을 두고, 하단 실시간 감지 박스를 없앴습니다. v2.15는 그 모션 칸을 '측정 정지' 버튼에서 떼어 내 같은 줄 오른쪽의 독립 박스로 옮기고, 그 안에서 사람이 4단 계단을 한 단씩 밟고 올라갔다가 아래 단에서 다시 시작하게 바꿨습니다. v2.16은 Wall Sit 타이머의 남은 시간이 20초 이하로 들어가면 원형 링과 숫자를 빨간색으로 바꾸고, 종료 5초 전 예고 진동을 없앤 대신 타이머가 30초 흐를 때마다 한 번 짧게 진동합니다.">
-<title>건강UP v2.16 (2026-12-10) · Wall Sit 20초 빨강·30초 진동</title>
+<meta name="description" content="스쿼트 자동 카운트, 계단 오르기 고도 측정, Wall Sit 세트·타이머 — 진행 상태를 은은한 배경 밴드로 구분한 오프라인 운동 트래커 (화이트·다크 글래스). v2.10은 카드·버튼 테두리를 또렷하게 다듬고, 운동 순서를 직접 바꿀 수 있습니다. v2.11은 운동 카드 배경에 운동별 픽토그램을 은은하게 깔았습니다. v2.12는 카드 제목에 실제 운동명을 그대로 보여 주고, 연필 수정 버튼을 어디서나 한 번에 누를 수 있게 고쳤습니다. v2.13은 계단 오르기 측정 중 움직임 감지 막대를 픽토그램이 계단을 올라가는 모션으로 바꿨습니다. v2.14는 계단 측정 중일 때 '측정 정지' 버튼 오른쪽 안쪽에 작은 사람이 제자리에서 무릎을 번갈아 들며 팔을 흔드는 움직임 모션을 두고, 하단 실시간 감지 박스를 없앴습니다. v2.15는 그 모션 칸을 '측정 정지' 버튼에서 떼어 내 같은 줄 오른쪽의 독립 박스로 옮기고, 그 안에서 사람이 4단 계단을 한 단씩 밟고 올라갔다가 아래 단에서 다시 시작하게 바꿨습니다. v2.16은 Wall Sit 타이머의 남은 시간이 20초 이하로 들어가면 원형 링과 숫자를 빨간색으로 바꾸고, 종료 5초 전 예고 진동을 없앤 대신 타이머가 30초 흐를 때마다 한 번 짧게 진동합니다. v2.17은 오늘 목표를 다 채운 운동 카드의 헤더 오른쪽 위(연필 옆·세트 체크 줄 위)에 'Complete' 배지를 띄웁니다.">
+<title>건강UP v2.17 (2026-12-10) · 목표 달성 Complete 배지</title>
 <style>
   /* ============================================================
      건강UP v2.1 · 화이트 글래스(기본) / 다크 글래스 테마
@@ -347,7 +347,9 @@
   }
   .b-edit:active{ background:var(--glass-3); color:var(--title-ink); transform:scale(.94); }
   .b-edit svg{ width:16px; height:16px; }
-  .b-side{ display:flex; align-items:center; gap:8px; flex:0 0 auto; margin-left:auto; }
+  /* v2.17: 세트 뱃지·점 줄 위에 'Complete' 배지가 설 수 있게 세로 2단으로 */
+  .b-side{ display:flex; flex-direction:column; align-items:flex-end; gap:6px; flex:0 0 auto; margin-left:auto; }
+  .b-side-row{ display:flex; align-items:center; gap:8px; }
   .tbadge{
     flex:0 0 auto; font-size:11.5px; font-weight:800; padding:3px 9px; border-radius:999px;
     background:var(--acc-soft); border:2px solid var(--acc-line); color:var(--acc-text);
@@ -356,6 +358,26 @@
   .tbadge b{ color:var(--acc-text); }
   .b-sets{ display:flex; flex-wrap:wrap; gap:5px; justify-content:flex-end; }
   .b-sets:empty{ display:none; }
+
+  /* ---------------- v2.17 · 오늘 목표 달성 'Complete' 배지 ----------------
+     목표를 다 채운 카드에만 헤더 오른쪽 위(연필 옆·세트 체크 줄 위)에 뜬다. 미완료면 자리도 차지하지 않는다. */
+  .done-badge{
+    flex:0 0 auto; display:inline-flex; align-items:center; gap:4px;
+    height:22px; padding:0 10px 0 8px; border-radius:999px;
+    border:2px solid #059669; background:linear-gradient(180deg,#ECFDF5,#C4F7E2);
+    color:#065F46; font-size:10.5px; font-weight:900; letter-spacing:.03em; line-height:1;
+    box-shadow:0 2px 7px rgba(5,150,105,.20), 0 1px 0 rgba(255,255,255,.75) inset;
+    white-space:nowrap;
+  }
+  .done-badge svg{ width:11px; height:11px; display:block; }
+  .done-badge svg path{ stroke-width:3.4; }
+  .done-badge[hidden]{ display:none !important; }
+  html[data-theme="dark"] .done-badge{
+    border-color:#34D399; background:linear-gradient(180deg,rgba(16,185,129,.36),rgba(16,185,129,.16));
+    color:#A7F3D0; box-shadow:0 2px 9px rgba(0,0,0,.38), 0 1px 0 rgba(255,255,255,.09) inset;
+  }
+  /* 목록 카드: 제목·연필과 같은 줄 오른쪽 — 이름이 길면 이름만 줄바꿈된다 */
+  .ex .done-badge{ margin-top:1px; }
   .setdot{
     width:30px; height:30px; min-width:30px; border-radius:9px; padding:0;
     border:2px solid var(--acc-line); background:var(--acc-soft); color:var(--acc-text);
@@ -1139,7 +1161,7 @@
   <header class="top">
     <div class="brand">
       <h1>건강UP</h1>
-      <span class="ver-chip" title="앱 버전 v2.16 (2026-12-10)">v2.16 · 12/10</span>
+      <span class="ver-chip" title="앱 버전 v2.17 (2026-12-10)">v2.17 · 12/10</span>
     </div>
     <div class="top-actions">
       <div class="date-pill" id="todayLabel">오늘</div>
@@ -1206,8 +1228,11 @@
             <button class="b-edit" data-act="edit" aria-label="스쿼트 운동 설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19.5 8.5a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m14 6 4 4"/></svg></button>
           </div>
           <div class="b-side">
-            <div class="tbadge"><b id="sqSetsDone">0</b>/<span id="sqSetsTotal">3</span></div>
-            <div class="b-sets" id="sqSets" aria-label="스쿼트 세트 체크"></div>
+            <span class="done-badge" id="sqBadge" hidden aria-label="오늘 목표 완료" title="오늘 목표 완료"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg>Complete</span>
+            <div class="b-side-row">
+              <div class="tbadge"><b id="sqSetsDone">0</b>/<span id="sqSetsTotal">3</span></div>
+              <div class="b-sets" id="sqSets" aria-label="스쿼트 세트 체크"></div>
+            </div>
           </div>
         </div>
         <div class="b-sub"><span id="sqSetNo">1세트</span> · 오늘 <b id="sqTodayReps">0</b>회 · 남은 <span id="sqRemain">3</span>세트</div>
@@ -1247,8 +1272,11 @@
             <button class="b-edit" data-act="edit" aria-label="계단 오르기 운동 설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19.5 8.5a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m14 6 4 4"/></svg></button>
           </div>
           <div class="b-side">
-            <div class="tbadge"><b id="stairSetsDone">0</b>/<span id="stairSetsTotal">1</span></div>
-            <div class="b-sets" id="stairSets" aria-label="계단 세트 체크"></div>
+            <span class="done-badge" id="stairBadge" hidden aria-label="오늘 목표 완료" title="오늘 목표 완료"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg>Complete</span>
+            <div class="b-side-row">
+              <div class="tbadge"><b id="stairSetsDone">0</b>/<span id="stairSetsTotal">1</span></div>
+              <div class="b-sets" id="stairSets" aria-label="계단 세트 체크"></div>
+            </div>
           </div>
         </div>
         <div class="b-sub"><span id="stairSetNo">1세트</span> · <span id="stairFloors">0</span>층 · 오늘 <b id="stairTodayM">0</b>m</div>
@@ -1287,8 +1315,11 @@
             <button class="b-edit" data-act="edit" aria-label="Wall Sit 운동 설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19.5 8.5a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m14 6 4 4"/></svg></button>
           </div>
           <div class="b-side">
-            <div class="tbadge"><b id="wallSetsDone">0</b>/<span id="wallSetsTotal">3</span></div>
-            <div class="b-sets" id="wallSets" aria-label="Wall Sit 세트 체크"></div>
+            <span class="done-badge" id="wallBadge" hidden aria-label="오늘 목표 완료" title="오늘 목표 완료"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg>Complete</span>
+            <div class="b-side-row">
+              <div class="tbadge"><b id="wallSetsDone">0</b>/<span id="wallSetsTotal">3</span></div>
+              <div class="b-sets" id="wallSets" aria-label="Wall Sit 세트 체크"></div>
+            </div>
           </div>
         </div>
         <div class="b-sub" id="wallSub">3세트 · 아직 시작 전</div>
@@ -1421,6 +1452,15 @@
   var $ = function(id){ return document.getElementById(id); };
   var pad = function(n){ return String(n).padStart(2, "0"); };
   var clamp = function(n, a, b){ return Math.min(b, Math.max(a, n)); };
+
+  /* v2.17: 오늘 목표를 다 채운 카드에만 헤더 오른쪽 위(연필 옆·세트 체크 줄 위)에 뜨는 'Complete' 배지 */
+  var DONE_BADGE_HTML = '<span class="done-badge" aria-label="오늘 목표 완료" title="오늘 목표 완료">' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg>' +
+    'Complete</span>';
+  function paintDoneBadge(id, show){
+    var el = $(id);
+    if(el) el.hidden = !show;
+  }
 
   function esc(s){
     return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
@@ -2257,6 +2297,7 @@
         '<div class="ex-title">' +
           '<div class="ex-head">' +
             '<div class="ex-name">' + esc(e.name) + (targetText ? '<span class="ex-target">' + targetText + '</span>' : "") + '</div>' +
+            (all ? DONE_BADGE_HTML : "") +
             '<button class="b-edit" data-act="edit" aria-label="' + esc(e.name) + ' 운동 설정" title="운동 수정">' + ICON.edit + '</button>' +
           '</div>' +
           '<div class="ex-meta"><span class="ex-count">' + doneN + " / " + e.sets + " 세트</span>" +
@@ -2403,6 +2444,8 @@
     if(wallEditBtn) wallEditBtn.setAttribute("aria-label", e.name + " 운동 설정");
     $("wallSetsDone").textContent = doneN;
     $("wallSetsTotal").textContent = e.sets;
+    /* v2.17: 오늘 세트를 다 채우면 헤더 오른쪽 위에 'Complete' */
+    paintDoneBadge("wallBadge", !!all);
     var host = $("wallSets");
     var html = setDotsHTML(e, arr);
     if(host.innerHTML !== html) host.innerHTML = html;
@@ -3624,6 +3667,8 @@
     var p = t ? clamp(state.sq.curRep / t, 0, 1) : 0;
     $("sqSetsDone").textContent = done;
     $("sqSetsTotal").textContent = totalSets;
+    /* v2.17: 오늘 세트를 다 채우면 헤더 오른쪽 위에 'Complete' */
+    paintDoneBadge("sqBadge", !!e && totalSets > 0 && done >= totalSets);
     $("sqSetNo").textContent = (totalSets ? Math.min(done + 1, totalSets) : done + 1) + "세트";
     $("sqRep").textContent = state.sq.curRep;
     $("sqTarget").textContent = t;
@@ -3905,6 +3950,8 @@
     var p = allDone ? 1 : (t ? clamp(cur / t, 0, 1) : 0);
     $("stairSetsDone").textContent = done;
     $("stairSetsTotal").textContent = totalSets;
+    /* v2.17: 오늘 세트를 다 채우면 헤더 오른쪽 위에 'Complete' */
+    paintDoneBadge("stairBadge", !!allDone);
     $("stairSetNo").textContent = allDone ? "완료" : (totalSets ? Math.min(done + 1, totalSets) + "세트" : "1세트");
     var pgState = $("stairProgState");
     if(pgState) pgState.textContent = allDone ? "오늘 누적 상승" : "진행 중";
@@ -4445,7 +4492,7 @@
           '<p class="hint" id="cloudHint">' + cloudStateText() + '</p>' +
           '<p class="hint" id="syncHint">' + syncStateText() + '</p>' +
         "</div>" +
-        '<div class="ver-foot">버전 <b>v2.16</b> (2026-12-10) · Wall Sit 20초 빨강·30초 진동</div>' +
+        '<div class="ver-foot">버전 <b>v2.17</b> (2026-12-10) · 목표 달성 Complete 배지</div>' +
       "</div>";
     openSheet(html, "settings");
     authPaint();
