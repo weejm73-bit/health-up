@@ -8,8 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="건강UP">
-<meta name="description" content="스쿼트 자동 카운트, 계단 오르기 고도 측정, Wall Sit 세트·타이머 — 진행 상태를 은은한 배경 밴드로 구분한 오프라인 운동 트래커 (화이트·다크 글래스). v2.10은 카드·버튼 테두리를 또렷하게 다듬고, 운동 순서를 직접 바꿀 수 있습니다. v2.11은 운동 카드 배경에 운동별 픽토그램을 은은하게 깔았습니다. v2.12는 카드 제목에 실제 운동명을 그대로 보여 주고, 연필 수정 버튼을 어디서나 한 번에 누를 수 있게 고쳤습니다. v2.13은 계단 오르기 측정 중 움직임 감지 막대를 픽토그램이 계단을 올라가는 모션으로 바꿨습니다. v2.14는 계단 측정 중일 때 '측정 정지' 버튼 오른쪽 안쪽에 작은 사람이 제자리에서 무릎을 번갈아 들며 팔을 흔드는 움직임 모션을 두고, 하단 실시간 감지 박스를 없앴습니다. v2.15는 그 모션 칸을 '측정 정지' 버튼에서 떼어 내 같은 줄 오른쪽의 독립 박스로 옮기고, 그 안에서 사람이 4단 계단을 한 단씩 밟고 올라갔다가 아래 단에서 다시 시작하게 바꿨습니다.">
-<title>건강UP v2.15 (2026-12-10) · 계단 모션 분리·계단 오르기</title>
+<meta name="description" content="스쿼트 자동 카운트, 계단 오르기 고도 측정, Wall Sit 세트·타이머 — 진행 상태를 은은한 배경 밴드로 구분한 오프라인 운동 트래커 (화이트·다크 글래스). v2.10은 카드·버튼 테두리를 또렷하게 다듬고, 운동 순서를 직접 바꿀 수 있습니다. v2.11은 운동 카드 배경에 운동별 픽토그램을 은은하게 깔았습니다. v2.12는 카드 제목에 실제 운동명을 그대로 보여 주고, 연필 수정 버튼을 어디서나 한 번에 누를 수 있게 고쳤습니다. v2.13은 계단 오르기 측정 중 움직임 감지 막대를 픽토그램이 계단을 올라가는 모션으로 바꿨습니다. v2.14는 계단 측정 중일 때 '측정 정지' 버튼 오른쪽 안쪽에 작은 사람이 제자리에서 무릎을 번갈아 들며 팔을 흔드는 움직임 모션을 두고, 하단 실시간 감지 박스를 없앴습니다. v2.15는 그 모션 칸을 '측정 정지' 버튼에서 떼어 내 같은 줄 오른쪽의 독립 박스로 옮기고, 그 안에서 사람이 4단 계단을 한 단씩 밟고 올라갔다가 아래 단에서 다시 시작하게 바꿨습니다. v2.16은 Wall Sit 타이머의 남은 시간이 20초 이하로 들어가면 원형 링과 숫자를 빨간색으로 바꾸고, 종료 5초 전 예고 진동을 없앤 대신 타이머가 30초 흐를 때마다 한 번 짧게 진동합니다.">
+<title>건강UP v2.16 (2026-12-10) · Wall Sit 20초 빨강·30초 진동</title>
 <style>
   /* ============================================================
      건강UP v2.1 · 화이트 글래스(기본) / 다크 글래스 테마
@@ -723,7 +723,7 @@
   .tring-track{ fill:none; stroke:var(--track); stroke-width:9; }
   .tring-val{
     fill:none; stroke:var(--acc); stroke-width:9; stroke-linecap:round;
-    transition:stroke-dashoffset .12s linear;
+    transition:stroke-dashoffset .12s linear, stroke .2s ease, filter .2s ease;
     filter:drop-shadow(0 0 6px var(--acc-soft));
   }
   .tring-label{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
@@ -731,6 +731,11 @@
     font-size:25px; font-weight:800; letter-spacing:-.045em; font-variant-numeric:tabular-nums; line-height:1; color:var(--ink);
   }
   .tring-label span{ font-size:9.5px; font-weight:800; color:var(--acc-text); letter-spacing:.1em; margin-top:4px; }
+  /* v2.16: 남은 시간 20초 이하 — 링·숫자·상태를 경고 빨강으로 (라이트·다크 각각의 --danger 톤) */
+  .tring-label b, .tring-label span{ transition:color .2s ease; }
+  .tring-wrap.warn20 .tring-val{ stroke:var(--danger); filter:drop-shadow(0 0 6px var(--danger-soft)); }
+  .tring-wrap.warn20 .tring-label b{ color:var(--danger); }
+  .tring-wrap.warn20 .tring-label span{ color:var(--danger); }
   .tmeta{ display:flex; align-items:baseline; justify-content:space-between; gap:6px; font-size:10.5px; font-weight:800; color:var(--muted); }
   .tmeta b{ font-size:12px; color:var(--acc-text); font-variant-numeric:tabular-nums; }
   .tside{ display:flex; flex-direction:column; gap:7px; min-width:0; }
@@ -1134,7 +1139,7 @@
   <header class="top">
     <div class="brand">
       <h1>건강UP</h1>
-      <span class="ver-chip" title="앱 버전 v2.15 (2026-12-10)">v2.15 · 12/10</span>
+      <span class="ver-chip" title="앱 버전 v2.16 (2026-12-10)">v2.16 · 12/10</span>
     </div>
     <div class="top-actions">
       <div class="date-pill" id="todayLabel">오늘</div>
@@ -1291,7 +1296,7 @@
         <div class="zone-sep"><span>타이머</span></div>
         <div class="tzone" id="wallTimerZone">
           <div class="tmain">
-            <div class="tring-wrap">
+            <div class="tring-wrap" id="tringWrap">
               <svg class="tring" viewBox="0 0 160 160" aria-hidden="true">
                 <circle class="tring-track" cx="80" cy="80" r="70"></circle>
                 <circle class="tring-val" id="timerRing" cx="80" cy="80" r="70" stroke-dasharray="439.82" stroke-dashoffset="0"></circle>
@@ -2988,7 +2993,8 @@
   /* ---------------- timer ---------------- */
   /* v2.0: performance.now가 아니라 벽시계(Date.now) 기준. 일시정지까지 누적한 elapsedMs + 이번 구간 경과로 남은 시간을 구해,
      다른 앱에 다녀온 사이 흐른 시간도 복귀 즉시 반영한다 */
-  var timer = { total: state.set.timer, remaining: state.set.timer, running: false, elapsedMs: 0, startedAt: 0, iv: null, warned5: false };
+  /* v2.16: warned5(종료 5초 전 예고 진동) 대신 marks(지나간 30초 구간 수)를 들고 다닌다 */
+  var timer = { total: state.set.timer, remaining: state.set.timer, running: false, elapsedMs: 0, startedAt: 0, iv: null, marks: 0 };
 
   function timerElapsedMs(){
     return timer.elapsedMs + (timer.running ? Math.max(0, Date.now() - timer.startedAt) : 0);
@@ -3009,6 +3015,9 @@
     $("timerText").textContent = timerDisplay(timer.remaining);
     $("timerRing").setAttribute("stroke-dashoffset", (C_TIMER * (1 - frac)).toFixed(1));
     $("timerState").textContent = timer.running ? "진행 중" : (timer.remaining <= 0 ? "완료" : (timer.remaining < timer.total ? "일시정지" : "준비"));
+    /* v2.16: 20초 이하(그리고 20초보다 긴 타이머일 때)만 빨강 — 리셋하거나 21초 이상이면 파랑으로 복귀 */
+    var tw = $("tringWrap");
+    if(tw) tw.classList.toggle("warn20", timer.total > 20 && timer.remaining > 0 && timer.remaining <= 20);
     $("btnTimerStart").textContent = timer.running ? "일시정지" : (timer.remaining <= 0 ? "다시 시작" : (timer.remaining < timer.total ? "계속" : "시작"));
     var wc = $("wallCard");
     if(wc) wc.classList.toggle("timer-on", timer.running);
@@ -3023,8 +3032,8 @@
     }
     var sub = $("timerSub");
     if(sub) sub.textContent = state.set.autoCheck
-      ? "완료되면 진동·알림음, 다음 세트 자동 체크"
-      : "완료되면 진동·알림음으로 알려드려요";
+      ? "30초마다 진동 · 완료되면 진동·알림음, 다음 세트 자동 체크"
+      : "30초마다 진동 · 완료되면 진동·알림음으로 알려드려요";
   }
 
   function renderPresets(){
@@ -3045,6 +3054,7 @@
     stopTimerInterval();
     timer.running = false;
     timer.elapsedMs = 0;
+    timer.marks = 0;
     timer.total = sec;
     timer.remaining = sec;
     state.set.timer = sec;
@@ -3062,7 +3072,7 @@
 
   $("btnTimerStart").addEventListener("click", function(){
     if(timer.running){ pauseTimer(); return; }
-    if(timer.remaining <= 0.05){ timer.elapsedMs = 0; timer.remaining = timer.total; }
+    if(timer.remaining <= 0.05){ timer.elapsedMs = 0; timer.remaining = timer.total; timer.marks = 0; }
     ensureAudio();
     timer.running = true;
     timer.startedAt = Date.now();
@@ -3079,6 +3089,7 @@
     timer.running = false;
     timer.elapsedMs = 0;
     timer.remaining = timer.total;
+    timer.marks = 0;
     updateTimer();
     wakeSync();
     haptic(8);
@@ -3137,17 +3148,21 @@
     if(!timer.running) return;
     timerCalcRemaining();
     if(timer.remaining <= 0){ finishTimer(); return; }
-    timerWarn();
+    timerMilestone();
     updateTimer();
   }
 
-  /* v2.6: 종료 5초 전 예고 진동 — 화면을 보지 않고도 끝을 알 수 있다 */
-  function timerWarn(){
-    if(timer.remaining > 5){ timer.warned5 = false; return; }
-    if(!timer.warned5){
-      timer.warned5 = true;
-      haptic([60, 60, 60]);
-    }
+  /* v2.16: 30초 경과마다 한 번 짧은 진동 — 화면을 보지 않고도 진행을 알 수 있다.
+     (v2.6의 '종료 5초 전 예고 진동'은 사용자 요청으로 제거)
+     Date.now 기준 경과 시간으로 구간 수를 세므로, 1초를 건너뛰거나 백그라운드에서 돌아와
+     경계를 여러 개 지나쳐도 그때 한 번만 울리고 기준 구간만 맞춘다(중복 발동 없음).
+     0초 완료와 겹치는 구간(예: 30초 타이머의 30초)은 완료 진동만 남긴다. */
+  function timerMilestone(){
+    var marks = Math.floor(timerElapsedMs() / 30000);
+    if(marks <= timer.marks) return;
+    timer.marks = marks;
+    if(timer.remaining <= 0.05) return;
+    haptic([60, 60, 60]);
   }
 
   /* v2.0: 다른 앱에 다녀오거나 화면이 다시 보일 때 실제 흐른 시간으로 즉시 다시 계산 */
@@ -3155,7 +3170,7 @@
     if(!timer.running) return;
     timerCalcRemaining();
     if(timer.remaining <= 0){ finishTimer(); return; }
-    timerWarn();
+    timerMilestone();
     updateTimer();
   }
 
@@ -4410,7 +4425,7 @@
         "</div>" +
         '<div class="group"><div class="group-title">알림</div>' +
           toggleRow("알림음", "타이머 완료 시 Web Audio 비프음", "sound", state.set.sound) +
-          toggleRow("진동", "5·10회마다·완료 시·종료 5초 전에 울려요 (Android)", "vibrate", state.set.vibrate) +
+          toggleRow("진동", "5·10회마다·완료 시·타이머 30초마다 울려요 (Android)", "vibrate", state.set.vibrate) +
           toggleRow("타이머 완료 시 자동 체크", "끝나면 Wall Sit 다음 세트를 체크", "autoCheck", state.set.autoCheck) +
           '<p class="hint">스쿼트 센서 감지음과 계단 목표 달성음도 위 알림음·진동 설정을 따릅니다.</p>' +
         "</div>" +
@@ -4430,7 +4445,7 @@
           '<p class="hint" id="cloudHint">' + cloudStateText() + '</p>' +
           '<p class="hint" id="syncHint">' + syncStateText() + '</p>' +
         "</div>" +
-        '<div class="ver-foot">버전 <b>v2.15</b> (2026-12-10) · 계단 모션 분리·계단 오르기</div>' +
+        '<div class="ver-foot">버전 <b>v2.16</b> (2026-12-10) · Wall Sit 20초 빨강·30초 진동</div>' +
       "</div>";
     openSheet(html, "settings");
     authPaint();
