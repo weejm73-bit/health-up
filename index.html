@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="건강UP">
 <meta name="description" content="스쿼트 자동 카운트, 계단 오르기 고도 측정, Wall Sit 세트·타이머 — 진행 상태를 은은한 배경 밴드로 구분한 오프라인 운동 트래커 (화이트·다크 글래스). v2.10은 카드·버튼 테두리를 또렷하게 다듬고, 운동 순서를 직접 바꿀 수 있습니다. v2.11은 운동 카드 배경에 운동별 픽토그램을 은은하게 깔았습니다. v2.12는 카드 제목에 실제 운동명을 그대로 보여 주고, 연필 수정 버튼을 어디서나 한 번에 누를 수 있게 고쳤습니다. v2.13은 계단 오르기 측정 중 움직임 감지 막대를 픽토그램이 계단을 올라가는 모션으로 바꿨습니다. v2.14는 계단 측정 중일 때 '측정 정지' 버튼 오른쪽 안쪽에 작은 사람이 제자리에서 무릎을 번갈아 들며 팔을 흔드는 움직임 모션을 두고, 하단 실시간 감지 박스를 없앴습니다. v2.15는 그 모션 칸을 '측정 정지' 버튼에서 떼어 내 같은 줄 오른쪽의 독립 박스로 옮기고, 그 안에서 사람이 4단 계단을 한 단씩 밟고 올라갔다가 아래 단에서 다시 시작하게 바꿨습니다. v2.16은 Wall Sit 타이머의 남은 시간이 20초 이하로 들어가면 원형 링과 숫자를 빨간색으로 바꾸고, 종료 5초 전 예고 진동을 없앤 대신 타이머가 30초 흐를 때마다 한 번 짧게 진동합니다. v2.17은 오늘 목표를 다 채운 운동 카드의 헤더 오른쪽 위(연필 옆·세트 체크 줄 위)에 'Complete' 배지를 띄웁니다. v2.18은 그 'Complete' 배지를 빨간 잉크로 도장을 찍은 듯한 모양(두꺼운 빨간 테두리·안쪽 얇은 이중선·대문자 자간·살짝 기울임)으로 바꿉니다. v2.19는 그 도장을 눈에 띄게 키우고, 인라인 SVG 필터와 얼룩 마스크로 테두리·글자 윤곽을 울퉁불퉁하게 하고 잉크가 덜 묻은 점을 얹어 실제 고무도장을 찍은 질감을 냅니다. v2.20은 오늘 목표를 다 채워 COMPLETE가 된 운동 카드는 헤더·세트 체크·도장은 그대로 두고 그 아래 하단 영역(구분선·타이머·카운터·측정·버튼·칩·안내 문구) 전체를 차분한 회색 톤으로 낮춰 한눈에 '이미 끝난 운동'임을 보여 줍니다(모든 운동 공통, 동작은 그대로).">
-<title>건강UP v2.20 (2026-12-10) · Complete 시 하단 영역 회색 처리</title>
+<title>건강UP v2.21 (2026-12-11) · 일별 진도율 % 채움</title>
 <style>
   /* ============================================================
      건강UP v2.1 · 화이트 글래스(기본) / 다크 글래스 테마
@@ -76,12 +76,13 @@
     --toast-fg:#F8FAFC;
     --toast-brd:rgba(255,255,255,.18);
 
-    /* 달성률 5단계 */
+    /* 달성률 5단계 · v2.21 % 높이 채움 */
     --c0-bg:rgba(15,23,42,.045); --c0-bd:rgba(15,23,42,.16); --c0-fg:#94A3B8;
     --c25-bg:#DBEAFE; --c25-bd:#93C5FD; --c25-fg:#1D4ED8;
     --c50-bg:#D1FAE5; --c50-bd:#6EE7B7; --c50-fg:#047857;
     --c75-bg:#FEF3C7; --c75-bd:#FCD34D; --c75-fg:#92400E;
     --c100-bg:#10B981; --c100-bd:#10B981; --c100-fg:#FFFFFF;
+    --fill-bg:rgba(16,185,129,.42); --fill-bd:rgba(16,185,129,.48);
 
     /* v2.6: 휴식일 (회색-파랑 톤) */
     --rest-bg:#DFE8F5; --rest-bd:#A9BFD9; --rest-fg:#33557F;
@@ -148,6 +149,7 @@
     --c50-bg:rgba(45,212,191,.16); --c50-bd:rgba(45,212,191,.34); --c50-fg:#A7F3E6;
     --c75-bg:rgba(205,255,69,.16); --c75-bd:rgba(205,255,69,.34); --c75-fg:#E6FFA0;
     --c100-bg:#CDFF45; --c100-bd:#CDFF45; --c100-fg:#0B1002;
+    --fill-bg:rgba(205,255,69,.34); --fill-bd:rgba(205,255,69,.44);
 
     /* v2.6: 휴식일 (회색-파랑 톤) */
     --rest-bg:rgba(133,166,207,.26); --rest-bd:rgba(150,182,219,.5); --rest-fg:#D6E4F6;
@@ -877,17 +879,17 @@
   .stat-grid span{ display:block; font-size:9px; color:var(--muted); font-weight:800; margin-top:2px; }
   .week{ grid-column:1 / -1; display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-top:2px; }
   .wtile{
-    border-radius:10px; background:var(--glass-3); border:2px solid var(--bd);
-    padding:6px 0 5px; text-align:center;
+    border-radius:10px; background:var(--c0-bg); border:2px solid var(--c0-bd);
+    padding:6px 0 5px; text-align:center; position:relative; overflow:hidden;
   }
-  .wtile .wday{ display:block; font-size:9px; color:var(--muted); font-weight:800; }
-  .wtile b{ display:block; font-size:11px; font-weight:800; margin-top:1px; font-variant-numeric:tabular-nums; color:var(--ink-2); }
-  .wtile.p25{ background:var(--c25-bg); border-color:var(--c25-bd); }
-  .wtile.p50{ background:var(--c50-bg); border-color:var(--c50-bd); }
-  .wtile.p75{ background:var(--c75-bg); border-color:var(--c75-bd); }
-  .wtile.p25 b, .wtile.p25 .wday{ color:var(--c25-fg); }
-  .wtile.p50 b, .wtile.p50 .wday{ color:var(--c50-fg); }
-  .wtile.p75 b, .wtile.p75 .wday{ color:var(--c75-fg); }
+  .wtile .fill, .cal-cell .fill{
+    position:absolute; left:0; right:0; bottom:0;
+    background:var(--fill-bg); pointer-events:none; transition:height .25s ease;
+  }
+  .wtile .wday{ display:block; font-size:9px; color:var(--muted); font-weight:800; position:relative; z-index:1; }
+  .wtile b{ display:block; font-size:11px; font-weight:800; margin-top:1px; font-variant-numeric:tabular-nums; color:var(--ink-2); position:relative; z-index:1; }
+  .wtile.has-prog{ border-color:var(--fill-bd); }
+  .wtile.has-prog b, .wtile.has-prog .wday{ color:var(--ink); }
   .wtile.full{ background:var(--c100-bg); border-color:var(--c100-bd); }
   .wtile.full b, .wtile.full .wday{ color:var(--c100-fg); }
   .wtile.today{ outline:2px solid var(--acc); outline-offset:1px; }
@@ -908,13 +910,12 @@
     height:41px; border-radius:10px; border:2px solid transparent; background:transparent;
     display:flex; align-items:center; justify-content:center;
     font-size:12px; font-weight:700; color:var(--ink-2); font-variant-numeric:tabular-nums;
-    position:relative; padding:0;
+    position:relative; padding:0; overflow:hidden;
   }
+  .cal-cell .cal-num{ position:relative; z-index:1; }
   .cal-cell.blank{ pointer-events:none; }
   .cal-cell.none{ background:var(--c0-bg); border-color:var(--c0-bd); color:var(--c0-fg); }
-  .cal-cell.p25{ background:var(--c25-bg); border-color:var(--c25-bd); color:var(--c25-fg); }
-  .cal-cell.p50{ background:var(--c50-bg); border-color:var(--c50-bd); color:var(--c50-fg); }
-  .cal-cell.p75{ background:var(--c75-bg); border-color:var(--c75-bd); color:var(--c75-fg); font-weight:800; }
+  .cal-cell.has-prog{ background:var(--c0-bg); border-color:var(--fill-bd); color:var(--ink); font-weight:800; }
   .cal-cell.full{ background:var(--c100-bg); border-color:var(--c100-bd); color:var(--c100-fg); font-weight:800; box-shadow:0 4px 12px rgba(16,185,129,.16); }
   .cal-cell.future{ background:transparent; color:var(--faint); opacity:.5; }
   .cal-cell.today{ box-shadow:inset 0 0 0 2px var(--acc); }
@@ -928,11 +929,11 @@
     flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;
     font-size:9px; font-weight:800; color:var(--ink-2); font-variant-numeric:tabular-nums;
   }
-  .cal-legend .lg i{ display:block; width:100%; height:10px; border-radius:4px; border:1px solid transparent; }
+  .cal-legend .lg i{ display:block; width:100%; height:14px; border-radius:4px; border:1px solid transparent; }
   .cal-legend .c0 i{ background:var(--c0-bg); border-color:var(--c0-bd); }
-  .cal-legend .c25 i{ background:var(--c25-bg); border-color:var(--c25-bd); }
-  .cal-legend .c50 i{ background:var(--c50-bg); border-color:var(--c50-bd); }
-  .cal-legend .c75 i{ background:var(--c75-bg); border-color:var(--c75-bd); }
+  .cal-legend .c25 i{ background:linear-gradient(to top, var(--fill-bg) 25%, var(--c0-bg) 25%); border-color:var(--fill-bd); }
+  .cal-legend .c50 i{ background:linear-gradient(to top, var(--fill-bg) 50%, var(--c0-bg) 50%); border-color:var(--fill-bd); }
+  .cal-legend .c75 i{ background:linear-gradient(to top, var(--fill-bg) 75%, var(--c0-bg) 75%); border-color:var(--fill-bd); }
   .cal-legend .c100 i{ background:var(--c100-bg); border-color:var(--c100-bd); }
   .day-detail{
     margin-top:10px; padding:10px 12px; border-radius:13px; background:var(--glass-2);
@@ -1267,7 +1268,7 @@
   <header class="top">
     <div class="brand">
       <h1>건강UP</h1>
-      <span class="ver-chip" title="앱 버전 v2.20 (2026-12-10)">v2.20 · 12/10</span>
+      <span class="ver-chip" title="앱 버전 v2.21 (2026-12-11)">v2.21 · 12/11</span>
     </div>
     <div class="top-actions">
       <div class="date-pill" id="todayLabel">오늘</div>
@@ -2595,14 +2596,16 @@
       var d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
       var key = ymd(d);
       var st = dayStat(key);
-      var ratio = st.totalSets ? st.doneSets / st.totalSets : 0;
+      var pct = st.totalSets ? Math.min(100, Math.max(0, Math.round(st.doneSets / st.totalSets * 100))) : 0;
+      var rest = isRestDay(key);
       var cls = "wtile";
-      var band = ratioBand(st);
-      if(band !== "none") cls += " " + band;
-      if(isRestDay(key)) cls += " rest";
+      if(rest) cls += " rest";
+      else if(pct >= 100) cls += " full";
+      else if(pct > 0) cls += " has-prog";
       if(key === currentDay) cls += " today";
       var wd = ["일","월","화","수","목","금","토"][d.getDay()];
-      week.push('<div class="' + cls + '" title="' + key + (isRestDay(key) ? ' 휴식일' : " " + st.done + "/" + st.total + ' 완료') + '"><span class="wday">' + wd + '</span><b>' + d.getDate() + '</b></div>');
+      var fillHtml = (!rest && pct > 0 && pct < 100) ? '<span class="fill" style="height:' + pct + '%"></span>' : "";
+      week.push('<div class="' + cls + '" title="' + key + (rest ? ' 휴식일' : " " + pct + '% (' + st.done + "/" + st.total + ' 완료)') + '">' + fillHtml + '<span class="wday">' + wd + '</span><b>' + d.getDate() + '</b></div>');
     }
     $("weekStrip").innerHTML = week.join("");
 
@@ -2620,14 +2623,18 @@
       var key = y + "-" + pad(m + 1) + "-" + pad(d);
       var st = dayStat(key);
       var future = key > currentDay;
+      var rest = isRestDay(key);
+      var pct = st.totalSets ? Math.min(100, Math.max(0, Math.round(st.doneSets / st.totalSets * 100))) : 0;
       var cls = "cal-cell";
       if(future) cls += " future";
-      else cls += " " + ratioBand(st);
-      if(isRestDay(key)) cls += " rest";
+      else if(rest) cls += " rest";
+      else if(pct >= 100) cls += " full";
+      else if(pct > 0) cls += " has-prog";
+      else cls += " none";
       if(key === currentDay) cls += " today";
       if(key === selectedDay) cls += " sel";
-      var pct = st.totalSets ? Math.round(st.doneSets / st.totalSets * 100) : 0;
-      html += '<button class="' + cls + '" data-day="' + key + '"' + (future ? " disabled" : "") + ' aria-label="' + key + (isRestDay(key) ? " 휴식일" : " " + st.done + "개 완료 " + pct + "퍼센트" + (st.complete ? " 전체 달성" : "")) + '">' + d + '</button>';
+      var fillHtml = (!future && !rest && pct > 0 && pct < 100) ? '<span class="fill" style="height:' + pct + '%"></span>' : "";
+      html += '<button class="' + cls + '" data-day="' + key + '"' + (future ? " disabled" : "") + ' aria-label="' + key + (rest ? " 휴식일" : " " + st.done + "개 완료 " + pct + "퍼센트" + (st.complete ? " 전체 달성" : "")) + '">' + fillHtml + '<span class="cal-num">' + d + '</span></button>';
     }
     $("calGrid").innerHTML = html;
     renderDayDetail();
