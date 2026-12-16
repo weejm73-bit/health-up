@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="건강UP">
 <meta name="description" content="스쿼트 자동 카운트, 계단 오르기 고도 측정, Wall Sit 세트·타이머 — 진행 상태를 은은한 배경 밴드로 구분한 오프라인 운동 트래커 (화이트·다크 글래스). v2.10은 카드·버튼 테두리를 또렷하게 다듬고, 운동 순서를 직접 바꿀 수 있습니다. v2.11은 운동 카드 배경에 운동별 픽토그램을 은은하게 깔았습니다. v2.12는 카드 제목에 실제 운동명을 그대로 보여 주고, 연필 수정 버튼을 어디서나 한 번에 누를 수 있게 고쳤습니다. v2.13은 계단 오르기 측정 중 움직임 감지 막대를 픽토그램이 계단을 올라가는 모션으로 바꿨습니다. v2.14는 계단 측정 중일 때 '측정 정지' 버튼 오른쪽 안쪽에 작은 사람이 제자리에서 무릎을 번갈아 들며 팔을 흔드는 움직임 모션을 두고, 하단 실시간 감지 박스를 없앴습니다. v2.15는 그 모션 칸을 '측정 정지' 버튼에서 떼어 내 같은 줄 오른쪽의 독립 박스로 옮기고, 그 안에서 사람이 4단 계단을 한 단씩 밟고 올라갔다가 아래 단에서 다시 시작하게 바꿨습니다. v2.16은 Wall Sit 타이머의 남은 시간이 20초 이하로 들어가면 원형 링과 숫자를 빨간색으로 바꾸고, 종료 5초 전 예고 진동을 없앤 대신 타이머가 30초 흐를 때마다 한 번 짧게 진동합니다. v2.17은 오늘 목표를 다 채운 운동 카드의 헤더 오른쪽 위(연필 옆·세트 체크 줄 위)에 'Complete' 배지를 띄웁니다. v2.18은 그 'Complete' 배지를 빨간 잉크로 도장을 찍은 듯한 모양(두꺼운 빨간 테두리·안쪽 얇은 이중선·대문자 자간·살짝 기울임)으로 바꿉니다. v2.19는 그 도장을 눈에 띄게 키우고, 인라인 SVG 필터와 얼룩 마스크로 테두리·글자 윤곽을 울퉁불퉁하게 하고 잉크가 덜 묻은 점을 얹어 실제 고무도장을 찍은 질감을 냅니다. v2.20은 오늘 목표를 다 채워 COMPLETE가 된 운동 카드는 헤더·세트 체크·도장은 그대로 두고 그 아래 하단 영역(구분선·타이머·카운터·측정·버튼·칩·안내 문구) 전체를 차분한 회색 톤으로 낮춰 한눈에 '이미 끝난 운동'임을 보여 줍니다(모든 운동 공통, 동작은 그대로).">
-<title>건강UP v2.23 (2026-12-16) · 책읽기 책 제목·페이지 기록</title>
+<title>건강UP v2.24 (2026-12-16) · 원터치 독서 기록</title>
 <style>
   /* ============================================================
      건강UP v2.1 · 화이트 글래스(기본) / 다크 글래스 테마
@@ -1381,7 +1381,7 @@
   <header class="top">
     <div class="brand">
       <h1>건강UP</h1>
-      <span class="ver-chip" title="앱 버전 v2.23 (2026-12-16)">v2.23 · 12/16</span>
+      <span class="ver-chip" title="앱 버전 v2.24 (2026-12-16)">v2.24 · 12/16</span>
     </div>
     <div class="top-actions">
       <div class="date-pill" id="todayLabel">오늘</div>
@@ -2585,6 +2585,72 @@
     readSortLog();
     save();
     return pages;
+  }
+
+  /* ==================================================================
+     v2.24 · 원터치 독서 반영 — 주소(URL) 파라미터로 읽은 책·페이지를 바로 기록
+       예) ?read_book=할매&read_pages=14&read_date=2026-12-16
+       · read_book: 지금 읽는 책 제목 / read_pages: 그 날짜에 읽은 페이지 / read_date: 기록 날짜(생략하면 오늘)
+       · 같은 날짜·같은 책 기록이 있으면 그 페이지로 갱신하고, 없으면 새로 쌓는다
+       · 적용한 뒤 주소에서 파라미터를 지워 새로고침·재방문에 같은 기록이 두 번 쌓이지 않게 한다
+     ================================================================== */
+  function readUrlApply(){
+    var q = null;
+    try{ q = new URLSearchParams(location.search || ""); }catch(err){ q = null; }
+    if(!q) return false;
+    var rawBook = q.get("read_book");
+    var rawPages = q.get("read_pages");
+    if(rawBook === null && rawPages === null) return false;
+    var book = String(rawBook || "").replace(/\s+/g, " ").trim().slice(0, 80);
+    var d = String(q.get("read_date") || "").slice(0, 10);
+    var dt = /^\d{4}-\d{2}-\d{2}$/.test(d) ? parseYmd(d) : null;
+    if(!dt || isNaN(dt.getTime()) || ymd(dt) !== d) d = currentDay;
+    var R = readData();
+    if(book) R.book = book;
+    var target = R.book;
+    var p = 0, hasPages = false;
+    if(rawPages !== null && String(rawPages).trim() !== ""){
+      p = clamp(parseInt(String(rawPages).replace(/[^0-9]/g, ""), 10) || 0, 0, 100000);
+      hasPages = p > 0;
+    }
+    if(!target && !hasPages) return false;
+    if(hasPages) readSetPages(d, target, p);   /* 저장(save)까지 함께 */
+    else save();                              /* 책 제목만 바꾼 경우 */
+    renderAll();
+    /* 주소 정리 — 새로고침해도 같은 기록이 두 번 쌓이지 않는다(다른 파라미터·해시는 그대로 둔다) */
+    try{
+      var u = new URL(location.href);
+      ["read_book", "read_pages", "read_date"].forEach(function(k){ u.searchParams.delete(k); });
+      var qs = u.searchParams.toString();
+      history.replaceState(null, "", u.pathname + (qs ? "?" + qs : "") + u.hash);
+    }catch(err){}
+    var md = Number(d.slice(5, 7)) + "/" + Number(d.slice(8, 10));
+    toast(hasPages
+      ? ("📖 '" + target + "' (" + md + " · " + readFmt(p) + "p) 기록을 반영했어요")
+      : ("📖 읽는 책을 '" + target + "'로 바꿨어요"));
+    readUrlCloudPush();
+    return true;
+  }
+
+  /* v2.24: 원터치로 넣은 기록을 클라우드 전체 백업에도 남긴다.
+     앱을 열자마자 로그인 복원이 끝나기 전이면, 복원이 끝나는 순간 한 번 더 올린다. */
+  function readUrlCloudPush(){
+    cloudPending = true;
+    cloudPush();
+    if(fbSignedIn()) return;
+    var done = false, un = null;
+    function stop(){ if(done) return; done = true; try{ if(un) un(); }catch(err){} }
+    if(fbAuth){
+      try{
+        un = fbAuth.onAuthStateChanged(function(user){
+          if(!user) return;
+          stop();
+          cloudPending = true;
+          cloudPush();
+        });
+      }catch(err){}
+    }
+    setTimeout(stop, 15000);
   }
 
   function readBoxHTML(on){
@@ -5094,7 +5160,7 @@
           '<p class="hint" id="cloudHint">' + cloudStateText() + '</p>' +
           '<p class="hint" id="syncHint">' + syncStateText() + '</p>' +
         "</div>" +
-        '<div class="ver-foot">버전 <b>v2.23</b> (2026-12-16) · 책읽기 책 제목·페이지 기록</div>' +
+        '<div class="ver-foot">버전 <b>v2.24</b> (2026-12-16) · 원터치 독서 기록</div>' +
       "</div>";
     openSheet(html, "settings");
     authPaint();
@@ -5330,6 +5396,8 @@
     if(legacyCleanup || themeMigrated || orderMigrated) save();
     /* 첫 화면 그리기가 끝난 뒤부터 사용자 변경을 동기화한다 */
     syncReady = true;
+    /* v2.24: 주소에 담겨 온 독서 기록(원터치 링크)을 첫 화면 뒤에 반영 */
+    readUrlApply();
     setInterval(tick, 1000);
   }
 
