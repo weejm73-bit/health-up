@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="건강UP">
 <meta name="description" content="스쿼트 자동 카운트, 계단 오르기 고도 측정, Wall Sit 세트·타이머 — 진행 상태를 은은한 배경 밴드로 구분한 오프라인 운동 트래커 (화이트·다크 글래스). v2.10은 카드·버튼 테두리를 또렷하게 다듬고, 운동 순서를 직접 바꿀 수 있습니다. v2.11은 운동 카드 배경에 운동별 픽토그램을 은은하게 깔았습니다. v2.12는 카드 제목에 실제 운동명을 그대로 보여 주고, 연필 수정 버튼을 어디서나 한 번에 누를 수 있게 고쳤습니다. v2.13은 계단 오르기 측정 중 움직임 감지 막대를 픽토그램이 계단을 올라가는 모션으로 바꿨습니다. v2.14는 계단 측정 중일 때 '측정 정지' 버튼 오른쪽 안쪽에 작은 사람이 제자리에서 무릎을 번갈아 들며 팔을 흔드는 움직임 모션을 두고, 하단 실시간 감지 박스를 없앴습니다. v2.15는 그 모션 칸을 '측정 정지' 버튼에서 떼어 내 같은 줄 오른쪽의 독립 박스로 옮기고, 그 안에서 사람이 4단 계단을 한 단씩 밟고 올라갔다가 아래 단에서 다시 시작하게 바꿨습니다. v2.16은 Wall Sit 타이머의 남은 시간이 20초 이하로 들어가면 원형 링과 숫자를 빨간색으로 바꾸고, 종료 5초 전 예고 진동을 없앤 대신 타이머가 30초 흐를 때마다 한 번 짧게 진동합니다. v2.17은 오늘 목표를 다 채운 운동 카드의 헤더 오른쪽 위(연필 옆·세트 체크 줄 위)에 'Complete' 배지를 띄웁니다. v2.18은 그 'Complete' 배지를 빨간 잉크로 도장을 찍은 듯한 모양(두꺼운 빨간 테두리·안쪽 얇은 이중선·대문자 자간·살짝 기울임)으로 바꿉니다. v2.19는 그 도장을 눈에 띄게 키우고, 인라인 SVG 필터와 얼룩 마스크로 테두리·글자 윤곽을 울퉁불퉁하게 하고 잉크가 덜 묻은 점을 얹어 실제 고무도장을 찍은 질감을 냅니다. v2.20은 오늘 목표를 다 채워 COMPLETE가 된 운동 카드는 헤더·세트 체크·도장은 그대로 두고 그 아래 하단 영역(구분선·타이머·카운터·측정·버튼·칩·안내 문구) 전체를 차분한 회색 톤으로 낮춰 한눈에 '이미 끝난 운동'임을 보여 줍니다(모든 운동 공통, 동작은 그대로).">
-<title>건강UP v2.22 (2026-12-15) · 책읽기 픽토그램 추가</title>
+<title>건강UP v2.23 (2026-12-16) · 책읽기 책 제목·페이지 기록</title>
 <style>
   /* ============================================================
      건강UP v2.1 · 화이트 글래스(기본) / 다크 글래스 테마
@@ -1218,6 +1218,116 @@
   body.resting .toast{ bottom:calc(146px + var(--safe-b)); }
   body.resting .wake-pill{ display:none; }
 
+  /* ---------------- v2.23 · 책읽기: 읽는 책 · 오늘 페이지 · 독서 기록 ---------------- */
+  .read-box{
+    flex:1 0 100%; width:100%; min-width:0;
+    margin-top:10px; padding-top:10px;
+    border-top:1px solid var(--line-2);
+    display:grid; gap:8px;
+  }
+  .read-top{ display:flex; align-items:center; gap:7px; min-width:0; }
+  .read-title{
+    flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:6px;
+    height:34px; padding:0 9px; border-radius:11px;
+    border:2px solid var(--bd); background:var(--glass-2);
+    color:var(--title-ink); text-align:left;
+  }
+  .read-title:active{ background:var(--glass-3); }
+  .read-title .rk{ flex:0 0 auto; font-size:9px; font-weight:900; letter-spacing:.04em; color:var(--muted); }
+  .read-title b{
+    flex:1 1 auto; min-width:0; font-size:12.5px; font-weight:900; letter-spacing:-.03em;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .read-title.none b{ color:var(--faint); }
+  .read-title svg{ width:13px; height:13px; flex:0 0 auto; color:var(--muted); }
+  .read-logbtn{
+    flex:0 0 auto; height:34px; padding:0 10px; border-radius:11px;
+    border:2px solid var(--acc-line); background:var(--acc-soft); color:var(--acc-text);
+    font-size:10.5px; font-weight:900; letter-spacing:-.01em; white-space:nowrap;
+  }
+  .read-today{ display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+  .read-now{
+    flex:0 0 auto; display:inline-flex; align-items:baseline; gap:2px;
+    font-size:10px; font-weight:900; color:var(--muted); white-space:nowrap;
+  }
+  .read-unit{ flex:0 0 auto; margin-left:-3px; font-size:10px; font-weight:900; color:var(--muted); }
+  .read-in{
+    flex:0 0 auto; width:56px; height:32px; padding:0 5px; border-radius:10px;
+    border:2px solid var(--acc-line); background:var(--glass-2); color:var(--title-ink);
+    font-size:15px; font-weight:900; text-align:center; font-variant-numeric:tabular-nums;
+    letter-spacing:-.03em; -moz-appearance:textfield;
+  }
+  .read-in::-webkit-outer-spin-button, .read-in::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+  .read-btn{
+    flex:0 0 auto; height:32px; padding:0 9px; border-radius:10px;
+    border:2px solid var(--bd-2); background:var(--glass-2); color:var(--ink-2);
+    font-size:11px; font-weight:900; white-space:nowrap;
+  }
+  .read-btn:active{ transform:scale(.96); }
+  .read-btn.primary{ border-color:var(--acc-line); background:var(--acc-soft); color:var(--acc-text); }
+  .read-total{
+    flex:0 0 auto; margin-left:auto; font-size:9.5px; font-weight:800; color:var(--faint);
+    font-variant-numeric:tabular-nums; white-space:nowrap;
+  }
+
+  /* 독서 기록 시트 */
+  .read-sum{ display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-bottom:14px; }
+  .read-sum > div{
+    border-radius:13px; padding:9px 6px; text-align:center;
+    background:var(--glass-2); border:2px solid var(--bd);
+  }
+  .read-sum span{ display:block; font-size:9px; font-weight:900; letter-spacing:.03em; color:var(--muted); }
+  .read-sum b{ display:block; margin-top:3px; font-size:17px; font-weight:900; letter-spacing:-.04em; color:var(--title-ink); font-variant-numeric:tabular-nums; }
+  .read-sum b em{ font-style:normal; font-size:10px; font-weight:900; color:var(--muted); margin-left:1px; }
+  .read-form{ border-radius:16px; border:2px solid var(--bd); background:var(--glass-2); padding:11px 11px 12px; margin-bottom:14px; }
+  .read-form h4{ margin:0 0 9px; font-size:12px; font-weight:900; letter-spacing:-.02em; color:var(--title-ink); }
+  .read-form h4 em{ font-style:normal; font-size:10px; font-weight:800; color:var(--acc-text); margin-left:4px; }
+  .read-form .field{ margin-bottom:8px; }
+  .read-form .f2{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .read-form .f2 .field{ margin-bottom:8px; }
+  .read-rows{ display:grid; gap:7px; }
+  .read-row{
+    display:flex; align-items:center; gap:7px;
+    padding:8px 9px; border-radius:13px; border:2px solid var(--bd); background:var(--glass-2);
+  }
+  .read-row.on{ border-color:var(--acc-line); background:var(--acc-soft); }
+  .read-row-date{ flex:0 0 auto; font-size:10px; font-weight:900; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .read-row-date em{ font-style:normal; margin-left:2px; }
+  .read-row-mid{ flex:1 1 auto; min-width:0; display:flex; align-items:baseline; gap:6px; }
+  .read-row-mid b{
+    flex:1 1 auto; min-width:0; font-size:12px; font-weight:900; letter-spacing:-.02em; color:var(--title-ink);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .read-row-mid b.none{ color:var(--faint); font-weight:800; }
+  .read-row-mid span{ flex:0 0 auto; font-size:12px; font-weight:900; color:var(--acc-text); font-variant-numeric:tabular-nums; }
+  .read-ico{
+    flex:0 0 auto; width:30px; height:30px; min-width:30px; padding:0; border-radius:9px;
+    border:2px solid var(--bd); background:var(--glass); color:var(--ink-2);
+    display:grid; place-items:center;
+  }
+  .read-ico svg{ width:14px; height:14px; }
+  .read-ico.danger{ color:var(--danger); border-color:var(--danger-soft); background:var(--danger-soft); }
+  .read-empty{
+    border:2px dashed var(--bd); border-radius:13px; padding:16px 12px; text-align:center;
+    color:var(--muted); font-size:11px; font-weight:700; line-height:1.5; background:var(--glass-2);
+  }
+  .read-month{
+    margin:12px 0 2px; font-size:9.5px; font-weight:900; letter-spacing:.08em; color:var(--muted);
+  }
+  .read-month:first-child{ margin-top:0; }
+  .read-titles{ display:flex; flex-wrap:wrap; gap:5px; margin:-2px 0 12px; }
+  .read-titlechip{
+    max-width:100%; height:30px; padding:0 10px; border-radius:9px;
+    border:2px solid var(--bd); background:var(--glass-2); color:var(--ink-2);
+    font-size:11px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .read-titlechip.on{ border-color:var(--acc-line); background:var(--acc-soft); color:var(--acc-text); }
+  .read-chk{
+    display:flex; align-items:flex-start; gap:7px; margin:0 2px 12px;
+    font-size:11px; font-weight:700; line-height:1.45; color:var(--ink-2);
+  }
+  .read-chk input{ width:17px; height:17px; margin:1px 0 0; flex:0 0 auto; accent-color:var(--acc); }
+
   @media (max-width:360px){
     .app{ padding-left:12px; padding-right:12px; }
     .routine{ gap:11px; }
@@ -1241,6 +1351,9 @@
     .tzone{ padding:11px 10px 9px; }
     .ex{ padding:11px; gap:9px; }
     .l-ico{ width:38px; height:38px; border-radius:12px; }
+    .read-in{ width:52px; }
+    .read-btn{ padding:0 8px; font-size:10.5px; }
+    .read-logbtn{ padding:0 8px; font-size:10px; }
   }
   @media (prefers-reduced-motion: reduce){
     *, *::before, *::after{ animation-duration:.001ms !important; transition-duration:.001ms !important; scroll-behavior:auto !important; }
@@ -1268,7 +1381,7 @@
   <header class="top">
     <div class="brand">
       <h1>건강UP</h1>
-      <span class="ver-chip" title="앱 버전 v2.22 (2026-12-15)">v2.22 · 12/15</span>
+      <span class="ver-chip" title="앱 버전 v2.23 (2026-12-16)">v2.23 · 12/16</span>
     </div>
     <div class="top-actions">
       <div class="date-pill" id="todayLabel">오늘</div>
@@ -1630,6 +1743,11 @@
         acc: null,
         measuring: false,
         altWarned: false
+      },
+      /* v2.23: 책읽기 — 지금 읽는 책과 날짜별 읽은 페이지 기록 */
+      read: {
+        book: "",
+        log: []          /* [{ d:"YYYY-MM-DD", b:"책 제목", p:12 }] */
       }
     };
   }
@@ -1654,6 +1772,36 @@
       kg: kg,
       memo: String(e.memo || "").slice(0, 40)
     };
+  }
+
+  /* v2.23: 책읽기 데이터 정리 — 없는 값·잘못된 날짜는 버리고, 같은 날짜·같은 책은 하나로 합칩니다 */
+  function normRead(r){
+    var out = { book: "", log: [] };
+    if(!r || typeof r !== "object") return out;
+    out.book = String(r.book || "").replace(/\s+/g, " ").trim().slice(0, 80);
+    var raw = Array.isArray(r.log) ? r.log : [];
+    var byKey = {};
+    raw.forEach(function(x){
+      if(!x || typeof x !== "object") return;
+      var d = String(x.d != null ? x.d : (x.date || "")).slice(0, 10);
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+      var p = parseInt(x.p != null ? x.p : x.pages, 10);
+      if(!(p > 0)) return;
+      p = clamp(p, 1, 100000);
+      var b = String(x.b != null ? x.b : (x.book || "")).replace(/\s+/g, " ").trim().slice(0, 80);
+      var key = d + "|" + b;
+      if(byKey[key]){ byKey[key].p = Math.max(byKey[key].p, p); return; }
+      var o = { d: d, b: b, p: p };
+      byKey[key] = o;
+      out.log.push(o);
+    });
+    out.log.sort(function(a, b){
+      if(a.d !== b.d) return a.d < b.d ? -1 : 1;
+      return a.b < b.b ? -1 : a.b > b.b ? 1 : 0;
+    });
+    /* 제목이 비어 있으면 가장 마지막에 읽은 책을 그대로 이어 쓴다 */
+    if(!out.book && out.log.length) out.book = out.log[out.log.length - 1].b;
+    return out;
   }
 
   /* v2.9: 이번 버전 전까지 화면 순서는 큰 카드(스쿼트→계단→Wall Sit) 고정 + 아래 목록 순서였다.
@@ -1726,6 +1874,7 @@
       if(!(p.set && p.set.themeV === 2)){ s.set.theme = "light"; themeMigrated = true; }
       s.set.themeV = 2;
       s.set.theme = (s.set.theme === "dark") ? "dark" : "light";
+      s.read = normRead(p.read);   /* v2.23: 책읽기 */
       s.sq = normSq(p.sq, ymd(new Date()));
       if(p.sq && typeof p.sq === "object" && (("mode" in p.sq) || ("tempoSec" in p.sq))) legacyCleanup = true;
       s.st = normStairs(p.st, ymd(new Date()));
@@ -2381,6 +2530,300 @@
     return !!toolInfo(e);
   }
 
+  /* ==================================================================
+     v2.23 · 책읽기 — 지금 읽는 책과 날짜별 읽은 페이지
+     - 데이터는 모두 state 안에 둔다: state.read = { book, log:[{ d, b, p }] }
+       → localStorage · JSON 내보내기/불러오기 · 클라우드 백업(healthup/backup.json)에 그대로 실려 간다
+     - 날짜별 기록은 책 제목을 함께 갖고 있어, 책을 바꿔도 지난 날짜의 책·페이지가 그대로 남는다
+     ================================================================== */
+  function readData(){
+    if(!state.read || typeof state.read !== "object" || !Array.isArray(state.read.log)) state.read = normRead(state.read);
+    return state.read;
+  }
+  function readSortLog(){
+    readData().log.sort(function(a, b){
+      if(a.d !== b.d) return a.d < b.d ? -1 : 1;
+      return a.b < b.b ? -1 : a.b > b.b ? 1 : 0;
+    });
+  }
+  /* 날짜·책 제목이 같은 기록의 위치 (없으면 -1) */
+  function readFind(d, b){
+    var log = readData().log;
+    for(var i = 0; i < log.length; i++) if(log[i].d === d && log[i].b === b) return i;
+    return -1;
+  }
+  /* 지금 읽는 책으로 오늘 읽은 페이지 */
+  function readTodayPages(){
+    var R = readData();
+    var i = readFind(currentDay, R.book);
+    return i < 0 ? 0 : R.log[i].p;
+  }
+  function readTodayTotal(){
+    return readData().log.reduce(function(sum, x){ return x.d === currentDay ? sum + x.p : sum; }, 0);
+  }
+  function readTotals(){
+    var log = readData().log, pages = 0, books = {};
+    log.forEach(function(x){ pages += x.p; if(x.b) books[x.b] = true; });
+    return { pages: pages, books: Object.keys(books).length, today: readTodayTotal() };
+  }
+  function readFmt(n){ return Number(n || 0).toLocaleString("ko-KR"); }
+  function readDow(d){
+    var w = ["일", "월", "화", "수", "목", "금", "토"];
+    var p = String(d).split("-");
+    if(p.length !== 3) return "";
+    var dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    return w[dt.getDay()] || "";
+  }
+  /* 그 날짜·책의 읽은 페이지를 이 값으로 맞춘다(0이면 기록 삭제) */
+  function readSetPages(d, b, pages){
+    var R = readData();
+    pages = clamp(parseInt(pages, 10) || 0, 0, 100000);
+    var i = readFind(d, b);
+    if(pages <= 0){ if(i >= 0) R.log.splice(i, 1); }
+    else if(i >= 0) R.log[i].p = pages;
+    else R.log.push({ d: d, b: b, p: pages });
+    readSortLog();
+    save();
+    return pages;
+  }
+
+  function readBoxHTML(on){
+    if(!on) return "";
+    var R = readData(), tot = readTotals(), today = readTodayPages();
+    return '<div class="read-box">' +
+      '<div class="read-top">' +
+        '<button class="read-title' + (R.book ? "" : " none") + '" data-act="readbook" aria-label="읽는 책 제목 바꾸기" title="읽는 책 제목 바꾸기">' +
+          '<span class="rk">읽는 책</span><b>' + (R.book ? esc(R.book) : "책 제목 넣기") + '</b>' + ICON.edit +
+        '</button>' +
+        '<button class="read-logbtn" data-act="readlog" aria-label="독서 기록 보기">📅 독서 기록</button>' +
+      '</div>' +
+      '<div class="read-today">' +
+        '<span class="read-now">오늘</span>' +
+        '<input class="read-in" type="number" inputmode="numeric" min="0" max="100000" step="1" value="' + today + '" aria-label="오늘 읽은 페이지" enterkeyhint="done">' +
+        '<span class="read-unit">p</span>' +
+        '<button class="read-btn primary" data-act="readsave">저장</button>' +
+        '<button class="read-btn" data-act="readadd" data-p="5">+5p</button>' +
+        '<button class="read-btn" data-act="readadd" data-p="10">+10p</button>' +
+        '<span class="read-total">누적 ' + readFmt(tot.pages) + 'p</span>' +
+      '</div>' +
+    '</div>';
+  }
+
+  /* 이전에 읽은 책 제목 (최근 것부터) — 책 바꾸기 시트의 빠른 선택 */
+  function readBookTitles(){
+    var log = readData().log, seen = {}, out = [];
+    for(var i = log.length - 1; i >= 0; i--){
+      var b = log[i].b;
+      if(!b || seen[b]) continue;
+      seen[b] = true; out.push(b);
+      if(out.length >= 8) break;
+    }
+    return out;
+  }
+
+  function openReadBookSheet(){
+    var R = readData(), prev = R.book;
+    var ti = prev ? readFind(currentDay, prev) : -1;
+    var todayP = ti >= 0 ? R.log[ti].p : 0;
+    var titles = readBookTitles();
+    openSheet(
+      '<div class="sheet-head"><h3>읽는 책</h3><button class="icon-btn" data-close aria-label="닫기">' + ICON.close + '</button></div>' +
+      '<div class="sheet-body">' +
+        '<label class="field"><span>지금 읽고 있는 책</span><input class="input" id="readBookName" maxlength="80" placeholder="예: 총균쇠" value="' + esc(prev) + '" enterkeyhint="done"></label>' +
+        (titles.length ? '<div class="read-titles">' + titles.map(function(t){
+          return '<button type="button" class="read-titlechip' + (t === prev ? " on" : "") + '" data-title="' + esc(t) + '">' + esc(t) + '</button>';
+        }).join("") + '</div>' : '') +
+        (todayP > 0 ? '<label class="read-chk"><input type="checkbox" id="readRenameToday"><span>오늘 기록(' + esc(prev) + ' · ' + todayP + 'p)의 책 이름도 함께 바꾸기</span></label>' : '') +
+        '<div class="sheet-actions" style="grid-template-columns:1fr 1fr">' +
+          '<button class="btn ghost" data-close>취소</button>' +
+          '<button class="btn primary" id="readBookSave">저장</button>' +
+        '</div>' +
+        '<p class="hint">제목을 바꿔도 지난 날짜의 기록은 그때 읽은 책 이름 그대로 남아요. 날짜별 기록은 카드의 <b>📅 독서 기록</b>에서 고칠 수 있어요.</p>' +
+      '</div>', "readbook"
+    );
+    var host = $("sheetInner");
+    Array.prototype.forEach.call(host.querySelectorAll("[data-title]"), function(chip){
+      chip.addEventListener("click", function(){
+        $("readBookName").value = chip.getAttribute("data-title");
+        Array.prototype.forEach.call(host.querySelectorAll("[data-title]"), function(x){ x.classList.toggle("on", x === chip); });
+      });
+    });
+    $("readBookName").addEventListener("keydown", function(ev){
+      if(ev.key === "Enter"){ ev.preventDefault(); $("readBookSave").click(); }
+    });
+    $("readBookSave").addEventListener("click", function(){
+      var v = ($("readBookName").value || "").replace(/\s+/g, " ").trim().slice(0, 80);
+      if(!v){ toast("책 제목을 넣어 주세요"); $("readBookName").focus(); return; }
+      var R2 = readData();
+      var chk = $("readRenameToday");
+      var rename = !!(chk && chk.checked && prev && prev !== v);
+      R2.book = v;
+      if(rename){
+        var k = readFind(currentDay, prev);
+        if(k >= 0){ R2.log[k].b = v; readSortLog(); }
+      }
+      save();
+      closeSheet();
+      renderList();
+      haptic(8);
+      toast("읽는 책을 ‘" + v + "’로 바꿨어요");
+    });
+    setTimeout(function(){ var inp = $("readBookName"); if(inp) inp.focus(); }, 80);
+  }
+
+  /* ---------------- 독서 기록 시트 ---------------- */
+  var readEditIdx = -1;
+  var readFormDate = "";
+
+  function readLogRowsHTML(){
+    var log = readData().log;
+    if(!log.length) return '<div class="read-empty">아직 독서 기록이 없어요.<br>위에서 날짜·책·페이지를 넣어 첫 기록을 남겨 보세요.</div>';
+    var out = [], prevMonth = "";
+    for(var i = log.length - 1; i >= 0; i--){
+      var x = log[i], p = x.d.split("-");
+      var monthKey = p[0] + "-" + p[1];
+      if(monthKey !== prevMonth){
+        prevMonth = monthKey;
+        out.push('<div class="read-month">' + p[0] + "년 " + Number(p[1]) + '월</div>');
+      }
+      out.push('<div class="read-row' + (i === readEditIdx ? " on" : "") + '" data-ri="' + i + '">' +
+        '<div class="read-row-date">' + Number(p[1]) + "/" + Number(p[2]) + '<em>' + readDow(x.d) + '</em></div>' +
+        '<div class="read-row-mid"><b class="' + (x.b ? "" : "none") + '">' + (x.b ? esc(x.b) : "책 제목 없음") + '</b><span>' + readFmt(x.p) + 'p</span></div>' +
+        '<button class="read-ico" data-edit aria-label="이 기록 수정">' + ICON.edit + '</button>' +
+        '<button class="read-ico danger" data-del aria-label="이 기록 삭제">' + ICON.trash + '</button>' +
+      '</div>');
+    }
+    return out.join("");
+  }
+
+  function readLogHTML(){
+    var R = readData(), tot = readTotals();
+    var editing = readEditIdx >= 0 ? R.log[readEditIdx] : null;
+    var d = editing ? editing.d : (readFormDate || currentDay);
+    var b = editing ? editing.b : R.book;
+    var pg = editing ? String(editing.p) : "";
+    return '<div class="sheet-head"><h3>📖 독서 기록</h3><button class="icon-btn" data-close aria-label="닫기">' + ICON.close + '</button></div>' +
+      '<div class="sheet-body">' +
+        '<div class="read-sum">' +
+          '<div><span>총 누적</span><b>' + readFmt(tot.pages) + '<em>p</em></b></div>' +
+          '<div><span>읽은 책</span><b>' + tot.books + '<em>권</em></b></div>' +
+          '<div><span>오늘</span><b>' + readFmt(tot.today) + '<em>p</em></b></div>' +
+        '</div>' +
+        '<div class="read-form">' +
+          '<h4>' + (editing ? "기록 수정" : "기록 추가") +
+            (editing ? '<em>' + Number(editing.d.slice(5, 7)) + "월 " + Number(editing.d.slice(8, 10)) + '일</em>' : "") + '</h4>' +
+          '<div class="f2">' +
+            '<label class="field"><span>날짜</span><input class="input" type="date" id="readDate" value="' + esc(d) + '"></label>' +
+            '<label class="field"><span>읽은 페이지</span><input class="input" id="readPages" inputmode="numeric" maxlength="6" placeholder="예: 24" value="' + esc(pg) + '" enterkeyhint="done"></label>' +
+          '</div>' +
+          '<label class="field"><span>책 제목</span><input class="input" id="readBookIn" maxlength="80" placeholder="예: 총균쇠" value="' + esc(b) + '" enterkeyhint="done"></label>' +
+          '<div class="sheet-actions" style="grid-template-columns:1fr 1fr">' +
+            '<button class="btn ghost" id="readFormReset">' + (editing ? "수정 취소" : "다시 쓰기") + '</button>' +
+            '<button class="btn primary" id="readFormSave">' + (editing ? "수정 저장" : "추가하기") + '</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="read-rows">' + readLogRowsHTML() + '</div>' +
+        '<p class="hint">같은 날짜·같은 책으로 다시 넣으면 그 값으로 바뀌어요(중복으로 더해지지 않아요). 오른쪽 연필로 고치고, 휴지통으로 지울 수 있어요.</p>' +
+      '</div>';
+  }
+
+  function refreshReadSheet(){
+    $("sheetInner").innerHTML = readLogHTML();
+    bindReadSheet();
+  }
+
+  function readSyncMatch(){
+    if(readEditIdx >= 0) return;
+    var dEl = $("readDate"), bEl = $("readBookIn"), pEl = $("readPages");
+    if(!dEl || !bEl || !pEl) return;
+    var b = (bEl.value || "").replace(/\s+/g, " ").trim();
+    var i = readFind(dEl.value, b);
+    if(i >= 0) pEl.value = String(readData().log[i].p);
+  }
+
+  function readFormSubmit(){
+    var R = readData();
+    var dEl = $("readDate"), bEl = $("readBookIn"), pEl = $("readPages");
+    if(!dEl || !bEl || !pEl) return;
+    var d = (dEl.value || "").trim();
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){ toast("날짜를 골라 주세요"); return; }
+    var b = (bEl.value || "").replace(/\s+/g, " ").trim().slice(0, 80) || R.book || "";
+    var p = parseInt((pEl.value || "").replace(/[^0-9]/g, ""), 10);
+    if(!(p > 0)){ toast("읽은 페이지를 1p 이상 넣어 주세요"); pEl.focus(); return; }
+    p = clamp(p, 1, 100000);
+    var msg = "";
+    if(readEditIdx >= 0 && R.log[readEditIdx]){
+      var e = R.log[readEditIdx];
+      e.d = d; e.b = b; e.p = p;
+      state.read = normRead(state.read);   /* 같은 날짜·책이 생기면 한 줄로 정리 */
+      readSortLog();
+      msg = "기록을 고쳤어요";
+    }else{
+      var i = readFind(d, b);
+      var before = i >= 0 ? R.log[i].p : 0;
+      readSetPages(d, b, p);
+      msg = before > 0
+        ? (readFmt(before) + "p → " + readFmt(p) + "p로 바꿨어요")
+        : (Number(d.slice(5, 7)) + "/" + Number(d.slice(8, 10)) + " · " + readFmt(p) + "p 기록했어요");
+    }
+    readEditIdx = -1;
+    readFormDate = d;
+    save();
+    renderList();
+    refreshReadSheet();
+    haptic(8);
+    toast(msg);
+  }
+
+  async function readDelete(idx){
+    var R = readData();
+    var x = R.log[idx];
+    if(!x) return;
+    var ok = await askConfirm("기록을 지울까요?",
+      Number(x.d.slice(5, 7)) + "월 " + Number(x.d.slice(8, 10)) + "일 · " + (x.b || "책 제목 없음") + " " + readFmt(x.p) + "p 기록을 지웁니다.", "삭제");
+    if(!ok) return;
+    R.log.splice(idx, 1);
+    readEditIdx = -1;
+    save();
+    renderList();
+    refreshReadSheet();
+    toast("기록을 지웠어요");
+  }
+
+  function bindReadSheet(){
+    var host = $("sheetInner");
+    if(!host) return;
+    var saveBtn = $("readFormSave"), resetBtn = $("readFormReset");
+    if(saveBtn) saveBtn.addEventListener("click", readFormSubmit);
+    if(resetBtn) resetBtn.addEventListener("click", function(){
+      readEditIdx = -1; readFormDate = "";
+      refreshReadSheet();
+      var dEl = $("readDate"); if(dEl) dEl.focus();
+    });
+    if($("readDate")) $("readDate").addEventListener("change", readSyncMatch);
+    if($("readBookIn")) $("readBookIn").addEventListener("change", readSyncMatch);
+    if($("readPages")) $("readPages").addEventListener("keydown", function(ev){
+      if(ev.key === "Enter"){ ev.preventDefault(); readFormSubmit(); }
+    });
+    Array.prototype.forEach.call(host.querySelectorAll(".read-row"), function(row){
+      var idx = parseInt(row.getAttribute("data-ri"), 10);
+      var ed = row.querySelector("[data-edit]"), dl = row.querySelector("[data-del]");
+      if(ed) ed.addEventListener("click", function(){
+        readEditIdx = idx;
+        refreshReadSheet();
+        var f = $("readPages"); if(f && f.focus) f.focus();
+      });
+      if(dl) dl.addEventListener("click", function(){ readDelete(idx); });
+    });
+  }
+
+  function openReadLogSheet(){
+    readEditIdx = -1;
+    readFormDate = "";
+    openSheet(readLogHTML(), "readlog");
+    bindReadSheet();
+  }
+
   function renderList(){
     var d = ensureDay(currentDay);
     var rows = state.ex.filter(function(e){ return !isSensorExercise(e); });
@@ -2419,6 +2862,7 @@
           '<div class="chips">' + chips + "</div>" +
           '<button class="btn-all' + (all ? " on" : "") + '" data-act="all" aria-pressed="' + (all ? "true" : "false") + '" aria-label="' + esc(e.name) + ' 전체 ' + (all ? "취소" : "완료") + '">' + (all ? ICON.check : "전체") + "</button>" +
         "</div>" +
+        readBoxHTML(pk === "read") +
       "</article>";
     }).join("");
     if(!rows.length){
@@ -3038,6 +3482,28 @@
     var e = findExercise(id);
     if(!e) return;
     var act = btn.getAttribute("data-act");
+    /* v2.23: 책읽기 카드 — 읽는 책 · 오늘 페이지 · 독서 기록 */
+    if(act === "readbook"){ openReadBookSheet(); return; }
+    if(act === "readlog"){ openReadLogSheet(); return; }
+    if(act === "readsave" || act === "readadd"){
+      var R = readData();
+      if(!R.book){
+        toast("먼저 읽는 책 제목을 넣어 주세요");
+        openReadBookSheet();
+        return;
+      }
+      var inp = card.querySelector(".read-in");
+      var cur = readTodayPages();
+      var next = (act === "readadd")
+        ? cur + (parseInt(btn.getAttribute("data-p"), 10) || 0)
+        : (inp ? parseInt(String(inp.value).replace(/[^0-9]/g, ""), 10) || 0 : 0);
+      if(next > 100000) next = 100000;
+      readSetPages(currentDay, R.book, next);
+      renderList();
+      haptic(8);
+      toast(next > 0 ? ("오늘 " + readFmt(next) + "p 기록했어요") : "오늘 기록을 지웠어요");
+      return;
+    }
     if(act === "counter"){ document.getElementById("sqCard").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     if(act === "stairs"){ document.getElementById("stairCard").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     if(act === "timer"){
@@ -3056,6 +3522,22 @@
     }
     if(act === "up" || act === "down"){ moveExercise(e, act === "up" ? -1 : 1); return; }
     if(act === "edit"){ openExSheet(id); return; }
+  });
+
+  /* v2.23: 책읽기 카드의 페이지 입력에서 Enter를 누르면 그 자리에서 저장 */
+  $("exList").addEventListener("keydown", function(ev){
+    if(ev.key !== "Enter") return;
+    var inp = ev.target.closest ? ev.target.closest(".read-in") : null;
+    if(!inp) return;
+    ev.preventDefault();
+    var card = inp.closest("[data-id]");
+    var R = readData();
+    if(!card || !R.book) return;
+    var next = clamp(parseInt(String(inp.value).replace(/[^0-9]/g, ""), 10) || 0, 0, 100000);
+    readSetPages(currentDay, R.book, next);
+    renderList();
+    haptic(8);
+    toast(next > 0 ? ("오늘 " + readFmt(next) + "p 기록했어요") : "오늘 기록을 지웠어요");
   });
 
   /* v2.12: 센서 카드(스쿼트·계단·Wall Sit)가 지금 담당하는 실제 운동 — 고정 ID 대신 카드 id로 찾는다.
@@ -4612,7 +5094,7 @@
           '<p class="hint" id="cloudHint">' + cloudStateText() + '</p>' +
           '<p class="hint" id="syncHint">' + syncStateText() + '</p>' +
         "</div>" +
-        '<div class="ver-foot">버전 <b>v2.20</b> (2026-12-10) · Complete 시 하단 영역 회색 처리</div>' +
+        '<div class="ver-foot">버전 <b>v2.23</b> (2026-12-16) · 책읽기 책 제목·페이지 기록</div>' +
       "</div>";
     openSheet(html, "settings");
     authPaint();
@@ -4745,6 +5227,7 @@
     state.set = Object.assign(defaults().set, data.set || {});
     state.set.timer = clamp(parseInt(state.set.timer, 10) || 60, 5, 600);
     state.set.theme = (state.set.theme === "dark") ? "dark" : "light";
+    state.read = normRead(data.read);   /* v2.23: 책읽기 (없는 예전 백업은 빈 값으로) */
     state.sq = normSq(data.sq, todayKey());
     state.st = normStairs(data.st, todayKey());
     migrateRoutineOrder(state);   /* v2.9: 옛 백업이면 화면 순서를 그대로 옮긴다 */
