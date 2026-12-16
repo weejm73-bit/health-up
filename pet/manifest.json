@@ -1,0 +1,17 @@
+{
+  "name": "건강UP 펫",
+  "short_name": "건강UP 펫",
+  "description": "90일 캐릭터 성장형 운동 동반자 — 건강UP 운동 기록과 연동, 3종 캐릭터 5단계 진화, 운동별 가중치, 돌보기",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "id": "/health-up/pet/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4F7FB",
+  "theme_color": "#2563EB",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
