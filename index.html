@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="건강UP">
 <meta name="description" content="스쿼트 자동 카운트, 계단 오르기 고도 측정, Wall Sit 세트·타이머 — 진행 상태를 은은한 배경 밴드로 구분한 오프라인 운동 트래커 (화이트·다크 글래스). v2.10은 카드·버튼 테두리를 또렷하게 다듬고, 운동 순서를 직접 바꿀 수 있습니다. v2.11은 운동 카드 배경에 운동별 픽토그램을 은은하게 깔았습니다. v2.12는 카드 제목에 실제 운동명을 그대로 보여 주고, 연필 수정 버튼을 어디서나 한 번에 누를 수 있게 고쳤습니다. v2.13은 계단 오르기 측정 중 움직임 감지 막대를 픽토그램이 계단을 올라가는 모션으로 바꿨습니다. v2.14는 계단 측정 중일 때 '측정 정지' 버튼 오른쪽 안쪽에 작은 사람이 제자리에서 무릎을 번갈아 들며 팔을 흔드는 움직임 모션을 두고, 하단 실시간 감지 박스를 없앴습니다. v2.15는 그 모션 칸을 '측정 정지' 버튼에서 떼어 내 같은 줄 오른쪽의 독립 박스로 옮기고, 그 안에서 사람이 4단 계단을 한 단씩 밟고 올라갔다가 아래 단에서 다시 시작하게 바꿨습니다. v2.16은 Wall Sit 타이머의 남은 시간이 20초 이하로 들어가면 원형 링과 숫자를 빨간색으로 바꾸고, 종료 5초 전 예고 진동을 없앤 대신 타이머가 30초 흐를 때마다 한 번 짧게 진동합니다. v2.17은 오늘 목표를 다 채운 운동 카드의 헤더 오른쪽 위(연필 옆·세트 체크 줄 위)에 'Complete' 배지를 띄웁니다. v2.18은 그 'Complete' 배지를 빨간 잉크로 도장을 찍은 듯한 모양(두꺼운 빨간 테두리·안쪽 얇은 이중선·대문자 자간·살짝 기울임)으로 바꿉니다. v2.19는 그 도장을 눈에 띄게 키우고, 인라인 SVG 필터와 얼룩 마스크로 테두리·글자 윤곽을 울퉁불퉁하게 하고 잉크가 덜 묻은 점을 얹어 실제 고무도장을 찍은 질감을 냅니다. v2.20은 오늘 목표를 다 채워 COMPLETE가 된 운동 카드는 헤더·세트 체크·도장은 그대로 두고 그 아래 하단 영역(구분선·타이머·카운터·측정·버튼·칩·안내 문구) 전체를 차분한 회색 톤으로 낮춰 한눈에 '이미 끝난 운동'임을 보여 줍니다(모든 운동 공통, 동작은 그대로).">
-<title>건강UP v2.25 (2026-12-17) · 일별 달성률 배터리 게이지</title>
+<title>건강UP v2.26 (2026-12-17) · 일별 달성률 배터리 게이지</title>
 <style>
   /* ============================================================
      건강UP v2.1 · 화이트 글래스(기본) / 다크 글래스 테마
@@ -84,9 +84,12 @@
     --bat-low:#EF4444; --bat-low-bd:#DC2626; --bat-low-bg:rgba(239,68,68,.10);
     --bat-mid:#F59E0B; --bat-mid-bd:#D97706; --bat-mid-bg:rgba(245,158,11,.12);
     --bat-high:#10B981; --bat-high-bd:#059669; --bat-high-bg:rgba(16,185,129,.12);
-    /* v2.25: 100% 달성 = 파랑 계열(80~90% 초록과 구분) · 배터리 안 충전 번개 */
-    --bat-full:#2563EB; --bat-full-bd:#1D4ED8; --bat-full-bg:rgba(37,99,235,.10); --bat-full-ink:#1D4ED8; --bat-full-glow:rgba(37,99,235,.22);
-    --bolt-fill:#FFFFFF; --bolt-stroke:#0F172A;
+    /* v2.25: 100% 달성 = 파랑 계열(80~90% 초록과 구분) · v2.26: 배터리·번개는 뒤쪽 배경 워터마크 */
+    --bat-full:#2563EB; --bat-full-bd:#1D4ED8; --bat-full-bg:rgba(37,99,235,.08); --bat-full-ink:#1E40AF; --bat-full-glow:rgba(37,99,235,.18);
+    /* v2.26: 배경 레이어 배터리 게이지 — 단계별 반투명 충전색 · 번개 워터마크 · 칸 구분선 */
+    --bat-low-wm:rgba(239,68,68,.15); --bat-mid-wm:rgba(245,158,11,.18); --bat-high-wm:rgba(16,185,129,.15); --bat-full-wm:rgba(37,99,235,.14);
+    --bat-bolt-low:rgba(185,28,28,.17); --bat-bolt-mid:rgba(180,83,9,.17); --bat-bolt-high:rgba(4,120,87,.15); --bat-bolt-full:rgba(29,78,216,.17);
+    --bat-wm-frame:rgba(15,23,42,.10); --bat-wm-line:rgba(15,23,42,.07);
 
     /* v2.6: 휴식일 (회색-파랑 톤) */
     --rest-bg:#DFE8F5; --rest-bd:#A9BFD9; --rest-fg:#33557F;
@@ -155,9 +158,12 @@
     --bat-low:#F87171; --bat-low-bd:#EF4444; --bat-low-bg:rgba(248,113,113,.10);
     --bat-mid:#FBBF24; --bat-mid-bd:#F59E0B; --bat-mid-bg:rgba(251,191,36,.10);
     --bat-high:#34D399; --bat-high-bd:#10B981; --bat-high-bg:rgba(52,211,153,.10);
-    /* v2.25: 100% 달성 = 파랑 계열 · 배터리 안 충전 번개 */
-    --bat-full:#60A5FA; --bat-full-bd:#3B82F6; --bat-full-bg:rgba(96,165,250,.14); --bat-full-ink:#93C5FD; --bat-full-glow:rgba(96,165,250,.26);
-    --bolt-fill:#FFFFFF; --bolt-stroke:#020617;
+    /* v2.25: 100% 달성 = 파랑 계열 · v2.26: 배터리·번개는 뒤쪽 배경 워터마크 */
+    --bat-full:#60A5FA; --bat-full-bd:#3B82F6; --bat-full-bg:rgba(96,165,250,.10); --bat-full-ink:#93C5FD; --bat-full-glow:rgba(96,165,250,.22);
+    /* v2.26: 배경 레이어 배터리 게이지 — 다크 모드용 반투명 충전색 · 번개 워터마크 · 칸 구분선 */
+    --bat-low-wm:rgba(248,113,113,.20); --bat-mid-wm:rgba(251,191,36,.22); --bat-high-wm:rgba(52,211,153,.20); --bat-full-wm:rgba(96,165,250,.20);
+    --bat-bolt-low:rgba(248,113,113,.30); --bat-bolt-mid:rgba(251,191,36,.30); --bat-bolt-high:rgba(52,211,153,.30); --bat-bolt-full:rgba(96,165,250,.32);
+    --bat-wm-frame:rgba(255,255,255,.12); --bat-wm-line:rgba(255,255,255,.09);
 
     /* v2.6: 휴식일 (회색-파랑 톤) */
     --rest-bg:rgba(133,166,207,.26); --rest-bd:rgba(150,182,219,.5); --rest-fg:#D6E4F6;
@@ -888,11 +894,11 @@
   .week{ grid-column:1 / -1; display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-top:2px; }
   .wtile{
     border-radius:11px; background:var(--c0-bg); border:2px solid var(--c0-bd);
-    height:66px; padding:4px 2px 3px; text-align:center; position:relative; overflow:hidden;
+    height:64px; padding:4px 2px 3px; text-align:center; position:relative; overflow:hidden; isolation:isolate;
     display:flex; flex-direction:column; align-items:center;
   }
-  .wtile .wday{ display:block; font-size:9px; line-height:10px; color:var(--muted); font-weight:800; position:relative; z-index:2; }
-  .wtile b{ display:block; font-size:11.5px; line-height:12px; font-weight:800; margin-top:1px; font-variant-numeric:tabular-nums; color:var(--ink-2); position:relative; z-index:2; }
+  .wtile .wday{ display:block; font-size:9px; line-height:10px; color:var(--muted); font-weight:800; position:relative; z-index:1; }
+  .wtile b{ display:block; font-size:11.5px; line-height:12px; font-weight:800; margin-top:1px; font-variant-numeric:tabular-nums; color:var(--ink-2); position:relative; z-index:1; }
   .wtile.has-prog{ border-color:var(--bat-bd); }
   .wtile.has-prog b, .wtile.has-prog .wday{ color:var(--ink); }
   .wtile.full{ background:var(--bat-full-bg); border-color:var(--bat-full-bd); }
@@ -900,16 +906,16 @@
   .wtile.today{ outline:2px solid var(--acc); outline-offset:1px; }
   .wtile.future{ opacity:.4; }
 
-  /* v2.23 · 달성률 배터리 게이지 — 1칸=10%씩 10칸을 아래에서 위로 채우고,
-     충전량이 적으면 빨강 · 중간이면 노랑 · 많으면 초록으로 색이 바뀐다 */
+  /* v2.26 · 달성률 배터리 게이지 — 배터리·번개는 셀 뒤쪽 배경 레이어(z-index:0)로 내려
+     셀 안을 가득 채우는 은은한 10칸 워터마크 게이지로 두고, 날짜·% 숫자는 앞쪽(z-index:1)으로 올린다.
+     1칸=10%씩 아래에서 위로 채우고 충전량이 적으면 빨강 · 중간이면 노랑 · 많으면 초록 · 100%는 파랑. */
   .bat{
-    position:absolute; left:6px; right:6px; bottom:4px;
-    display:flex; flex-direction:column; align-items:center;
-    pointer-events:none; z-index:1;
+    position:absolute; inset:0; z-index:0;
+    display:block; pointer-events:none; user-select:none;
   }
-  .wtile .bat{ top:29px; bottom:14px; }
-  .cal-cell .bat{ top:20px; bottom:14px; left:7px; right:7px; }
+  .bat .bat-cap{ display:none; }
   .bat-cap{ width:9px; height:3px; border-radius:2px 2px 0 0; background:var(--bat-frame); flex:0 0 auto; }
+  /* 범례(lgbat)용 기본 배터리 몸체 — 또렷한 단계 색 */
   .bat-body{
     position:relative;
     width:100%; flex:1 1 auto; min-height:0; display:flex; flex-direction:column-reverse;
@@ -918,23 +924,27 @@
   .bat-body i{ display:block; flex:1 1 0; min-height:0; border-bottom:1px solid var(--bat-line); }
   .bat-body i:first-child{ border-bottom:0; }
   .bat-body i.on{ background:var(--bat-col); }
-  /* v2.25 · 배터리 안 충전 번개 아이콘 — 기록 있는 1~100% 배터리에만 오버레이 */
+  /* v2.26 · 셀 뒤쪽 배경 배터리 — 셀 내부를 꽉 채우는 반투명 10칸 게이지(테두리·구분선도 은은하게) */
+  .bat .bat-body{
+    position:absolute; inset:3px; width:auto; height:auto;
+    border:1px solid var(--bat-wm-frame); border-radius:7px;
+    background:transparent; overflow:hidden;
+  }
+  .bat .bat-body i{ border-bottom:1px solid var(--bat-wm-line); background:transparent; }
+  .bat .bat-body i:first-child{ border-bottom:0; }
+  .bat .bat-body i.on{ background:var(--bat-wm); }
+  /* v2.26 · 충전 번개는 숫자 뒤에 비치는 은은한 워터마크 — 날짜 숫자와 % 숫자 사이 중앙에만 둔다 */
   .bat-bolt{
-    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
-    width:min(17px, 74%); height:min(19px, 82%);
-    overflow:visible; pointer-events:none;
-    filter:drop-shadow(0 1px 1px rgba(15,23,42,.45));
+    position:absolute; left:50%; top:calc(50% + 2px); transform:translate(-50%,-50%);
+    width:16px; height:20px; overflow:visible; pointer-events:none; filter:none;
   }
-  html[data-theme="dark"] .bat-bolt{ filter:drop-shadow(0 0 1.5px rgba(0,0,0,.8)); }
-  .bat-bolt polygon{
-    fill:var(--bolt-fill); stroke:var(--bolt-stroke); stroke-width:2.6;
-    stroke-linejoin:round; paint-order:stroke fill;
-  }
-  .lv-none{ --bat-col:var(--bat-off); --bat-bd:var(--c0-bd); --bat-bg:var(--c0-bg); }
-  .lv-low{ --bat-col:var(--bat-low); --bat-bd:var(--bat-low-bd); --bat-bg:var(--bat-low-bg); }
-  .lv-mid{ --bat-col:var(--bat-mid); --bat-bd:var(--bat-mid-bd); --bat-bg:var(--bat-mid-bg); }
-  .lv-high{ --bat-col:var(--bat-high); --bat-bd:var(--bat-high-bd); --bat-bg:var(--bat-high-bg); }
-  .lv-full{ --bat-col:var(--bat-full); --bat-bd:var(--bat-full-bd); --bat-bg:var(--bat-full-bg); }
+  .wtile .bat-bolt{ top:calc(50% + 7px); }
+  .bat-bolt polygon{ fill:var(--bat-bolt); stroke:none; paint-order:fill; }
+  .lv-none{ --bat-col:var(--bat-off); --bat-bd:var(--c0-bd); --bat-bg:var(--c0-bg); --bat-wm:transparent; --bat-bolt:transparent; }
+  .lv-low{ --bat-col:var(--bat-low); --bat-bd:var(--bat-low-bd); --bat-bg:var(--bat-low-bg); --bat-wm:var(--bat-low-wm); --bat-bolt:var(--bat-bolt-low); }
+  .lv-mid{ --bat-col:var(--bat-mid); --bat-bd:var(--bat-mid-bd); --bat-bg:var(--bat-mid-bg); --bat-wm:var(--bat-mid-wm); --bat-bolt:var(--bat-bolt-mid); }
+  .lv-high{ --bat-col:var(--bat-high); --bat-bd:var(--bat-high-bd); --bat-bg:var(--bat-high-bg); --bat-wm:var(--bat-high-wm); --bat-bolt:var(--bat-bolt-high); }
+  .lv-full{ --bat-col:var(--bat-full); --bat-bd:var(--bat-full-bd); --bat-bg:var(--bat-full-bg); --bat-wm:var(--bat-full-wm); --bat-bolt:var(--bat-bolt-full); }
 
   .cal-card{ margin-top:10px; padding:14px 12px 12px; }
   .cal-head{ display:flex; align-items:center; justify-content:space-between; margin:0 4px 10px; }
@@ -948,15 +958,15 @@
   .cal-dow span{ text-align:center; font-size:9px; font-weight:800; color:var(--faint); }
   .cal-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
   .cal-cell{
-    height:64px; border-radius:11px; border:2px solid transparent; background:transparent;
+    height:56px; border-radius:11px; border:2px solid transparent; background:transparent;
     display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
     font-size:12.5px; font-weight:800; color:var(--ink-2); font-variant-numeric:tabular-nums;
-    position:relative; padding:5px 0 0; overflow:hidden;
+    position:relative; padding:4px 0 0; overflow:hidden; isolation:isolate;
   }
-  .cal-cell .cal-num{ position:relative; z-index:2; line-height:14px; }
-  /* v2.24 · 달력·주간 타일 배터리 아래에 달성률 % 숫자 (9.5px 굵게, 칸 밖으로 넘치지 않게) */
+  .cal-cell .cal-num{ position:relative; z-index:1; line-height:14px; }
+  /* v2.24 · 달력·주간 타일 배터리 아래에 달성률 % 숫자 (v2.26: 배경 배터리 위 앞쪽 레이어 z-index:1) */
   .cal-cell .cal-pct, .wtile .wpct{
-    position:absolute; left:0; right:0; bottom:2px; z-index:2; pointer-events:none;
+    position:absolute; left:0; right:0; bottom:2px; z-index:1; pointer-events:none;
     font-size:9.5px; line-height:11px; font-weight:800; letter-spacing:-.02em;
     text-align:center; font-variant-numeric:tabular-nums;
   }
@@ -1323,7 +1333,7 @@
   <header class="top">
     <div class="brand">
       <h1>건강UP</h1>
-      <span class="ver-chip" title="앱 버전 v2.25 (2026-12-17)">v2.25 · 12/17</span>
+      <span class="ver-chip" title="앱 버전 v2.26 (2026-12-17)">v2.26 · 12/17</span>
     </div>
     <div class="top-actions">
       <div class="date-pill" id="todayLabel">오늘</div>
@@ -4701,7 +4711,7 @@
           '<p class="hint" id="cloudHint">' + cloudStateText() + '</p>' +
           '<p class="hint" id="syncHint">' + syncStateText() + '</p>' +
         "</div>" +
-        '<div class="ver-foot">버전 <b>v2.25</b> (2026-12-17) · 일별 달성률 10% 배터리 게이지 · 충전 번개 · 100% 파랑</div>' +
+        '<div class="ver-foot">버전 <b>v2.26</b> (2026-12-17) · 일별 달성률 10% 배경 배터리 게이지 · 번개 워터마크 · 100% 파랑</div>' +
       "</div>";
     openSheet(html, "settings");
     authPaint();
