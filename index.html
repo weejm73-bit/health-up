@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="건강UP">
 <meta name="description" content="스쿼트 자동 카운트, 계단 오르기 고도 측정, Wall Sit 세트·타이머 — 진행 상태를 은은한 배경 밴드로 구분한 오프라인 운동 트래커 (화이트·다크 글래스). v2.10은 카드·버튼 테두리를 또렷하게 다듬고, 운동 순서를 직접 바꿀 수 있습니다. v2.11은 운동 카드 배경에 운동별 픽토그램을 은은하게 깔았습니다. v2.12는 카드 제목에 실제 운동명을 그대로 보여 주고, 연필 수정 버튼을 어디서나 한 번에 누를 수 있게 고쳤습니다. v2.13은 계단 오르기 측정 중 움직임 감지 막대를 픽토그램이 계단을 올라가는 모션으로 바꿨습니다. v2.14는 계단 측정 중일 때 '측정 정지' 버튼 오른쪽 안쪽에 작은 사람이 제자리에서 무릎을 번갈아 들며 팔을 흔드는 움직임 모션을 두고, 하단 실시간 감지 박스를 없앴습니다. v2.15는 그 모션 칸을 '측정 정지' 버튼에서 떼어 내 같은 줄 오른쪽의 독립 박스로 옮기고, 그 안에서 사람이 4단 계단을 한 단씩 밟고 올라갔다가 아래 단에서 다시 시작하게 바꿨습니다. v2.16은 Wall Sit 타이머의 남은 시간이 20초 이하로 들어가면 원형 링과 숫자를 빨간색으로 바꾸고, 종료 5초 전 예고 진동을 없앤 대신 타이머가 30초 흐를 때마다 한 번 짧게 진동합니다. v2.17은 오늘 목표를 다 채운 운동 카드의 헤더 오른쪽 위(연필 옆·세트 체크 줄 위)에 'Complete' 배지를 띄웁니다. v2.18은 그 'Complete' 배지를 빨간 잉크로 도장을 찍은 듯한 모양(두꺼운 빨간 테두리·안쪽 얇은 이중선·대문자 자간·살짝 기울임)으로 바꿉니다. v2.19는 그 도장을 눈에 띄게 키우고, 인라인 SVG 필터와 얼룩 마스크로 테두리·글자 윤곽을 울퉁불퉁하게 하고 잉크가 덜 묻은 점을 얹어 실제 고무도장을 찍은 질감을 냅니다. v2.20은 오늘 목표를 다 채워 COMPLETE가 된 운동 카드는 헤더·세트 체크·도장은 그대로 두고 그 아래 하단 영역(구분선·타이머·카운터·측정·버튼·칩·안내 문구) 전체를 차분한 회색 톤으로 낮춰 한눈에 '이미 끝난 운동'임을 보여 줍니다(모든 운동 공통, 동작은 그대로).">
-<title>건강UP v2.22 (2026-12-15) · 책읽기 픽토그램 추가</title>
+<title>건강UP v2.23 (2026-12-17) · 일별 달성률 배터리 게이지</title>
 <style>
   /* ============================================================
      건강UP v2.1 · 화이트 글래스(기본) / 다크 글래스 테마
@@ -76,13 +76,14 @@
     --toast-fg:#F8FAFC;
     --toast-brd:rgba(255,255,255,.18);
 
-    /* 달성률 5단계 · v2.21 % 높이 채움 */
+    /* 달성률 배터리 게이지 · v2.23 (10% 단위 10칸 · 빨강→노랑→초록) */
     --c0-bg:rgba(15,23,42,.045); --c0-bd:rgba(15,23,42,.16); --c0-fg:#94A3B8;
-    --c25-bg:#DBEAFE; --c25-bd:#93C5FD; --c25-fg:#1D4ED8;
-    --c50-bg:#D1FAE5; --c50-bd:#6EE7B7; --c50-fg:#047857;
-    --c75-bg:#FEF3C7; --c75-bd:#FCD34D; --c75-fg:#92400E;
     --c100-bg:#10B981; --c100-bd:#10B981; --c100-fg:#FFFFFF;
     --fill-bg:rgba(16,185,129,.42); --fill-bd:rgba(16,185,129,.48);
+    --bat-frame:rgba(15,23,42,.17); --bat-track:rgba(15,23,42,.055); --bat-line:rgba(15,23,42,.13);
+    --bat-low:#EF4444; --bat-low-bd:#DC2626; --bat-low-bg:rgba(239,68,68,.10);
+    --bat-mid:#F59E0B; --bat-mid-bd:#D97706; --bat-mid-bg:rgba(245,158,11,.12);
+    --bat-high:#10B981; --bat-high-bd:#059669; --bat-high-bg:rgba(16,185,129,.12); --bat-full-ink:#047857;
 
     /* v2.6: 휴식일 (회색-파랑 톤) */
     --rest-bg:#DFE8F5; --rest-bd:#A9BFD9; --rest-fg:#33557F;
@@ -145,11 +146,12 @@
     --toast-brd:rgba(205,255,69,.32);
 
     --c0-bg:rgba(255,255,255,.05); --c0-bd:rgba(255,255,255,.18); --c0-fg:#7C8798;
-    --c25-bg:rgba(56,189,248,.18); --c25-bd:rgba(56,189,248,.36); --c25-fg:#BAE6FD;
-    --c50-bg:rgba(45,212,191,.16); --c50-bd:rgba(45,212,191,.34); --c50-fg:#A7F3E6;
-    --c75-bg:rgba(205,255,69,.16); --c75-bd:rgba(205,255,69,.34); --c75-fg:#E6FFA0;
     --c100-bg:#CDFF45; --c100-bd:#CDFF45; --c100-fg:#0B1002;
     --fill-bg:rgba(205,255,69,.34); --fill-bd:rgba(205,255,69,.44);
+    --bat-frame:rgba(255,255,255,.20); --bat-track:rgba(255,255,255,.055); --bat-line:rgba(255,255,255,.14);
+    --bat-low:#F87171; --bat-low-bd:#EF4444; --bat-low-bg:rgba(248,113,113,.10);
+    --bat-mid:#FBBF24; --bat-mid-bd:#F59E0B; --bat-mid-bg:rgba(251,191,36,.10);
+    --bat-high:#34D399; --bat-high-bd:#10B981; --bat-high-bg:rgba(52,211,153,.10); --bat-full-ink:#6EE7B7;
 
     /* v2.6: 휴식일 (회색-파랑 톤) */
     --rest-bg:rgba(133,166,207,.26); --rest-bd:rgba(150,182,219,.5); --rest-fg:#D6E4F6;
@@ -879,21 +881,40 @@
   .stat-grid span{ display:block; font-size:9px; color:var(--muted); font-weight:800; margin-top:2px; }
   .week{ grid-column:1 / -1; display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-top:2px; }
   .wtile{
-    border-radius:10px; background:var(--c0-bg); border:2px solid var(--c0-bd);
-    padding:6px 0 5px; text-align:center; position:relative; overflow:hidden;
+    border-radius:11px; background:var(--c0-bg); border:2px solid var(--c0-bd);
+    height:60px; padding:5px 2px 4px; text-align:center; position:relative; overflow:hidden;
+    display:flex; flex-direction:column; align-items:center;
   }
-  .wtile .fill, .cal-cell .fill{
-    position:absolute; left:0; right:0; bottom:0;
-    background:var(--fill-bg); pointer-events:none; transition:height .25s ease;
-  }
-  .wtile .wday{ display:block; font-size:9px; color:var(--muted); font-weight:800; position:relative; z-index:1; }
-  .wtile b{ display:block; font-size:11px; font-weight:800; margin-top:1px; font-variant-numeric:tabular-nums; color:var(--ink-2); position:relative; z-index:1; }
-  .wtile.has-prog{ border-color:var(--fill-bd); }
+  .wtile .wday{ display:block; font-size:9px; line-height:11px; color:var(--muted); font-weight:800; position:relative; z-index:2; }
+  .wtile b{ display:block; font-size:11.5px; line-height:13px; font-weight:800; margin-top:1px; font-variant-numeric:tabular-nums; color:var(--ink-2); position:relative; z-index:2; }
+  .wtile.has-prog{ border-color:var(--bat-bd); }
   .wtile.has-prog b, .wtile.has-prog .wday{ color:var(--ink); }
-  .wtile.full{ background:var(--c100-bg); border-color:var(--c100-bd); }
-  .wtile.full b, .wtile.full .wday{ color:var(--c100-fg); }
+  .wtile.full{ background:var(--bat-high-bg); border-color:var(--bat-high-bd); }
+  .wtile.full b, .wtile.full .wday{ color:var(--bat-full-ink); }
   .wtile.today{ outline:2px solid var(--acc); outline-offset:1px; }
   .wtile.future{ opacity:.4; }
+
+  /* v2.23 · 달성률 배터리 게이지 — 1칸=10%씩 10칸을 아래에서 위로 채우고,
+     충전량이 적으면 빨강 · 중간이면 노랑 · 많으면 초록으로 색이 바뀐다 */
+  .bat{
+    position:absolute; left:6px; right:6px; bottom:4px;
+    display:flex; flex-direction:column; align-items:center;
+    pointer-events:none; z-index:1;
+  }
+  .wtile .bat{ top:31px; }
+  .cal-cell .bat{ top:20px; left:7px; right:7px; }
+  .bat-cap{ width:9px; height:3px; border-radius:2px 2px 0 0; background:var(--bat-frame); flex:0 0 auto; }
+  .bat-body{
+    width:100%; flex:1 1 auto; min-height:0; display:flex; flex-direction:column-reverse;
+    border:1px solid var(--bat-frame); border-radius:3px; background:var(--bat-track); overflow:hidden;
+  }
+  .bat-body i{ display:block; flex:1 1 0; min-height:0; border-bottom:1px solid var(--bat-line); }
+  .bat-body i:first-child{ border-bottom:0; }
+  .bat-body i.on{ background:var(--bat-col); }
+  .lv-none{ --bat-col:var(--bat-off); --bat-bd:var(--c0-bd); --bat-bg:var(--c0-bg); }
+  .lv-low{ --bat-col:var(--bat-low); --bat-bd:var(--bat-low-bd); --bat-bg:var(--bat-low-bg); }
+  .lv-mid{ --bat-col:var(--bat-mid); --bat-bd:var(--bat-mid-bd); --bat-bg:var(--bat-mid-bg); }
+  .lv-high{ --bat-col:var(--bat-high); --bat-bd:var(--bat-high-bd); --bat-bg:var(--bat-high-bg); }
 
   .cal-card{ margin-top:10px; padding:14px 12px 12px; }
   .cal-head{ display:flex; align-items:center; justify-content:space-between; margin:0 4px 10px; }
@@ -907,34 +928,32 @@
   .cal-dow span{ text-align:center; font-size:9px; font-weight:800; color:var(--faint); }
   .cal-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
   .cal-cell{
-    height:41px; border-radius:10px; border:2px solid transparent; background:transparent;
-    display:flex; align-items:center; justify-content:center;
-    font-size:12px; font-weight:700; color:var(--ink-2); font-variant-numeric:tabular-nums;
-    position:relative; padding:0; overflow:hidden;
+    height:58px; border-radius:11px; border:2px solid transparent; background:transparent;
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+    font-size:12.5px; font-weight:800; color:var(--ink-2); font-variant-numeric:tabular-nums;
+    position:relative; padding:5px 0 0; overflow:hidden;
   }
-  .cal-cell .cal-num{ position:relative; z-index:1; }
+  .cal-cell .cal-num{ position:relative; z-index:2; line-height:14px; }
   .cal-cell.blank{ pointer-events:none; }
-  .cal-cell.none{ background:var(--c0-bg); border-color:var(--c0-bd); color:var(--c0-fg); }
-  .cal-cell.has-prog{ background:var(--c0-bg); border-color:var(--fill-bd); color:var(--ink); font-weight:800; }
-  .cal-cell.full{ background:var(--c100-bg); border-color:var(--c100-bd); color:var(--c100-fg); font-weight:800; box-shadow:0 4px 12px rgba(16,185,129,.16); }
-  .cal-cell.future{ background:transparent; color:var(--faint); opacity:.5; }
+  .cal-cell.none{ background:var(--c0-bg); border-color:var(--c0-bd); color:var(--ink-2); }
+  .cal-cell.has-prog{ background:var(--bat-bg); border-color:var(--bat-bd); color:var(--ink); font-weight:800; }
+  .cal-cell.full{ background:var(--bat-high-bg); border-color:var(--bat-high-bd); color:var(--bat-full-ink); font-weight:800; box-shadow:0 4px 12px rgba(16,185,129,.16); }
+  .cal-cell.future{ background:transparent; color:var(--muted); opacity:1; justify-content:center; padding-top:0; }
   .cal-cell.today{ box-shadow:inset 0 0 0 2px var(--acc); }
   .cal-cell.sel:not(.today){ box-shadow:inset 0 0 0 2px var(--ink); }
   .cal-cell.today.sel{ box-shadow:inset 0 0 0 2px var(--acc); }
+  html[data-theme="dark"] .cal-cell.full, html[data-theme="dark"] .cal-cell.full .cal-num{ color:var(--bat-full-ink); }
   .cal-legend{
-    display:flex; align-items:stretch; gap:5px; justify-content:space-between;
-    margin:12px 2px 0; padding:9px 6px 4px; border-top:1px dashed var(--line-2);
+    display:flex; align-items:stretch; gap:4px; justify-content:space-between;
+    margin:12px 2px 0; padding:9px 4px 4px; border-top:1px dashed var(--line-2);
   }
   .cal-legend .lg{
     flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;
     font-size:9px; font-weight:800; color:var(--ink-2); font-variant-numeric:tabular-nums;
   }
-  .cal-legend .lg i{ display:block; width:100%; height:14px; border-radius:4px; border:1px solid transparent; }
-  .cal-legend .c0 i{ background:var(--c0-bg); border-color:var(--c0-bd); }
-  .cal-legend .c25 i{ background:linear-gradient(to top, var(--fill-bg) 25%, var(--c0-bg) 25%); border-color:var(--fill-bd); }
-  .cal-legend .c50 i{ background:linear-gradient(to top, var(--fill-bg) 50%, var(--c0-bg) 50%); border-color:var(--fill-bd); }
-  .cal-legend .c75 i{ background:linear-gradient(to top, var(--fill-bg) 75%, var(--c0-bg) 75%); border-color:var(--fill-bd); }
-  .cal-legend .c100 i{ background:var(--c100-bg); border-color:var(--c100-bd); }
+  .cal-legend .lgbat{ display:flex; flex-direction:column; align-items:center; width:15px; height:27px; }
+  .cal-legend .lgbat .bat-body{ width:100%; }
+  .cal-legend .lg.rest .bat-body{ background:var(--rest-bg); border-color:var(--rest-bd); }
   .day-detail{
     margin-top:10px; padding:10px 12px; border-radius:13px; background:var(--glass-2);
     border:2px solid var(--bd); font-size:11px; color:var(--muted); font-weight:600; min-height:44px;
@@ -1118,16 +1137,19 @@
   /* 달력·주간 스트립 휴식일 표시 */
   .cal-cell.rest{
     background:var(--rest-bg); border-color:var(--rest-bd); color:var(--rest-fg);
-    font-weight:800; box-shadow:none;
+    font-weight:800; box-shadow:none; justify-content:center; padding-top:0;
   }
   .cal-cell.rest::after{
-    content:""; position:absolute; left:50%; bottom:5px; transform:translateX(-50%);
+    content:""; position:absolute; left:50%; bottom:7px; transform:translateX(-50%);
     width:5px; height:5px; border-radius:50%; background:var(--rest-fg); opacity:.65;
   }
   .cal-cell.rest.today{ box-shadow:inset 0 0 0 2px var(--acc); }
   .cal-cell.rest.sel:not(.today){ box-shadow:inset 0 0 0 2px var(--ink); }
-  .cal-legend .lg.rest i{ background:var(--rest-bg); border-color:var(--rest-bd); }
-  .wtile.rest{ background:var(--rest-bg); border-color:var(--rest-bd); }
+  .wtile.rest{ background:var(--rest-bg); border-color:var(--rest-bd); justify-content:center; padding-top:0; }
+  .wtile.rest::after{
+    content:""; position:absolute; left:50%; bottom:9px; transform:translateX(-50%);
+    width:5px; height:5px; border-radius:50%; background:var(--rest-fg); opacity:.65;
+  }
   .wtile.rest b, .wtile.rest .wday{ color:var(--rest-fg); }
   .tag.rest{ background:var(--rest-bg); color:var(--rest-fg); border:1px solid var(--rest-bd); }
 
@@ -1268,7 +1290,7 @@
   <header class="top">
     <div class="brand">
       <h1>건강UP</h1>
-      <span class="ver-chip" title="앱 버전 v2.22 (2026-12-15)">v2.22 · 12/15</span>
+      <span class="ver-chip" title="앱 버전 v2.23 (2026-12-17)">v2.23 · 12/17</span>
     </div>
     <div class="top-actions">
       <div class="date-pill" id="todayLabel">오늘</div>
@@ -1496,14 +1518,7 @@
       </div>
       <div class="cal-dow" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
       <div class="cal-grid" id="calGrid"></div>
-      <div class="cal-legend" aria-label="달성률 색상 범례">
-        <span class="lg c0" title="기록 없음 · 0%"><i></i>0%</span>
-        <span class="lg c25" title="1~49% 달성"><i></i>25%</span>
-        <span class="lg c50" title="50~74% 달성"><i></i>50%</span>
-        <span class="lg c75" title="75~99% 달성"><i></i>75%</span>
-        <span class="lg c100" title="전체 달성 · 100%"><i></i>100%</span>
-        <span class="lg rest" title="휴식일 · 연속 달성 유지"><i></i>휴식</span>
-      </div>
+      <div class="cal-legend" id="calLegend" aria-label="달성률 배터리 범례"></div>
       <div class="day-detail" id="dayDetail"></div>
     </section>
     <div id="storageWarn"></div>
@@ -2574,14 +2589,45 @@
     renderWall();
   }
 
-  /* 달성률 구간: none(0%) / p25(1~49%) / p50(50~74%) / p75(75~99%) / full(100%) */
-  function ratioBand(st){
-    if(!st || !st.exists || !st.totalSets || st.doneSets === 0) return "none";
-    if(st.complete) return "full";
-    var r = st.doneSets / st.totalSets;
-    if(r >= 0.75) return "p75";
-    if(r >= 0.5) return "p50";
-    return "p25";
+  /* v2.23 · 달성률 배터리 게이지: 1칸 = 10%.
+     1% 이상이면 최소 1칸이 켜지고(올림), 100%는 10칸을 모두 채운다. */
+  function batSegCount(pct){
+    if(!(pct > 0)) return 0;
+    if(pct >= 100) return 10;
+    return Math.max(1, Math.min(10, Math.ceil(pct / 10)));
+  }
+  /* 충전량: 1~3칸 빨강 / 4~7칸 노랑 / 8~10칸 초록 */
+  function batLevelClass(n){
+    if(n >= 8) return "lv-high";
+    if(n >= 4) return "lv-mid";
+    if(n > 0) return "lv-low";
+    return "lv-none";
+  }
+  function batHtml(pct){
+    var n = batSegCount(pct), out = '<span class="bat" aria-hidden="true"><span class="bat-cap"></span><span class="bat-body">';
+    for(var i = 1; i <= 10; i++) out += '<i class="' + (i <= n ? "on" : "") + '"></i>';
+    return out + '</span></span>';
+  }
+  /* 범례: 0% / 10~30% 빨강 / 40~70% 노랑 / 80~90% 초록 / 100% / 휴식 */
+  function renderLegend(){
+    var el = $("calLegend");
+    if(!el) return;
+    var items = [
+      [0, "0%", "lv-none", "기록 없음 · 0%"],
+      [20, "10~30%", "lv-low", "배터리 1~3칸 · 빨강 (1~39%)"],
+      [60, "40~70%", "lv-mid", "배터리 4~7칸 · 노랑 (40~79%)"],
+      [90, "80~90%", "lv-high", "배터리 8~9칸 · 초록 (80~99%)"],
+      [100, "100%", "lv-high", "배터리 10칸 모두 충전 · 전체 달성"]
+    ];
+    var html = items.map(function(it){
+      var n = batSegCount(it[0]), body = "";
+      for(var i = 1; i <= 10; i++) body += '<i class="' + (i <= n ? "on" : "") + '"></i>';
+      return '<span class="lg ' + it[2] + '" title="' + it[3] + '"><span class="lgbat"><span class="bat-cap"></span>' +
+        '<span class="bat-body">' + body + '</span></span>' + it[1] + '</span>';
+    }).join("");
+    html += '<span class="lg rest" title="휴식일 · 연속 달성 유지"><span class="lgbat"><span class="bat-cap"></span>' +
+      '<span class="bat-body"></span></span>휴식</span>';
+    el.innerHTML = html;
   }
 
   function renderHistory(){
@@ -2600,14 +2646,15 @@
       var st = dayStat(key);
       var pct = st.totalSets ? Math.min(100, Math.max(0, Math.round(st.doneSets / st.totalSets * 100))) : 0;
       var rest = isRestDay(key);
-      var cls = "wtile";
-      if(rest) cls += " rest";
-      else if(pct >= 100) cls += " full";
-      else if(pct > 0) cls += " has-prog";
+      var segs = batSegCount(pct);
+      var cls = "wtile " + batLevelClass(segs);
+      if(rest) cls = "wtile rest";
+      else if(segs >= 10) cls += " full";
+      else if(segs > 0) cls += " has-prog";
       if(key === currentDay) cls += " today";
       var wd = ["일","월","화","수","목","금","토"][d.getDay()];
-      var fillHtml = (!rest && pct > 0 && pct < 100) ? '<span class="fill" style="height:' + pct + '%"></span>' : "";
-      week.push('<div class="' + cls + '" title="' + key + (rest ? ' 휴식일' : " " + pct + '% (' + st.done + "/" + st.total + ' 완료)') + '">' + fillHtml + '<span class="wday">' + wd + '</span><b>' + d.getDate() + '</b></div>');
+      var batMarkup = rest ? "" : batHtml(pct);
+      week.push('<div class="' + cls + '" title="' + key + (rest ? ' 휴식일' : " " + pct + '% (' + st.done + "/" + st.total + ' 완료)') + '">' + batMarkup + '<span class="wday">' + wd + '</span><b>' + d.getDate() + '</b></div>');
     }
     $("weekStrip").innerHTML = week.join("");
 
@@ -2627,16 +2674,17 @@
       var future = key > currentDay;
       var rest = isRestDay(key);
       var pct = st.totalSets ? Math.min(100, Math.max(0, Math.round(st.doneSets / st.totalSets * 100))) : 0;
+      var segs = batSegCount(pct);
       var cls = "cal-cell";
       if(future) cls += " future";
       else if(rest) cls += " rest";
-      else if(pct >= 100) cls += " full";
-      else if(pct > 0) cls += " has-prog";
-      else cls += " none";
+      else if(segs >= 10) cls += " full " + batLevelClass(segs);
+      else if(segs > 0) cls += " has-prog " + batLevelClass(segs);
+      else cls += " none lv-none";
       if(key === currentDay) cls += " today";
       if(key === selectedDay) cls += " sel";
-      var fillHtml = (!future && !rest && pct > 0 && pct < 100) ? '<span class="fill" style="height:' + pct + '%"></span>' : "";
-      html += '<button class="' + cls + '" data-day="' + key + '"' + (future ? " disabled" : "") + ' aria-label="' + key + (rest ? " 휴식일" : " " + st.done + "개 완료 " + pct + "퍼센트" + (st.complete ? " 전체 달성" : "")) + '">' + fillHtml + '<span class="cal-num">' + d + '</span></button>';
+      var batMarkup = (future || rest) ? "" : batHtml(pct);
+      html += '<button class="' + cls + '" data-day="' + key + '"' + (future ? " disabled" : "") + ' aria-label="' + key + (rest ? " 휴식일" : " " + st.done + "개 완료 " + pct + "퍼센트 · 배터리 " + segs + "칸" + (st.complete ? " 전체 달성" : "")) + '">' + batMarkup + '<span class="cal-num">' + d + '</span></button>';
     }
     $("calGrid").innerHTML = html;
     renderDayDetail();
@@ -4612,7 +4660,7 @@
           '<p class="hint" id="cloudHint">' + cloudStateText() + '</p>' +
           '<p class="hint" id="syncHint">' + syncStateText() + '</p>' +
         "</div>" +
-        '<div class="ver-foot">버전 <b>v2.20</b> (2026-12-10) · Complete 시 하단 영역 회색 처리</div>' +
+        '<div class="ver-foot">버전 <b>v2.23</b> (2026-12-17) · 일별 달성률 10% 배터리 게이지</div>' +
       "</div>";
     openSheet(html, "settings");
     authPaint();
@@ -4838,6 +4886,7 @@
       if(typeof daySt.curM === "number") state.st.curM = Math.max(state.st.curM, daySt.curM);
     }
     renderAll();
+    renderLegend();
     /* v2.8: 로그인 상태 복원(리다이렉트 복귀 포함) — 실패해도 앱은 로컬로 동작 */
     if(fbInit()) fbWatch();
     authPaint();
