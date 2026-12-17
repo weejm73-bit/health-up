@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="건강UP">
 <meta name="description" content="스쿼트 자동 카운트, 계단 오르기 고도 측정, Wall Sit 세트·타이머 — 진행 상태를 은은한 배경 밴드로 구분한 오프라인 운동 트래커 (화이트·다크 글래스). v2.10은 카드·버튼 테두리를 또렷하게 다듬고, 운동 순서를 직접 바꿀 수 있습니다. v2.11은 운동 카드 배경에 운동별 픽토그램을 은은하게 깔았습니다. v2.12는 카드 제목에 실제 운동명을 그대로 보여 주고, 연필 수정 버튼을 어디서나 한 번에 누를 수 있게 고쳤습니다. v2.13은 계단 오르기 측정 중 움직임 감지 막대를 픽토그램이 계단을 올라가는 모션으로 바꿨습니다. v2.14는 계단 측정 중일 때 '측정 정지' 버튼 오른쪽 안쪽에 작은 사람이 제자리에서 무릎을 번갈아 들며 팔을 흔드는 움직임 모션을 두고, 하단 실시간 감지 박스를 없앴습니다. v2.15는 그 모션 칸을 '측정 정지' 버튼에서 떼어 내 같은 줄 오른쪽의 독립 박스로 옮기고, 그 안에서 사람이 4단 계단을 한 단씩 밟고 올라갔다가 아래 단에서 다시 시작하게 바꿨습니다. v2.16은 Wall Sit 타이머의 남은 시간이 20초 이하로 들어가면 원형 링과 숫자를 빨간색으로 바꾸고, 종료 5초 전 예고 진동을 없앤 대신 타이머가 30초 흐를 때마다 한 번 짧게 진동합니다. v2.17은 오늘 목표를 다 채운 운동 카드의 헤더 오른쪽 위(연필 옆·세트 체크 줄 위)에 'Complete' 배지를 띄웁니다. v2.18은 그 'Complete' 배지를 빨간 잉크로 도장을 찍은 듯한 모양(두꺼운 빨간 테두리·안쪽 얇은 이중선·대문자 자간·살짝 기울임)으로 바꿉니다. v2.19는 그 도장을 눈에 띄게 키우고, 인라인 SVG 필터와 얼룩 마스크로 테두리·글자 윤곽을 울퉁불퉁하게 하고 잉크가 덜 묻은 점을 얹어 실제 고무도장을 찍은 질감을 냅니다. v2.20은 오늘 목표를 다 채워 COMPLETE가 된 운동 카드는 헤더·세트 체크·도장은 그대로 두고 그 아래 하단 영역(구분선·타이머·카운터·측정·버튼·칩·안내 문구) 전체를 차분한 회색 톤으로 낮춰 한눈에 '이미 끝난 운동'임을 보여 줍니다(모든 운동 공통, 동작은 그대로).">
-<title>건강UP v2.23 (2026-12-17) · 일별 달성률 배터리 게이지</title>
+<title>건강UP v2.24 (2026-12-17) · 일별 달성률 배터리 게이지</title>
 <style>
   /* ============================================================
      건강UP v2.1 · 화이트 글래스(기본) / 다크 글래스 테마
@@ -882,11 +882,11 @@
   .week{ grid-column:1 / -1; display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-top:2px; }
   .wtile{
     border-radius:11px; background:var(--c0-bg); border:2px solid var(--c0-bd);
-    height:60px; padding:5px 2px 4px; text-align:center; position:relative; overflow:hidden;
+    height:66px; padding:4px 2px 3px; text-align:center; position:relative; overflow:hidden;
     display:flex; flex-direction:column; align-items:center;
   }
-  .wtile .wday{ display:block; font-size:9px; line-height:11px; color:var(--muted); font-weight:800; position:relative; z-index:2; }
-  .wtile b{ display:block; font-size:11.5px; line-height:13px; font-weight:800; margin-top:1px; font-variant-numeric:tabular-nums; color:var(--ink-2); position:relative; z-index:2; }
+  .wtile .wday{ display:block; font-size:9px; line-height:10px; color:var(--muted); font-weight:800; position:relative; z-index:2; }
+  .wtile b{ display:block; font-size:11.5px; line-height:12px; font-weight:800; margin-top:1px; font-variant-numeric:tabular-nums; color:var(--ink-2); position:relative; z-index:2; }
   .wtile.has-prog{ border-color:var(--bat-bd); }
   .wtile.has-prog b, .wtile.has-prog .wday{ color:var(--ink); }
   .wtile.full{ background:var(--bat-high-bg); border-color:var(--bat-high-bd); }
@@ -901,8 +901,8 @@
     display:flex; flex-direction:column; align-items:center;
     pointer-events:none; z-index:1;
   }
-  .wtile .bat{ top:31px; }
-  .cal-cell .bat{ top:20px; left:7px; right:7px; }
+  .wtile .bat{ top:29px; bottom:14px; }
+  .cal-cell .bat{ top:20px; bottom:14px; left:7px; right:7px; }
   .bat-cap{ width:9px; height:3px; border-radius:2px 2px 0 0; background:var(--bat-frame); flex:0 0 auto; }
   .bat-body{
     width:100%; flex:1 1 auto; min-height:0; display:flex; flex-direction:column-reverse;
@@ -928,12 +928,22 @@
   .cal-dow span{ text-align:center; font-size:9px; font-weight:800; color:var(--faint); }
   .cal-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
   .cal-cell{
-    height:58px; border-radius:11px; border:2px solid transparent; background:transparent;
+    height:64px; border-radius:11px; border:2px solid transparent; background:transparent;
     display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
     font-size:12.5px; font-weight:800; color:var(--ink-2); font-variant-numeric:tabular-nums;
     position:relative; padding:5px 0 0; overflow:hidden;
   }
   .cal-cell .cal-num{ position:relative; z-index:2; line-height:14px; }
+  /* v2.24 · 달력·주간 타일 배터리 아래에 달성률 % 숫자 (9.5px 굵게, 칸 밖으로 넘치지 않게) */
+  .cal-cell .cal-pct, .wtile .wpct{
+    position:absolute; left:0; right:0; bottom:2px; z-index:2; pointer-events:none;
+    font-size:9.5px; line-height:11px; font-weight:800; letter-spacing:-.02em;
+    text-align:center; font-variant-numeric:tabular-nums;
+  }
+  .cal-cell.none .cal-pct{ color:var(--ink-2); }
+  .wtile .wpct{ color:var(--ink-2); }
+  .wtile.has-prog .wpct{ color:var(--ink); }
+  .wtile.full .wpct{ color:var(--bat-full-ink); }
   .cal-cell.blank{ pointer-events:none; }
   .cal-cell.none{ background:var(--c0-bg); border-color:var(--c0-bd); color:var(--ink-2); }
   .cal-cell.has-prog{ background:var(--bat-bg); border-color:var(--bat-bd); color:var(--ink); font-weight:800; }
@@ -1290,7 +1300,7 @@
   <header class="top">
     <div class="brand">
       <h1>건강UP</h1>
-      <span class="ver-chip" title="앱 버전 v2.23 (2026-12-17)">v2.23 · 12/17</span>
+      <span class="ver-chip" title="앱 버전 v2.24 (2026-12-17)">v2.24 · 12/17</span>
     </div>
     <div class="top-actions">
       <div class="date-pill" id="todayLabel">오늘</div>
@@ -2654,7 +2664,9 @@
       if(key === currentDay) cls += " today";
       var wd = ["일","월","화","수","목","금","토"][d.getDay()];
       var batMarkup = rest ? "" : batHtml(pct);
-      week.push('<div class="' + cls + '" title="' + key + (rest ? ' 휴식일' : " " + pct + '% (' + st.done + "/" + st.total + ' 완료)') + '">' + batMarkup + '<span class="wday">' + wd + '</span><b>' + d.getDate() + '</b></div>');
+      /* v2.24: 기록 있는 날은 배터리 아래에 달성률 % 숫자도 표시 (휴식일은 생략) */
+      var pctMarkup = rest ? "" : '<span class="wpct" aria-hidden="true">' + pct + '%</span>';
+      week.push('<div class="' + cls + '" title="' + key + (rest ? ' 휴식일' : " " + pct + '% (' + st.done + "/" + st.total + ' 완료)') + '">' + batMarkup + '<span class="wday">' + wd + '</span><b>' + d.getDate() + '</b>' + pctMarkup + '</div>');
     }
     $("weekStrip").innerHTML = week.join("");
 
@@ -2684,7 +2696,9 @@
       if(key === currentDay) cls += " today";
       if(key === selectedDay) cls += " sel";
       var batMarkup = (future || rest) ? "" : batHtml(pct);
-      html += '<button class="' + cls + '" data-day="' + key + '"' + (future ? " disabled" : "") + ' aria-label="' + key + (rest ? " 휴식일" : " " + st.done + "개 완료 " + pct + "퍼센트 · 배터리 " + segs + "칸" + (st.complete ? " 전체 달성" : "")) + '">' + batMarkup + '<span class="cal-num">' + d + '</span></button>';
+      /* v2.24: 과거·오늘 칸은 0% 포함 % 숫자를 배터리 아래에 표시, 휴식일·미래는 생략 */
+      var pctMarkup = (future || rest) ? "" : '<span class="cal-pct" aria-hidden="true">' + pct + '%</span>';
+      html += '<button class="' + cls + '" data-day="' + key + '"' + (future ? " disabled" : "") + ' aria-label="' + key + (rest ? " 휴식일" : " " + st.done + "개 완료 " + pct + "퍼센트 · 배터리 " + segs + "칸" + (st.complete ? " 전체 달성" : "")) + '">' + batMarkup + '<span class="cal-num">' + d + '</span>' + pctMarkup + '</button>';
     }
     $("calGrid").innerHTML = html;
     renderDayDetail();
@@ -4660,7 +4674,7 @@
           '<p class="hint" id="cloudHint">' + cloudStateText() + '</p>' +
           '<p class="hint" id="syncHint">' + syncStateText() + '</p>' +
         "</div>" +
-        '<div class="ver-foot">버전 <b>v2.23</b> (2026-12-17) · 일별 달성률 10% 배터리 게이지</div>' +
+        '<div class="ver-foot">버전 <b>v2.24</b> (2026-12-17) · 일별 달성률 10% 배터리 게이지 · % 숫자 표시</div>' +
       "</div>";
     openSheet(html, "settings");
     authPaint();
